@@ -1,4 +1,4 @@
-# Card Wallet — Security Architecture
+# Kartka — Security Architecture
 
 | | |
 |---|---|
@@ -272,7 +272,7 @@ Rules:
 - The app cannot guarantee that earlier device backups no longer hold recoverable old key material.
 
 **Required wording** on the replace-phrase screen, before confirmation (en draft; final copy localized):
-> "Your new phrase protects this iPhone and all **new** backups. Backups you made before — Card Wallet backup files and iPhone backups — can still be opened with your **old** phrase. Changing the phrase does not change or revoke them. Create a new backup now, and delete old backups you no longer need."
+> "Your new phrase protects this iPhone and all **new** backups. Backups you made before — Kartka backup files and iPhone backups — can still be opened with your **old** phrase. Changing the phrase does not change or revoke them. Create a new backup now, and delete old backups you no longer need."
 
 After commit, the app MUST offer "Create backup now". It MUST NOT use words like "revoke", "invalidate" or "secure your old backups".
 
@@ -327,7 +327,7 @@ Records and attachments are copied **as their existing ciphertext** inside the o
 
 | Code | Cause | Detected at step | Message (en draft) |
 |---|---|---|---|
-| BK-01 | Not a Card Wallet backup (magic) | 1 | "This file isn't a Card Wallet backup." |
+| BK-01 | Not a Kartka backup (magic) | 1 | "This file isn't a Kartka backup." |
 | BK-02 | Newer container/format/scheme version | 1–2 | "This backup was made by a newer version. Update the app." |
 | BK-03 | Header malformed or over limits | 2 | "This backup is damaged." |
 | BK-04 | Phrase doesn't match `root_id` | 3 | §6.5 wrong-wallet/generation message |

@@ -1,4 +1,4 @@
-# Card Wallet — Open Questions
+# Kartka — Open Questions
 
 | | |
 |---|---|
@@ -33,7 +33,7 @@ Summary (by priority):
 | OQ-24 | CI platform | P1 (Stage 1) | Xcode Cloud or GitHub Actions | No |
 | OQ-26 | App Store category | P1 (Stage 3) | Utilities | Yes |
 | OQ-27 | Export compliance legal review | P1 (Stage 3) | Yes | Yes |
-| OQ-28 | App name availability | P1 (Stage 1) | Check now, reserve | Yes |
+| OQ-28 | Product name | P1 (Stage 1) | **Decided 2026-11-15: Kartka**; App Store availability still to check | Yes |
 | OQ-17 | Tombstone garbage collection | P2 (Stage 4) | Keep indefinitely | No |
 | OQ-18 | Family sharing: CKShare vs custom relay | P2 (Stage 7) | CKShare first | Yes |
 | OQ-10 | Apple Wallet export: pursue? blind signing? | P2 (Stage 5) | Defer; if pursued, blind signing | Yes |
@@ -122,7 +122,7 @@ Summary (by priority):
 - **Recommended:** Keep out of 1.0; architecture keeps a "checkout projection" API; first post-1.0 candidate. Note: a widget showing a barcode needs a decrypted copy accessible to the widget extension — a deliberate security trade-off to design later. **Approval:** Yes.
 
 ### OQ-14 — Share extension for images/pkpass in 1.0
-- **Why:** "Share screenshot → Card Wallet" is a natural add flow; extension cannot unlock the wallet, so it drops files into an App Group inbox (Complete protection) for import on next unlock.
+- **Why:** "Share screenshot → Kartka" is a natural add flow; extension cannot unlock the wallet, so it drops files into an App Group inbox (Complete protection) for import on next unlock.
 - **Recommended:** Yes in Stage 2 if the size budget allows. **Approval:** Yes.
 
 ### OQ-15 — SQL access layer
@@ -180,5 +180,6 @@ Summary (by priority):
 - **Recommended:** Short legal review at Stage 3; re-review if any non-OS crypto is added. **Approval:** Yes.
 
 ### OQ-28 — Product name
-- **Why:** "Card Wallet" may be taken on the App Store or trademarked; a generic name is also hard to find.
-- **Recommended:** Check availability and trademarks now; prepare 3 alternatives (uk/en friendly). **Approval:** Yes.
+- **Why:** the original working name "Card Wallet" was too close to Apple Wallet (RISK-08) and too generic to find.
+- **Decision (owner, 2026-11-15):** the product and repository are named **Kartka** (Ukrainian "картка", card). Repository: `kartka`. The original Stage 0 prompt (`docs/PROMPT-stage0-v2.md`, `docs/source/`) keeps the old name as a historical document; the frozen SPIKE-01 packages are unchanged.
+- **Still open:** App Store name availability and trademark check for "Kartka" before the first TestFlight upload.

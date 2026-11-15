@@ -1,4 +1,4 @@
-# Card Wallet — Test Plan
+# Kartka — Test Plan
 
 | | |
 |---|---|

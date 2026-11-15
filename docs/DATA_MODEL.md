@@ -1,4 +1,4 @@
-# Card Wallet — Data Model
+# Kartka — Data Model
 
 | | |
 |---|---|
@@ -254,14 +254,14 @@ No column contains S1–S3 plaintext. `rev` is local and never exported.
 
 ## 9. Import / export formats
 
-### 9.1 Generic JSON (`cardwallet-export`, plaintext, version 1)
+### 9.1 Generic JSON (`kartka-export`, plaintext, version 1)
 
 ```json
 {
-  "format": "cardwallet-export",
+  "format": "kartka-export",
   "version": 1,
   "exportedAt": "2026-11-07T10:00:00Z",
-  "app": {"name": "Card Wallet", "version": "1.0.0"},
+  "app": {"name": "Kartka", "version": "1.0.0"},
   "items": [
     {
       "id": "8f8c…-uuid",
@@ -286,7 +286,7 @@ No column contains S1–S3 plaintext. `rev` is local and never exported.
 - Card numbers and payloads are **strings** (leading zeros). Decimals are strings. Dates ISO 8601.
 - `pin` present only if the user opted in (FR-097).
 - Images and pkpass are omitted from JSON (available in `.cwbackup`/`.cwexport`); optional `"attachments": "omitted"` marker.
-- A JSON Schema file (`cardwallet-export-v1.schema.json`) is published with Stage 2.
+- A JSON Schema file (`kartka-export-v1.schema.json`) is published with Stage 2.
 
 ### 9.2 Generic CSV (version 1)
 

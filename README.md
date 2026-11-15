@@ -1,6 +1,8 @@
-# Card Wallet
+# Kartka
 
-A free, private, offline-first wallet for iPhone that stores loyalty cards, gift cards, coupons and boarding passes. All card data is encrypted on the device with keys only the user holds. No server, account, ads or tracking.
+**Kartka** (Ukrainian *картка*, "card") is a free, private, offline-first wallet for iPhone that stores loyalty cards, gift cards, coupons and boarding passes. All card data is encrypted on the device with keys only the user holds. No server, account, ads or tracking.
+
+*Working name until 2026-11-15: "Card Wallet". The original Stage 0 prompt and the frozen SPIKE-01 packages still use that name as historical documents.*
 
 > **Status: Stage 0 (specification and architecture) approved. Stage 1 has started with a platform spike only. No production app code exists yet.**
 

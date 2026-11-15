@@ -1,4 +1,4 @@
-# Card Wallet — Threat Model
+# Kartka — Threat Model
 
 | | |
 |---|---|

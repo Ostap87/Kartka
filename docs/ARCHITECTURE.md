@@ -1,4 +1,4 @@
-# Card Wallet — Architecture
+# Kartka — Architecture
 
 | | |
 |---|---|
@@ -14,7 +14,7 @@ Facts about Apple and third-party APIs are tagged where they matter: **[V]** ver
 
 ## 1. High-level architecture
 
-Card Wallet R1 is a single-process iOS app with **no server**. The design is a layered, offline-first core with pluggable outward-facing adapters added in later stages.
+Kartka R1 is a single-process iOS app with **no server**. The design is a layered, offline-first core with pluggable outward-facing adapters added in later stages.
 
 ```mermaid
 flowchart TB
@@ -80,11 +80,11 @@ Local Swift packages in one Xcode workspace. Module boundaries are enforced by p
 | `CWPlatform` | Notifications, brightness/idle-timer controller, Spotlight (R3), App Intents (R3), file coordination | CWDomain | No |
 | `CWSync` (R2) | Sync engine, CRDT merge, transports (CloudKit), outbox | CWDomain, CWCrypto, CWPersistence | No |
 | `CWUI` | Screens, components, view models, navigation, design system | all above via protocols | Yes |
-| `CardWallet` (app target) | Composition root, app lifecycle, scene handling, entitlements | everything | Yes |
+| `Kartka` (app target) | Composition root, app lifecycle, scene handling, entitlements | everything | Yes |
 
 ```mermaid
 flowchart LR
-    App[CardWallet app] --> CWUI
+    App[Kartka app] --> CWUI
     App --> CWSecurity & CWPersistence & CWCapture & CWImportExport & CWPlatform & CWBarcode
     CWUI --> CWDomain
     CWSecurity --> CWCrypto --> |none| X(( ))
@@ -439,7 +439,7 @@ sequenceDiagram
   | R-4 | `.cwbackup` on a new device | Phrase + file | Sequence diagram above |
   | R-5 | No copy of the database | — | **Unrecoverable even with the phrase** (R1 is local-only) |
 
-- Loss model (shown during onboarding, in uk/en): *Your recovery phrase opens your wallet only together with a copy of it: this iPhone, a device backup or a Card Wallet backup file. If you lose this iPhone without a backup, or lose the phrase and can no longer unlock this iPhone, nobody can recover your cards, including us.*
+- Loss model (shown during onboarding, in uk/en): *Your recovery phrase opens your wallet only together with a copy of it: this iPhone, a device backup or a Kartka backup file. If you lose this iPhone without a backup, or lose the phrase and can no longer unlock this iPhone, nobody can recover your cards, including us.*
 - No server-side or developer-side escrow exists.
 - Recovery-format versioning: `recovery_scheme` (= 1) in `meta` and every backup header; `root_generation` identifies which phrase opens a given copy (SECURITY §6.2).
 
@@ -659,14 +659,14 @@ sequenceDiagram
 ```
 
 - The service sees only a manifest of hashes; the random salt in `pass.json` prevents brute-forcing low-entropy card numbers from the SHA-1. **The card number never leaves the device in plaintext.**
-- **Trade-off:** the service is a *blind signing oracle* — it cannot enforce content policy (e.g. a pass impersonating an airline). Mitigations: App Attest, strict rate limits per attested key, and a dedicated Pass Type ID so every pass is visibly issued under Card Wallet's identity; content rules such as `organizationName` cannot be enforced without seeing `pass.json`. Decision deferred: OQ-10 (blind signing vs. content-visible signing with policy checks). Trademark/brand use risk: RISK-08.
+- **Trade-off:** the service is a *blind signing oracle* — it cannot enforce content policy (e.g. a pass impersonating an airline). Mitigations: App Attest, strict rate limits per attested key, and a dedicated Pass Type ID so every pass is visibly issued under Kartka's identity; content rules such as `organizationName` cannot be enforced without seeing `pass.json`. Decision deferred: OQ-10 (blind signing vs. content-visible signing with policy checks). Trademark/brand use risk: RISK-08.
 - Completely separate deployment, credentials, and code base from any relay (prompt §10.3).
 
 Imported third-party passes (boarding passes) are **not** re-signed: the original airline-signed package is stored and can be added to Apple Wallet as-is (FR-091).
 
 ## 20. Dependency injection
 
-- **Composition root:** `AppEnvironment` built once in `CardWalletApp.init()`; it constructs concrete implementations and wires them by initializer injection.
+- **Composition root:** `AppEnvironment` built once in `KartkaApp.init()`; it constructs concrete implementations and wires them by initializer injection.
 - Every service is defined by a protocol owned by the consuming module; implementations are `final class` (actors where they own mutable state) with `let` dependencies.
 - View models (`@Observable @MainActor final class`) receive dependencies through their initializer; SwiftUI views receive view models or use-case factories via `@Environment` keys defined in `CWUI`. No `EnvironmentObject` singletons for services.
 - No global mutable state, no service locators, no singletons except Apple's (`UIApplication`, `UNUserNotificationCenter` — wrapped behind protocols).

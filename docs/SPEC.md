@@ -1,4 +1,4 @@
-# Card Wallet — Product Specification
+# Kartka — Product Specification
 
 | | |
 |---|---|
@@ -19,7 +19,7 @@ Items marked **⚠ Challenge** are places where this spec deliberately deviates 
 
 ## 1. Product overview
 
-Card Wallet is a free, privacy-focused, offline-first iPhone app that stores loyalty cards, membership cards, gift cards, coupons and boarding passes, and presents their barcodes at checkout. All wallet data is encrypted on the device with keys the user controls. No account, server, or network connection is required for any core function.
+Kartka is a free, privacy-focused, offline-first iPhone app that stores loyalty cards, membership cards, gift cards, coupons and boarding passes, and presents their barcodes at checkout. All wallet data is encrypted on the device with keys the user controls. No account, server, or network connection is required for any core function.
 
 ## 2. Product goals
 
@@ -288,7 +288,7 @@ Normative definitions: [DATA_MODEL.md §3](DATA_MODEL.md). Sensitivity classes u
 | J-05 | Add from screenshot: + → From Photo → pick → confirm → Save | 4 taps |
 | J-06 | Gift card balance update after purchase | card → Details → Balance → enter → Save |
 | J-07 | Coupon used at checkout | in Checkout Mode → "Mark as used" → Undo available |
-| J-08 | Import boarding pass from Mail | Share → Card Wallet → preview → Import |
+| J-08 | Import boarding pass from Mail | Share → Kartka → preview → Import |
 | J-09 | Backup to Files | Settings → Backup → Create Backup → choose location |
 | J-10 | New phone restore | install → "I already have a wallet" → enter phrase → pick backup file → summary → Restore |
 | J-11 | Authentication failure | Face ID fails ×N → passcode fallback → passcode unavailable → explanatory screen |

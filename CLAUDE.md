@@ -1,4 +1,4 @@
-# CLAUDE.md — Card Wallet
+# CLAUDE.md — Kartka
 
 Privacy-first, offline-first iPhone wallet for loyalty/membership/gift cards, coupons and boarding passes. Native Swift + SwiftUI. No server, no account, no analytics. All wallet data is AES-256-GCM encrypted on device with user-held keys.
 

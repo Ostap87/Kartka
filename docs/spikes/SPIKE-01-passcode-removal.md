@@ -19,7 +19,7 @@ Approval of ADR-008 does not cover implementing the full recovery mechanism or s
 
 ## Scope rules
 
-- **Throwaway spike app** "PasscodeProbe" in its own folder (`Spikes/PasscodeProbe/`), bundle ID `dev.spike.passcodeprobe`, unrelated to Card Wallet. It contains no Card Wallet code, has no dependencies, and is deleted or archived after the results are recorded.
+- **Throwaway spike app** "PasscodeProbe" in its own folder (`Spikes/PasscodeProbe/`), bundle ID `dev.spike.passcodeprobe`, unrelated to Kartka. It contains no Kartka code, has no dependencies, and is deleted or archived after the results are recorded.
 - **No real data.** It writes a fixed 4 KiB test blob, a 32-byte random test key and a small SQLite file in WAL mode, all marked as test data. The test root key stands in for the recovery phrase; it is stored only as an ECIES ciphertext under the Secure Enclave key, never in plaintext and never through any fallback.
 - **Recreated ≠ recovered.** Every Secure Enclave key generation is identified by its public-key fingerprint, so the log distinguishes "the original key is still usable" from "a new key was created".
 - **No weakening.** The spike uses exactly the protection classes the product will use: `NSFileProtectionComplete` for the files, and `kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly` with `[.privateKeyUsage, .userPresence]` for the Secure Enclave key. It must not try other classes to "make it work".

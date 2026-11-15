@@ -1,4 +1,4 @@
-# Card Wallet — Release & App Store Readiness
+# Kartka — Release & App Store Readiness
 
 | | |
 |---|---|
@@ -25,7 +25,7 @@ Apple changes requirements frequently. This plan reflects the Stage 0 research (
 
 | Item | Value / plan |
 |---|---|
-| Bundle ID | `com.<org-reverse-domain>.cardwallet` (OQ-25, **not yet chosen**); explicit App ID. Permanent: it scopes Keychain items, so changing it after users exist strands their device keys |
+| Bundle ID | `com.<org-reverse-domain>.kartka` (OQ-25, **not yet chosen**); explicit App ID. Permanent: it scopes Keychain items, so changing it after users exist strands their device keys |
 | Capabilities (R1) | none beyond default; Associated Domains: no; App Groups: only if the Share Extension ships (OQ-14) |
 | Capabilities (later) | iCloud/CloudKit (R2), Push Notifications for CloudKit silent pushes (R2), Wallet/Pass Type ID (F) |
 | SKU | `CARDWALLET-IOS` |
@@ -66,9 +66,9 @@ Policy: Release builds signed only in CI from a tagged commit; local machines bu
 
 | Config | Bundle ID | Test hooks | Optimization | Logging | Use |
 |---|---|---|---|---|---|
-| Debug | `…cardwallet.dev` | `CW_TEST_HOOKS` on | -Onone | verbose, still private | Development |
-| UITest | `…cardwallet.dev` | on (software key store, seeding) | -O | private | CI UI tests |
-| Release | `…cardwallet` | **off** (CI verifies absence) | -O, whole module, dead-strip | private, minimal | TestFlight, App Store |
+| Debug | `…kartka.dev` | `CW_TEST_HOOKS` on | -Onone | verbose, still private | Development |
+| UITest | `…kartka.dev` | on (software key store, seeding) | -O | private | CI UI tests |
+| Release | `…kartka` | **off** (CI verifies absence) | -O, whole module, dead-strip | private, minimal | TestFlight, App Store |
 
 Settings: Swift 6 language mode, strict concurrency complete, warnings as errors in CI, `ENABLE_USER_SCRIPT_SANDBOXING = YES`, bitcode N/A, `DEAD_CODE_STRIPPING = YES`, asset catalog compiler optimization "space". Build with Xcode 26+ / iOS 26 SDK minimum as required for uploads since 2026-04-28; use the current Xcode (27) once stable for the team [F-01].
 
@@ -105,7 +105,7 @@ Required for required-reason API usage [F-16]. Expected R1 entries **[verify rea
 
 | Key | Release | Text (en draft) |
 |---|---|---|
-| `NSCameraUsageDescription` | R1 | "Card Wallet uses the camera to scan barcodes and card numbers. Images are processed on your iPhone and are not uploaded." |
+| `NSCameraUsageDescription` | R1 | "Kartka uses the camera to scan barcodes and card numbers. Images are processed on your iPhone and are not uploaded." |
 | `NSFaceIDUsageDescription` | R1 | "Face ID unlocks your encrypted wallet." |
 | Photos | — | **Not requested**: `PhotosPicker` runs out of process |
 | Notifications | R1 | Runtime prompt, shown only when the user enables an expiry reminder (no Info.plist string) |
@@ -133,7 +133,7 @@ What is stored (card data, images, notes — on device, encrypted); what stays l
 
 | Asset | Requirement |
 |---|---|
-| App name | "Card Wallet" availability to be checked; fallback names (OQ-28) |
+| App name | "Kartka" availability to be checked; fallback names (OQ-28) |
 | Subtitle, keywords, description, promotional text | uk + en; no competitor names in keywords (guideline) |
 | Screenshots | Required sizes for current iPhones **[re-verify sizes]**; fictional demo data; light + dark; uk + en sets |
 | App icon | 1024×1024, no transparency; light/dark/tinted variants for iOS 18+ |
