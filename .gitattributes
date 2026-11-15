@@ -1,0 +1,12 @@
+# Keep LF everywhere, so the SHA-256 checksums of the spike files stay valid
+# on every checkout (Windows included).
+* text=auto eol=lf
+
+# Byte-exact files: never touched by line-ending conversion.
+*.zip binary
+*.pdf binary
+*.png binary
+*.jpg binary
+Spikes/PasscodeProbe/PasscodeProbe/bip39-english.txt -text
+*.SHA256SUMS -text
+*.sha256 -text

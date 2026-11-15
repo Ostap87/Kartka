@@ -1,0 +1,26 @@
+# Xcode / Swift build output
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xcscmblueprint
+*.xccheckout
+.swiftpm/
+.build/
+
+# SPIKE-01 evidence is created on the Mac and reviewed separately
+Spikes/evidence/
+
+# Signing material and secrets: never in git
+*.p12
+*.mobileprovision
+*.cer
+*.env
+
+# Editors / OS / local AI tooling
+.vscode/
+.idea/
+.claude/
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,353 @@
+# Card Wallet — Data Model
+
+| | |
+|---|---|
+| Document | DATA_MODEL.md |
+| Version | 1.0 (Stage 0 baseline) — record schema version **1** |
+| Date | 2026-11-07 |
+| Status | **Approved 2026-11-07** (Stage 0; `meta` keys per ADR-008) |
+| Related | [ARCHITECTURE.md §3, §5](ARCHITECTURE.md), [SECURITY.md §4](SECURITY.md) |
+
+---
+
+## 1. Conventions
+
+| Type | Meaning | Encoding (CBOR) |
+|---|---|---|
+| `UUID` | RFC 9562 v4, random | bstr(16) |
+| `Instant` | UTC point in time, ms precision | uint (ms since Unix epoch) |
+| `LocalDate` | Calendar date without time zone | tstr `YYYY-MM-DD` |
+| `Text` | Unicode string, NFC-normalized on input, ≤ limit | tstr |
+| `Decimal` | Exact decimal | tstr canonical (`"12.50"`), never float |
+| `Currency` | ISO 4217 alpha code | tstr(3) |
+| `RGBA` | sRGB color | uint32 |
+| `Bytes` | Raw binary | bstr |
+
+**Sensitivity:** S0 operational (may be clear), S1 private metadata (encrypted, header part), S2 sensitive (encrypted, body part), S3 secret (encrypted, secrets part). See SPEC §7.
+
+**Nullability:** `?` = optional (absent key in CBOR; never encoded as null).
+
+**Part:** H = header ciphertext (decrypted at unlock for listing/search), B = body (decrypted when the item is opened), S = secrets (decrypted on explicit reveal), — = not in an item record.
+
+Field numbers (`#`) are the CBOR map keys; they are **never reused**. Removing a field retires its number.
+
+## 2. Identifiers
+
+| ID | Type | Scope | Notes |
+|---|---|---|---|
+| `walletID` | UUID | One per wallet, stable across devices and restores | Not secret; used as KDF salt and AAD |
+| `itemID` | UUID | Global | Assigned at creation; duplicates (FR-024) get new IDs |
+| `barcodeID`, `attachmentID`, `categoryID`, `tagID`, `balanceEntryID` | UUID | Global | |
+| `deviceID` | UUID | Per device enrolment | Regenerated on reinstall/restore |
+| `keyID` | 16 random bytes | Per key | |
+| `backupID` | UUID | Per backup file | KDF salt |
+| `rev` | uint64 | Local only, monotonic per DB | Change detection; not synced |
+
+## 3. Wallet items
+
+### 3.1 Common fields (all kinds)
+
+| # | Field | Type | Null | Part | Sens. | Validation |
+|---|---|---|---|---|---|---|
+| 1 | `kind` | enum {loyalty=1, membership=2, giftCard=3, coupon=4, boardingPass=5} | no | H | S1 | — |
+| 2 | `organization` | Text ≤ 120 | no (required for all kinds) | H | S1 | trimmed, non-empty |
+| 3 | `displayName` | Text ≤ 120 | yes | H | S1 | defaults to organization in UI |
+| 4 | `colorRGBA` | RGBA | no | H | S1 | default derived from organization hash |
+| 5 | `categoryID` | UUID | yes | H | S1 | must reference existing category, else nil |
+| 6 | `tagIDs` | [UUID] ≤ 20 | no (empty) | H | S1 | unique |
+| 7 | `isFavorite` | Bool | no | H | S1 | |
+| 8 | `pinnedRank` | uint16 | yes | H | S1 | nil = not pinned; ≤ 8 pinned |
+| 9 | `customRank` | Text (fractional index, base-62) | no | H | S1 | lexicographic order; insert-between without renumbering |
+| 10 | `expiresOn` | LocalDate | yes | H | S1 | ≥ `purchasedOn` if both |
+| 11 | `createdAt` | Instant | no | H | S1 | |
+| 12 | `updatedAt` | Instant | no | H | S1 | ≥ createdAt |
+| 13 | `lastUsedAt` | Instant | yes | H | S1 | set on Checkout Mode open |
+| 14 | `archivedAt` | Instant | yes | H | S1 | |
+| 15 | `deletedAt` | Instant | yes | H | S1 | Recently Deleted; purge after 30 days |
+| 16 | `numberSuffix` | Text ≤ 6 | yes | H | **S1 (deliberate)** | last 4–6 chars of normalized primary number; enables search without body decryption. Documented leakage into header |
+| 17 | `searchTokens` | — | — | — | — | **not stored**; computed in memory |
+| 18 | `thumbnailAttachmentID` | UUID | yes | H | S1 | |
+| 30 | `cardNumber` | Text ≤ 128 | yes | B | S2 | stored exactly as entered/decoded |
+| 31 | `barcodes` | [Barcode] ≤ 5 | no (may be empty) | B | S2 | exactly one `isPrimary` if non-empty |
+| 32 | `notes` | Text ≤ 4,000 | yes | B | S2 | |
+| 33 | `attachmentIDs` | [UUID] ≤ 10 | no | B | S2 | front, back, original, pkpass |
+| 34 | `details` | KindDetails (§3.3–3.7) | no | B | S2 | must match `kind` |
+| 35 | `source` | enum {manual, camera, photo, import, pkpass, restore, duplicate} + optional importBatchID | no | B | S2 | provenance for duplicate detection |
+| 36 | `validationOverride` | Bool | no | B | S2 | user saved despite failed checksum |
+| 37 | `conflicts` | [ConflictEntry] | no | B | S2 | R2 sync; empty in R1 |
+| 50 | `pin` | Text ≤ 32 | yes | **S** | S3 | gift cards (and optionally membership) |
+
+### 3.2 Barcode (embedded value)
+
+| # | Field | Type | Null | Validation |
+|---|---|---|---|---|
+| 1 | `barcodeID` | UUID | no | |
+| 2 | `symbology` | enum (ARCHITECTURE §6.1): ean13, ean8, upce, code128, code39, code39Mod43, code39FullASCII, itf14, i2of5, codabar, qr, microQR, pdf417, microPDF417, aztec, dataMatrix, gs1DataBar… | no | |
+| 3 | `payloadString` | Text ≤ 4,096 | yes* | per-symbology charset & length (§10) |
+| 4 | `payloadBytes` | Bytes ≤ 4,096 | yes* | for binary-mode 2D codes; *at least one of 3/4 present |
+| 5 | `displayHint` | enum {none, upcA, groupedDigits, hidden} | no | `upcA` only with ean13 starting with `0` |
+| 6 | `isPrimary` | Bool | no | |
+| 7 | `label` | Text ≤ 40 | yes | e.g. "Member", "Coupon" |
+| 8 | `checksumState` | enum {valid, notApplicable, overridden} | no | |
+
+### 3.3 Membership details
+| # | Field | Type | Null |
+|---|---|---|---|
+| 1 | `memberName` | Text ≤ 120 | yes |
+| 2 | `membershipID` | Text ≤ 128 | yes |
+| 3 | `level` | Text ≤ 60 | yes |
+| 4 | `issuingOrganization` | Text ≤ 120 | yes (defaults to `organization`) |
+| 5 | `validFrom` | LocalDate | yes |
+
+### 3.4 Gift card details
+| # | Field | Type | Null | Validation |
+|---|---|---|---|---|
+| 1 | `balance` | Decimal | yes | ≥ 0, ≤ 10⁹, scale ≤ currency minor units |
+| 2 | `currency` | Currency | yes (required if balance) | ISO 4217 |
+| 3 | `purchasedOn` | LocalDate | yes | ≤ today |
+| 4 | `initialValue` | Decimal | yes | ≥ 0 |
+| 5 | `balanceHistory` | [BalanceEntry] ≤ 500 (oldest pruned) | no | |
+
+`BalanceEntry { #1 id UUID, #2 at Instant, #3 previous Decimal?, #4 new Decimal, #5 note Text≤200? }`
+
+### 3.5 Coupon details
+| # | Field | Type | Null |
+|---|---|---|---|
+| 1 | `title` | Text ≤ 120 | no |
+| 2 | `descriptionText` | Text ≤ 2,000 | yes |
+| 3 | `discountText` | Text ≤ 60 | yes (free text, e.g. "-20%", "2 for 1") |
+| 4 | `promoCode` | Text ≤ 64 | yes |
+| 5 | `singleUse` | Bool | no |
+| 6 | `usedAt` | Instant | yes |
+| 7 | `validFrom` | LocalDate | yes |
+
+Coupon must have at least one of `promoCode`, a barcode, or `descriptionText`.
+
+### 3.6 Boarding pass details
+| # | Field | Type | Null | Source |
+|---|---|---|---|---|
+| 1 | `airline` | Text | yes | pass.json `organizationName` / field keys |
+| 2 | `passengerName` | Text | yes | field values (heuristic keys: `passenger`, `name`) |
+| 3 | `flightNumber` | Text | yes | |
+| 4 | `originCode` / 5 `destinationCode` | Text (IATA) | yes | |
+| 6 | `departureAt` | Instant + `departureTimeZone` (#7 Text IANA) | yes | `relevantDate` / field values with `dateStyle` |
+| 8 | `boardingAt` | Instant | yes | |
+| 9 | `seat` / 10 `gate` / 11 `terminal` / 12 `boardingGroup` | Text | yes | |
+| 13 | `passTypeIdentifier` | Text | no | pass.json |
+| 14 | `serialNumber` | Text | no | pass.json — duplicate key with #13 |
+| 15 | `signatureStatus` | enum {valid, invalid, unknown} | no | `PKPass(data:)` |
+| 16 | `pkpassAttachmentID` | UUID | no | original package (encrypted attachment) |
+| 17 | `expirationDate` | Instant | yes | pass.json `expirationDate` |
+| 18 | `voided` | Bool | no | pass.json `voided` |
+| 19 | `rawFields` | [ {key, label, value} ] ≤ 100 | no | for display of unmapped fields |
+| 20 | `importedAt` | Instant | no | |
+
+Barcodes from pass.json `barcodes[]` (or legacy `barcode`) map to §3.2 (`PKBarcodeFormatQR/PDF417/Aztec/Code128`), `messageEncoding` honored (default iso-8859-1 → stored as decoded text plus bytes).
+
+### 3.7 Loyalty details
+No extra fields in v1 (empty map) — reserved: `#1 pointsBalance Decimal?`, `#2 tier Text?` (F).
+
+## 4. Categories, tags, attachments
+
+| Entity | Fields | Encryption |
+|---|---|---|
+| Category | `#1 id`, `#2 name Text≤40`, `#3 symbolName Text?` (SF Symbol), `#4 colorRGBA?`, `#5 sortRank`, `#6 isDefault Bool`, `#7 createdAt`, `#8 updatedAt` | payload_ct (S1) |
+| Tag | `#1 id`, `#2 name Text≤30` (unique, case-insensitive), `#3 createdAt` | payload_ct (S1) |
+| Attachment | `#1 id`, `#2 itemID`, `#3 role {front, back, original, thumbnail, pkpass}`, `#4 mimeType`, `#5 pixelWidth?`, `#6 pixelHeight?`, `#7 byteLength` (plaintext), `#8 sha256` (plaintext digest, inside ciphertext), `#9 createdAt` | metadata_ct (S2) + file `.cwa` CWS1 (S2) |
+
+Deleting a category sets `categoryID = nil` on affected items (no cascade delete). Deleting an item deletes its attachments after the 30-day Recently Deleted window.
+
+Limits: images re-encoded to HEIC, ≤ 2048 px longest side (original kept only if user opts "keep original"), thumbnail ≤ 512 px; pkpass ≤ 10 MB.
+
+## 5. Purchase history (Stage 8 — sketch, not in schema v1)
+
+`Receipt { id, itemID?, merchant S2, purchasedAt, currency, total Decimal, lines: [ReceiptLine], sourceAttachmentID?, fiscalQR? }`, `ReceiptLine { rawName S2, normalizedProductID?, quantity Decimal, unit enum{piece,kg,l,…}, unitPrice Decimal, discount Decimal? }`, `Product { id, canonicalName, brand?, packageSize Decimal?, packageUnit? }`. Stored in a **separate** encrypted store (likely SQLCipher, re-evaluated in Stage 8; ARCHITECTURE §4). Normalization rules: package size and unit must match for price comparison; fuzzy name matches require user confirmation.
+
+## 6. Device, backup and settings metadata
+
+| Entity | Fields | Where | Sens. |
+|---|---|---|---|
+| WalletMeta | walletID, formatVersion, schemaV, createdAt, appVersionLastOpened | `meta` table (clear) | S0 |
+| DeviceInfo | deviceID, enrolledAt, displayName (e.g. "Work iPhone" — user-editable), platform, appVersion | aux record (encrypted) | S1 |
+| KeyRegistryEntry | keyID, purpose (2 items, 3 attachments, 4 aux), version, state {active, retiring, retired}, createdAt, sealCount, wrappedKey (DEK sealed with `KEK_dek`, SECURITY §6.2) | `key_registry` | S0 + wrapped |
+| BackupRecord | backupID, destinationID, createdAt, sizeBytes, itemCount, result {ok, failed(code)}, fileName | aux record (encrypted) | S1 |
+| DestinationConfig (R2) | destinationID, kind, displayName, url (WebDAV), bookmark (iCloud folder), pinnedSPKI?, mode {auto, ask, manual}, retention | aux record (encrypted); secrets in Keychain | S1/S3 |
+| Settings | lockTimeout, layout, sort, showRecents, notesSearch, reminderDefaults, brightnessBoost, spotlightEnabled (R3) | lock-related in `UserDefaults` (S0: needed before unlock); rest in aux record (encrypted) | S0/S1 |
+
+`UserDefaults` holds **only**: lock timeout, onboarding-complete flag, brightness repair flag + prior value, layout preference. Nothing that reveals wallet content.
+
+## 7. Record encoding
+
+- Each item is three CBOR maps (header #1–#18, body #30–#37, secrets #50), canonical encoding (RFC 8949 §4.2.1), each wrapped in a CWE1 envelope (SECURITY §4.1) with padding.
+- Unknown field numbers encountered by an older reader are **preserved** (round-tripped verbatim) when the record is rewritten — forward compatibility for multi-device (R2) and downgrade safety.
+- `schema_v` (S0 column + inside AAD) = 1.
+
+## 8. SQLite schema (v1)
+
+```sql
+PRAGMA journal_mode = WAL;
+PRAGMA synchronous = FULL;
+PRAGMA foreign_keys = ON;
+PRAGMA secure_delete = ON;
+PRAGMA temp_store = MEMORY;
+PRAGMA user_version = 1;
+
+CREATE TABLE meta (
+  key   TEXT PRIMARY KEY,
+  value BLOB NOT NULL
+) WITHOUT ROWID;
+-- Required meta keys (SECURITY §6.2, ADR-008). None is secret; no root key,
+-- recovery phrase or recovery entropy is stored here in any form.
+--   wallet_id            16 bytes, set at onboarding, never changes
+--   root_id              16 bytes = HKDF(WRK, wallet_id, "cw/v1/root-id")
+--   root_generation      u32 BE, 1 at onboarding, +1 per phrase replacement
+--   recovery_scheme      u8 = 1
+--   phrase_confirmed     u8 0/1 (gates .cwbackup creation, FR-111)
+-- root_id / root_generation change only inside the phrase-replacement transaction.
+
+CREATE TABLE key_registry (
+  key_id      BLOB PRIMARY KEY CHECK (length(key_id) = 16),
+  purpose     INTEGER NOT NULL,
+  version     INTEGER NOT NULL,
+  state       INTEGER NOT NULL,          -- 0 active, 1 retiring, 2 retired
+  seal_count  INTEGER NOT NULL DEFAULT 0,
+  created_at  INTEGER NOT NULL,
+  wrapped_key BLOB NOT NULL              -- WrappedKey CBOR (SECURITY §4.2)
+) WITHOUT ROWID;
+
+CREATE TABLE items (
+  item_id     BLOB PRIMARY KEY CHECK (length(item_id) = 16),
+  schema_v    INTEGER NOT NULL,
+  key_id      BLOB NOT NULL REFERENCES key_registry(key_id),
+  rev         INTEGER NOT NULL,          -- local monotonic revision
+  header_ct   BLOB NOT NULL,
+  body_ct     BLOB NOT NULL,
+  secrets_ct  BLOB,                      -- NULL when no secrets
+  quarantined INTEGER NOT NULL DEFAULT 0 -- set when AEAD open fails
+) WITHOUT ROWID;
+CREATE INDEX items_rev ON items(rev);
+
+CREATE TABLE attachments (
+  attachment_id BLOB PRIMARY KEY CHECK (length(attachment_id) = 16),
+  item_id       BLOB NOT NULL REFERENCES items(item_id) ON DELETE CASCADE,
+  key_id        BLOB NOT NULL REFERENCES key_registry(key_id),
+  byte_len      INTEGER NOT NULL,        -- ciphertext length (bucketed)
+  metadata_ct   BLOB NOT NULL
+) WITHOUT ROWID;
+CREATE INDEX attachments_item ON attachments(item_id);
+
+CREATE TABLE aux_records (                -- categories, tags, settings, device info, backup log
+  record_id  BLOB PRIMARY KEY CHECK (length(record_id) = 16),
+  record_type INTEGER NOT NULL,           -- reveals type (category/tag/settings): S0 accepted
+  schema_v   INTEGER NOT NULL,
+  key_id     BLOB NOT NULL REFERENCES key_registry(key_id),
+  rev        INTEGER NOT NULL,
+  payload_ct BLOB NOT NULL
+) WITHOUT ROWID;
+
+-- R2 only (migration v2):
+-- CREATE TABLE outbox (seq INTEGER PRIMARY KEY, record_id BLOB NOT NULL, enqueued_at INTEGER NOT NULL);
+-- CREATE TABLE sync_state (zone TEXT PRIMARY KEY, change_token BLOB);
+```
+
+No column contains S1–S3 plaintext. `rev` is local and never exported.
+
+## 9. Import / export formats
+
+### 9.1 Generic JSON (`cardwallet-export`, plaintext, version 1)
+
+```json
+{
+  "format": "cardwallet-export",
+  "version": 1,
+  "exportedAt": "2026-11-07T10:00:00Z",
+  "app": {"name": "Card Wallet", "version": "1.0.0"},
+  "items": [
+    {
+      "id": "8f8c…-uuid",
+      "kind": "loyalty | membership | giftCard | coupon | boardingPass",
+      "organization": "Сільпо",
+      "displayName": "Власний рахунок",
+      "cardNumber": "0012345678905",
+      "barcodes": [{"symbology": "ean13", "payload": "0012345678905", "payloadBase64": null, "displayHint": "upcA", "primary": true}],
+      "color": "#FF6A00FF",
+      "category": "Groceries",
+      "tags": ["family"],
+      "favorite": true,
+      "notes": "…",
+      "expiresOn": "2027-01-31",
+      "createdAt": "…", "updatedAt": "…", "lastUsedAt": null,
+      "details": { "balance": "250.00", "currency": "UAH", "pin": null }
+    }
+  ]
+}
+```
+
+- Card numbers and payloads are **strings** (leading zeros). Decimals are strings. Dates ISO 8601.
+- `pin` present only if the user opted in (FR-097).
+- Images and pkpass are omitted from JSON (available in `.cwbackup`/`.cwexport`); optional `"attachments": "omitted"` marker.
+- A JSON Schema file (`cardwallet-export-v1.schema.json`) is published with Stage 2.
+
+### 9.2 Generic CSV (version 1)
+
+UTF-8 (BOM accepted on import, written on export for Excel compatibility), RFC 4180, header row required. Columns (order-insensitive on import; unknown columns offered for mapping):
+
+`kind, organization, display_name, card_number, barcode_format, barcode_value, category, tags (semicolon-separated), favorite (true/false), notes, expires_on (YYYY-MM-DD), balance, currency, pin, promo_code, coupon_title, member_name, membership_id`
+
+- Import: per-column mapping UI; `barcode_format` accepts names in §3.2 plus common aliases (`EAN13`, `EAN-13`, `UPC-A`→ean13+upcA hint, `CODE_128`, `QR_CODE`).
+- Export: values beginning with `=`, `+`, `-`, `@`, tab, CR are prefixed with `'` to prevent spreadsheet formula injection (T-15) — **except** `card_number`/`barcode_value`, which are written as-is but always quoted (a leading `+`/`-` there is preserved; a warning is placed in the export notes).
+
+### 9.3 Encrypted formats
+
+`.cwbackup` and `.cwexport`: SECURITY §7.
+
+### 9.4 Competitor formats
+
+None verified as available (ARCHITECTURE F-20). Stocard is discontinued (cards migrated to Klarna); SuperCards and mobile-pocket have no documented export file. Importers are built only once a real export sample and its documentation exist (OQ-08). The generic CSV mapping UI is the migration path meanwhile.
+
+## 10. Validation rules (summary)
+
+| Rule | Detail |
+|---|---|
+| EAN-13 | 13 digits, GS1 mod-10 check digit |
+| EAN-8 | 8 digits, mod-10 |
+| UPC-A (input) | 12 digits, mod-10 → stored as ean13 `"0"+value`, hint upcA |
+| UPC-E | 8 digits (number system 0/1 + 6 + check); check digit computed via expansion to UPC-A |
+| ITF-14 | 14 digits, mod-10 |
+| I2of5 | even number of digits (odd → user prompted to add leading 0 explicitly; never automatic) |
+| Code 39 | `[0-9A-Z \-.$/+%]`, optional mod-43; full-ASCII variant allows ASCII 0–127 |
+| Code 128 | ASCII 0–127 (FNC1 for GS1-128 represented as `\u001D`-separated application identifiers), ≤ 80 chars |
+| Codabar | `[0-9\-$:/.+]` with start/stop `A–D` |
+| QR / Aztec / PDF417 / Data Matrix | length within symbology capacity at chosen ECC; bytes allowed |
+| Normalization (duplicate detection only) | NFKC → remove whitespace, `-`, `.` → uppercase; organization: case/diacritic fold + trim |
+| Dates | `expiresOn ≥ purchasedOn`, `validFrom ≤ expiresOn` |
+| Money | non-negative, ≤ 10⁹, scale ≤ minor units of currency |
+
+## 11. Synchronization metadata (Stage 4)
+
+Added in schema v2 inside the encrypted body/header (never in clear columns):
+
+```
+SyncMeta {
+  #1 itemVV: VersionVector                 // {deviceID: counter}
+  #2 fieldRegisters: { fieldNumber → FieldRegister }   // ARCHITECTURE §12.2
+  #3 tombstone: FieldRegister<Bool>
+  #4 createdBy: deviceID
+}
+HLC { physicalMs: uint64, logical: uint16, deviceID: UUID }   // ordering tiebreak only
+ConflictEntry { fieldNumber, value (CBOR), dot, hlc, detectedAt }
+```
+
+Version vectors are pruned only for devices removed **and** whose entries are dominated in every known replica (Stage 4 detail).
+
+## 12. Versioning and migration strategy
+
+| Layer | Version carrier | Policy |
+|---|---|---|
+| Envelope (CWE1/CWS1) | magic + version byte | New version only for crypto changes; readers support all prior versions indefinitely |
+| Record schema | `schema_v` column + AAD | Additive changes (new optional field numbers) don't bump; semantic/required changes bump; codec reads all versions; background upgrade |
+| SQLite schema | `PRAGMA user_version` | Ordered transactional migrations; pre-migration snapshot |
+| Backup container | header `format_version` | Readers accept ≤ own version; newer ⇒ explicit "update the app" |
+| Export JSON/CSV | `version` field / documented columns | Importers accept all published versions |
+
+Migration test requirement: every released schema version keeps a fixture database in `Fixtures/db/v{N}.sqlite` (with known keys) that CI migrates to the latest and verifies.

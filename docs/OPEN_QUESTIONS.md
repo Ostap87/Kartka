@@ -1,0 +1,184 @@
+# Card Wallet — Open Questions
+
+| | |
+|---|---|
+| Version | 0.1 · 2026-11-07 |
+| Priority | **P0** = must be answered before Stage 1 starts (OQ-25 is answered conditionally; its remaining owner actions gate the first TestFlight upload) · **P1** = before the stage that needs it (noted) · **P2** = can wait |
+
+Summary (by priority):
+
+| ID | Question | Priority | Recommendation | Owner approval |
+|---|---|---|---|---|
+| OQ-01 | Minimum iOS version | P0 | iOS 18.0 | **Approved 2026-11-07** |
+| OQ-05 | Onboarding storage choice in 1.0 (prompt requires Local/iCloud/Google) | P0 | Local only in 1.0; providers in R2 | **Approved 2026-11-07** |
+| OQ-02 | Recovery phrase length | P0 | 24 words | **Approved 2026-11-07** |
+| OQ-03 | Allow deferring phrase confirmation | P0 | Yes, with banner and backup block | **Approved 2026-11-07** |
+| OQ-04 | Allow re-display of the phrase | P0 | Yes; reconstructed from the root key (ADR-008) | **Approved 2026-11-07**; mechanism per ADR-008 (accepted) |
+| OQ-25 | Developer account type, bundle ID, EU trader status | P0 (conditional) | Organization account, **if** a legal entity exists | **Approved conditionally 2026-11-07.** Open: legal entity, D-U-N-S, bundle ID, DSA status. Blocks the first TestFlight upload, not Stage 1 local development |
+| OQ-22 | Open-source the app? | P1 (Stage 1) | Source-available or open source (decide before first public commit) | Yes |
+| OQ-15 | GRDB vs thin SQLite wrapper | P1 (Stage 1) | Thin wrapper | No (engineering) |
+| OQ-16 | Data Matrix rendering approach | P1 (Stage 1 spike) | Core Image test first, else zxing-cpp | Yes if dependency |
+| OQ-19 | Strict biometrics option | P1 (Stage 1) | `.userPresence` default, no strict mode in 1.0 | Yes |
+| OQ-21 | Allow disabling app lock | P1 (Stage 1) | No | Yes |
+| OQ-20 | Wipe after N failed unlocks | P1 (Stage 1) | No | Yes |
+| OQ-06 | Include ciphertext wallet in device backups | P1 (Stage 1) | Include | Yes |
+| OQ-09 | Bundled brand logos | P1 (Stage 1) | No | Yes |
+| OQ-13 | Widgets / Watch in 1.0 | P1 (Stage 1 planning) | Keep out of 1.0; first post-1.0 feature | Yes |
+| OQ-14 | Share extension in 1.0 | P1 (Stage 2) | Yes, if size budget OK | Yes |
+| OQ-08 | Competitor import formats | P1 (Stage 2) | Generic CSV only until samples exist | Yes |
+| OQ-07 | Item count hint in backup header | P1 (Stage 2) | Omit | No |
+| OQ-11 | Argon2id for export passwords | P1 (Stage 2) | PBKDF2 now, Argon2 later | No |
+| OQ-12 | Boarding pass live updates | P1 (Stage 2) | No updates in 1.0 | Yes |
+| OQ-23 | External security review | P1 (Stage 3) | Yes, before 1.0 | Yes (budget) |
+| OQ-24 | CI platform | P1 (Stage 1) | Xcode Cloud or GitHub Actions | No |
+| OQ-26 | App Store category | P1 (Stage 3) | Utilities | Yes |
+| OQ-27 | Export compliance legal review | P1 (Stage 3) | Yes | Yes |
+| OQ-28 | App name availability | P1 (Stage 1) | Check now, reserve | Yes |
+| OQ-17 | Tombstone garbage collection | P2 (Stage 4) | Keep indefinitely | No |
+| OQ-18 | Family sharing: CKShare vs custom relay | P2 (Stage 7) | CKShare first | Yes |
+| OQ-10 | Apple Wallet export: pursue? blind signing? | P2 (Stage 5) | Defer; if pursued, blind signing | Yes |
+
+---
+
+### OQ-01 — Minimum iOS version
+- **Why it matters:** device reach vs. test cost and available APIs.
+- **Options:** iOS 17 (A12+, three OS generations to test) · **iOS 18** (A12+, same devices) · iOS 26 (A13+, drops XS/XR).
+- **Recommended:** iOS 18.0 (ADR-006).
+- **Consequences:** 17 adds test cost for a tiny audience; 18 balanced; 26 cuts ~20% of iPhones (June 2026 data) and 2018 devices.
+- **Owner approval:** Yes.
+- **Decision (2026-11-07):** Approved as recommended.
+
+### OQ-02 — Recovery phrase length (12 vs 24 words)
+- **Why:** security margin vs. onboarding friction and transcription errors.
+- **Options:** 12 words (128-bit) · **24 words (256-bit)**.
+- **Recommended:** 24 words.
+- **Consequences:** 128-bit is still beyond brute force today; 256-bit gives margin for decades-long backup exposure in cloud storage (and against quantum key-search speed-ups). 24 words roughly doubles the writing/confirmation effort.
+- **Owner approval:** Yes.
+- **Decision (2026-11-07):** Approved as recommended.
+
+### OQ-03 — May the user postpone recovery-phrase confirmation?
+- **Why:** prompt says "show during setup, require confirmation"; forcing it before first use hurts activation.
+- **Options:** Mandatory before using the app · **Deferrable with persistent banner; backups blocked until confirmed** · Optional.
+- **Recommended:** Deferrable (SPEC FR-111).
+- **Consequences:** Mandatory = safest but higher drop-off; deferrable = some users never confirm (mitigated: no backups possible without it, banner, reminders); optional = unacceptable data-loss risk.
+- **Owner approval:** Yes (deviates from literal prompt).
+- **Decision (2026-11-07):** Approved as recommended (deviation from the literal prompt accepted).
+
+### OQ-04 — Store the recovery entropy (encrypted) to allow "Show my phrase"?
+- **Why:** users who lose the paper copy can re-display it while they still have a working device.
+- **Options:** **Store E wrapped by WRK** · Never store (only shown once; lost paper ⇒ must replace phrase).
+- **Recommended:** Store wrapped (SECURITY §6.2).
+- **Consequences:** Storing adds no new attack (anyone with WRK already has the data) and enables J-12; never-store is marginally "purer" but requires phrase replacement + new backups when paper is lost.
+- **Owner approval:** Yes.
+- **Decision (2026-11-07):** Approved as recommended.
+- **Revision (2026-11-07, owner request; accepted with ADR-008):** the *outcome* stays ("Show my phrase" works on an unlocked device), but the *mechanism* changes: the phrase is the encoding of the root key and is reconstructed from it, so **no copy of the phrase or entropy is stored**. See ADR-008 and SECURITY §6.2.
+
+### OQ-05 — Onboarding storage choice in 1.0
+- **Why:** prompt §8.1 requires Local/iCloud/Google choice; §8.3 recommends local-only 1.0. Contradiction to resolve.
+- **Options:** **Show only "On this iPhone" in 1.0** (explain that backups can go to iCloud Drive/Google Drive via Files) · Show providers as "Coming soon" · Ship providers in 1.0.
+- **Recommended:** Local only; no "coming soon" placeholders (App Review 2.1 completeness risk).
+- **Consequences:** Option 1 keeps 1.0 small and network-free; option 2 risks review friction; option 3 pulls Stage 4 into 1.0 (months of work, OAuth, sync).
+- **Owner approval:** Yes.
+- **Decision (2026-11-07):** Approved as recommended (deviation from prompt §8.1 accepted).
+
+### OQ-06 — Include the encrypted wallet in iCloud/Finder device backups?
+- **Why:** free disaster recovery vs. having encrypted copies in Apple backups.
+- **Options:** **Include** (ciphertext; device key not migrated ⇒ phrase needed; the phrase decodes to the root key and opens the restored database, SECURITY §6.5 R-3) · Exclude (`isExcludedFromBackup`).
+- **Recommended:** Include.
+- **Consequences:** Include: users who restore a phone from iCloud backup get their wallet back with the phrase; Exclude: data loss for users who never made a manual backup.
+- **Owner approval:** Yes.
+
+### OQ-07 — Plaintext item count in backup header?
+- **Why:** helps restore preview before entering phrase; leaks count to storage provider.
+- **Options:** Include · **Omit (count shown after unlock of header)**.
+- **Recommended:** Omit. **Consequences:** minor UX loss vs. small metadata leak. **Approval:** No.
+
+### OQ-08 — Competitor migration
+- **Why:** P4 persona; prompt asks to investigate.
+- **Findings:** Stocard discontinued (merged into Klarna, no export found); SuperCards: iCloud/QR transfer only, no documented export; mobile-pocket: nothing found [ARCH F-20].
+- **Options:** **Generic CSV + mapping UI; add specific importers when real export samples are provided** · Reverse-engineer private formats (rejected: legal/ToS risk, fragile).
+- **Recommended:** Option 1; product owner/testers to supply real exports if available.
+- **Approval:** Yes.
+
+### OQ-09 — Bundled store logos
+- **Options:** **No logos (user photo / monogram)** · Curated logo catalog · Downloaded logos.
+- **Recommended:** No logos in 1.0. **Consequences:** catalog = trademark risk (App Review 5.2), size, maintenance; download = network requests (violates R1 zero-network). **Approval:** Yes.
+
+### OQ-10 — Apple Wallet export of user-created cards
+- **Why:** requires our signing service; blind signing vs. content-visible signing trade-off (ARCH §19); brand/trademark risk.
+- **Options:** Don't build · **Defer; if built, blind manifest signing with App Attest** · Content-visible signing with policy checks (server sees card numbers — violates "no plaintext on server").
+- **Recommended:** Defer to Stage 5 re-evaluation. **Approval:** Yes.
+
+### OQ-11 — Argon2id for password-protected exports
+- **Options:** **PBKDF2-SHA256 600k now (OS crypto), Argon2id later via versioned KDF ID** · Add libsodium now.
+- **Consequences:** libsodium adds a dependency, non-OS crypto (export-compliance change), WASM for web. **Approval:** No.
+
+### OQ-12 — Boarding pass updates via pass web service
+- **Options:** **No updates in 1.0 (static, with "may be outdated" notice; "Add to Apple Wallet" for live updates)** · Contact `webServiceURL`.
+- **Consequences:** contacting airline servers breaks the zero-network promise and leaks IP/usage to airlines. **Approval:** Yes.
+
+### OQ-13 — Lock Screen widgets / Apple Watch in 1.0
+- **Why:** competitors offer fast checkout via widgets/Watch; prompt lists them out of scope.
+- **Recommended:** Keep out of 1.0; architecture keeps a "checkout projection" API; first post-1.0 candidate. Note: a widget showing a barcode needs a decrypted copy accessible to the widget extension — a deliberate security trade-off to design later. **Approval:** Yes.
+
+### OQ-14 — Share extension for images/pkpass in 1.0
+- **Why:** "Share screenshot → Card Wallet" is a natural add flow; extension cannot unlock the wallet, so it drops files into an App Group inbox (Complete protection) for import on next unlock.
+- **Recommended:** Yes in Stage 2 if the size budget allows. **Approval:** Yes.
+
+### OQ-15 — SQL access layer
+- **Options:** **Thin internal wrapper** · GRDB 7 (MIT).
+- **Consequences:** wrapper ≈ 400 LOC to own; GRDB is excellent but a dependency for little gain with 5 tables. **Approval:** No.
+
+### OQ-16 — Data Matrix rendering
+- **Options:** Core Image `CIBarcodeGenerator` + `CIDataMatrixCodeDescriptor` (unconfirmed) · zxing-cpp 3.x via SPM · In-house encoder · Scan-only (show original image).
+- **Recommended:** Stage 1 spike: Core Image first, then zxing-cpp (measure size). **Approval:** Yes if a dependency results.
+
+### OQ-17 — Sync tombstone garbage collection
+- **Recommended:** Keep tombstones indefinitely in Stage 4 (tiny); revisit with telemetry-free size estimates. **Approval:** No.
+
+### OQ-18 — Family sharing transport
+- **Options:** **CloudKit sharing (CKShare)** — no server, Apple ID required, iOS only · Custom relay (Cloudflare Workers/D1/R2) — cross-platform, we operate a service, account-deletion and abuse obligations.
+- **Recommended:** CKShare first; relay only if web/Android members required. **Approval:** Yes.
+
+### OQ-19 — Strict biometrics (invalidate on enrolment change)
+- **Options:** **`.userPresence` (default)** · `.biometryCurrentSet` + passcode fallback · User setting.
+- **Consequences:** strict mode protects against someone who knows the passcode enrolling their face, but the passcode alone already unlocks; risk of lock-outs. **Approval:** Yes.
+
+### OQ-20 — Erase wallet after N failed attempts
+- **Recommended:** No — iOS already throttles passcode attempts; app-level wipe enables malicious data destruction (T-24). **Approval:** Yes.
+
+### OQ-21 — Allow users to turn off the app lock
+- **Recommended:** No in 1.0 (keys must be SE-unwrapped anyway; "no lock" would require storing WRK without user presence, weakening T-01/T-03). Offer longest timeout 15 min. **Approval:** Yes.
+
+### OQ-22 — Open source / source-available
+- **Why:** strongest mitigation for "trust us" (T-26) and a differentiator for P3 users; affects licensing of all code from the first commit.
+- **Options:** Closed · Source-available (e.g. publish for audit) · Open source (GPL-3.0/MPL-2.0/Apache-2.0).
+- **Recommended:** Decide before first commit; leaning open source (MPL-2.0 or Apache-2.0). **Approval:** Yes.
+
+### OQ-23 — External security review before 1.0
+- **Recommended:** Yes — focused review of SECURITY.md implementation (crypto, key management, parsers). Budget/time decision. **Approval:** Yes.
+
+### OQ-24 — CI platform
+- **Options:** Xcode Cloud (native signing, limited free hours) · GitHub Actions macOS runners. **Approval:** No.
+
+### OQ-25 — Developer account, bundle ID, EU trader status
+- **Why:** seller name shown publicly; D-U-N-S for organizations; DSA trader status publishes contact details in the EU [F-16]; bundle ID is permanent.
+- **Options:** Individual · **Organization**.
+- **Recommended:** Organization (if a legal entity exists) and reserve bundle ID before Stage 1 TestFlight. **Approval:** Yes.
+- **Decision (2026-11-07): conditional.** Use an Organization account **if and only if** a legal entity exists that can obtain a D-U-N-S number and enroll. If none exists by the time of the first TestFlight upload, the owner either creates one or explicitly chooses an Individual account and accepts that the personal name appears as seller and that DSA trader contact details are published in the EU. This decision is not final until one of those two happens.
+- **Still open (owner actions):**
+  1. Confirm the legal entity and get a D-U-N-S number.
+  2. Choose and reserve the bundle ID. It is permanent and also scopes Keychain items, so changing it later strands keys.
+  3. Declare EU trader status.
+- **Gate:** these block the first TestFlight upload (RELEASE.md). They do not block Stage 1 local development, which uses a placeholder development bundle ID (`.dev` suffix) and personal or team development signing. Any data created under the placeholder ID is test data only.
+
+### OQ-26 — App Store category
+- **Recommended:** Utilities (primary), Lifestyle (secondary). Finance implies payments. **Approval:** Yes.
+
+### OQ-27 — Export compliance confirmation
+- **Why:** OS-only crypto appears exempt; BIS/Apple language is ambiguous for self-classification [F-15].
+- **Recommended:** Short legal review at Stage 3; re-review if any non-OS crypto is added. **Approval:** Yes.
+
+### OQ-28 — Product name
+- **Why:** "Card Wallet" may be taken on the App Store or trademarked; a generic name is also hard to find.
+- **Recommended:** Check availability and trademarks now; prepare 3 alternatives (uk/en friendly). **Approval:** Yes.
