@@ -22,7 +22,7 @@
 | [`docs/OPEN_QUESTIONS.md`](docs/OPEN_QUESTIONS.md), [`docs/RISK_REGISTER.md`](docs/RISK_REGISTER.md) | Open decisions and risks |
 | [`docs/spikes/`](docs/spikes/SPIKE-01-passcode-removal.md) | SPIKE-01 protocol and the Mac/device validation procedure |
 | [`docs/PROMPT-stage0-v2.md`](docs/PROMPT-stage0-v2.md), [`docs/source/`](docs/source/) | The original Stage 0 prompt and product description (PDF, Ukrainian) |
-| [`Spikes/PasscodeProbe/`](Spikes/PasscodeProbe/README.md) | SPIKE-01 throwaway test app (revision 3.1). Not product code |
+| [`Spikes/PasscodeProbe/`](Spikes/PasscodeProbe/README.md) | SPIKE-01 throwaway test app (revision 3.2). Not product code |
 | `Spikes/_packages/` | Frozen, checksummed packages of every spike revision |
 | [`Spikes/REVISION-3-CHANGE-LIST.md`](Spikes/REVISION-3-CHANGE-LIST.md) | Spike review, changes and known-answer-vector provenance |
 
@@ -31,7 +31,7 @@
 | Gate | Status |
 |---|---|
 | Architecture and ADR-001…008 | Accepted |
-| SPIKE-01 revision 3.1 | Accepted for Mac build; package frozen (ZIP SHA-256 `cc99f8aa6b7d9d201ba54d5bac19f7b0e650afeb467530c6822d8d370b5ee229`) |
+| SPIKE-01 revision 3.2 | Current package (ZIP SHA-256 `982677a94a59496785851cd1ad0e2539a0779f82c29a98f506f7937915d8d4c8`). Builds in CI with Xcode 26 and passes its 28 launch self-tests in the Simulator |
 | Mac build + all known-answer tests on two iPhones | Pending |
 | Physical-device experiments | Blocked until the build and test results are reviewed |
 | Production cryptography | Blocked |

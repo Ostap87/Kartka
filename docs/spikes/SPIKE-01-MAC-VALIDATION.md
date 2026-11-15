@@ -1,24 +1,39 @@
-# SPIKE-01: Mac build and device validation procedure (revision 3.1)
+# SPIKE-01: Mac build and device validation procedure (revision 3.2)
 
 | | |
 |---|---|
-| Applies to | `Spikes/_packages/PasscodeProbe-rev3.1.zip`, SHA-256 `cc99f8aa6b7d9d201ba54d5bac19f7b0e650afeb467530c6822d8d370b5ee229` |
+| Applies to | `Spikes/_packages/PasscodeProbe-rev3.2.zip`, SHA-256 `982677a94a59496785851cd1ad0e2539a0779f82c29a98f506f7937915d8d4c8` |
 | Owner requirements | Added 2026-11-07, on top of the package's own README and RESULTS_TEMPLATE; clarified 2026-11-07 (trusted checksum reference, fail-closed build command, precise KAT milestone) |
 | Status | **Accepted by the owner for execution**, with the clarifications in §3, §4 and §6 |
-| Why a separate file | The revision 3.1 package is frozen. Its README and template can't change without creating a new revision, so these extra requirements live here. Where this file and the package README differ, **this file wins** |
+| Why a separate file | The revision 3.2 package is frozen. Its README and template can't change without creating a new revision, so these extra requirements live here. Where this file and the package README differ, **this file wins** |
 
 ## Gate status
 
 | Gate | Status |
 |---|---|
 | Architecture and ADR-008 | **Accepted** |
-| Revision 3.1 for Mac build | **Accepted** |
-| Revision 3.1 package immutability | **Reported by the author; not yet independently verified by the owner**. The tester verifies it in §3 against the trusted reference |
+| Revision 3.2 for Mac build | **Accepted** |
+| Revision 3.2 package immutability | **Reported by the author; not yet independently verified by the owner**. Revision 3.2 replaced 3.1 on 2026-11-15 after the owner asked for a deeper review; its hash is reported by the author and matches what CI built. The tester verifies it in §3 against the trusted reference |
 | Xcode compilation + `KAT summary \| ALL PASS` | **Pending: next milestone** |
 | Physical-device SPIKE-01 cases (S-1…S-10, K6) | **Pending**. Blocked until the milestone above is met |
 | Production cryptography | **Blocked** |
 
 **Next milestone:** a clean Xcode build **and** `KAT summary | ALL PASS` on both iPhones. No device experiment (Setup, S-1…S-10, K6) runs before both are achieved.
+
+## 0. What CI has already shown (pre-check, not device evidence)
+
+A GitHub Actions macOS runner builds `Spikes/PasscodeProbe/` on every change (`.github/workflows/passcodeprobe-build.yml`) and publishes the logs to the `ci-logs` branch.
+
+| Check (2026-11-15, macOS 26.7.2, Xcode 26.6, iOS SDK 26.5) | Revision 3.1 | Revision 3.2 |
+|---|---|---|
+| Source matches its SHA256SUMS on the runner | yes | yes |
+| Device SDK build, unsigned (`-sdk iphoneos`) | exit 0, BUILD SUCCEEDED, no Swift warnings | same |
+| Simulator build | exit 0 | exit 0 |
+| Launch in the iOS 26.2 Simulator | 28 KATs pass, summary ALL PASS | same |
+
+- **What this establishes:** the source compiles with a current Xcode, and the Swift implementations of BIP-39, HKDF and AES-GCM reproduce the published vectors.
+- **What it does not establish:** anything about the Secure Enclave, the Keychain, file protection or passcode behavior. The Simulator has no Secure Enclave (the log shows C5 as NO, as expected). The milestone in §6 still requires the build and the KATs on **two physical iPhones**, with the evidence in §4.
+- Read the CI logs with `git fetch origin ci-logs` and `git show origin/ci-logs:ci-out/<file>`.
 
 ## 1. Stop rules (execution boundaries)
 
@@ -34,7 +49,7 @@
 
 ## 2. Record the environment (before building)
 
-Create `Spikes/evidence/rev3.1/<YYYY-MM-DD>/environment.md` with:
+Create `Spikes/evidence/rev3.2/<YYYY-MM-DD>/environment.md` with:
 
 | Item | Value |
 |---|---|
@@ -52,8 +67,8 @@ Create `Spikes/evidence/rev3.1/<YYYY-MM-DD>/environment.md` with:
 ## 3. Preserve the baseline; build from a working copy
 
 ```
-Spikes/evidence/rev3.1/<date>/
-  baseline/              <- unzip PasscodeProbe-rev3.1.zip here; NEVER edit
+Spikes/evidence/rev3.2/<date>/
+  baseline/              <- unzip PasscodeProbe-rev3.2.zip here; NEVER edit
   working/               <- a copy of baseline/; build from here; fixes go here
   build/                 <- Xcode build logs
   logs/                  <- exported app logs
@@ -62,19 +77,19 @@ Spikes/evidence/rev3.1/<date>/
   RESULTS-<date>.md      <- copied from the package's RESULTS_TEMPLATE.md
 ```
 
-1. **Verify the ZIP against the trusted reference before unzipping.** The trusted reference is the hash in the owner's decision history and in this document, **not** the `.sha256` file shipped next to the ZIP: if both files had been altered, they could still agree.
+1. **Verify the ZIP against the trusted reference before unzipping.** The trusted reference is the hash in this document, as recorded in the repository's git history, **not** the `.sha256` file shipped next to the ZIP: if both files had been altered, they could still agree.
 
    ```
-   shasum -a 256 PasscodeProbe-rev3.1.zip
+   shasum -a 256 PasscodeProbe-rev3.2.zip
    ```
 
-   The output must be exactly `cc99f8aa6b7d9d201ba54d5bac19f7b0e650afeb467530c6822d8d370b5ee229`. Record the full output in `environment.md`. If it differs, **stop** (FAIL: package integrity).
-2. Unzip into `baseline/`, then run `shasum -a 256 -c PasscodeProbe-rev3.1.SHA256SUMS` inside `baseline/PasscodeProbe/`. Every file must report OK. The per-file list is trusted only because it came from the ZIP verified in step 1.
-   - **Then make the archive and the baseline read-only for the whole run:** `chmod a-w PasscodeProbe-rev3.1.zip` and `chmod -R a-w baseline`. Record both commands in `environment.md`.
+   The output must be exactly `982677a94a59496785851cd1ad0e2539a0779f82c29a98f506f7937915d8d4c8`. Record the full output in `environment.md`. If it differs, **stop** (FAIL: package integrity).
+2. Unzip into `baseline/`, then run `shasum -a 256 -c PasscodeProbe-rev3.2.SHA256SUMS` inside `baseline/PasscodeProbe/`. Every file must report OK. The per-file list is trusted only because it came from the ZIP verified in step 1.
+   - **Then make the archive and the baseline read-only for the whole run:** `chmod a-w PasscodeProbe-rev3.2.zip` and `chmod -R a-w baseline`. Record both commands in `environment.md`.
 3. Copy to the working copy: `cp -R baseline/PasscodeProbe working/`.
 4. Build from `working/` only.
 5. After building, record every change: `diff -ru baseline/PasscodeProbe working/PasscodeProbe > build-fixes.diff`. For each change, also note in `RESULTS-<date>.md` ("Build fixes") the file, line, reason and the exact compiler error it fixed.
-6. Re-check that `baseline/` is unchanged: `shasum -a 256 -c PasscodeProbe-rev3.1.SHA256SUMS` again.
+6. Re-check that `baseline/` is unchanged: `shasum -a 256 -c PasscodeProbe-rev3.2.SHA256SUMS` again.
 
 ## 4. Capture evidence (complete logs, not summaries)
 
@@ -138,28 +153,16 @@ Every case, and every row in the results tables, gets exactly one of these:
    | M5 | Logs exported from **both** devices and retained unmodified | `logs/` |
    | M6 | The app does not allow experiments after a KAT failure: see the note below | Source review + launch log |
 
-   **M6 note (a limitation of revision 3.1, found during this review):**
+   **M6 note.** Revision 3.1 still ran the automatic launch probe after a failed KAT run. Revision 3.2 closes this in code:
+   - after a failed KAT run the launch probe is skipped and the log shows `LAUNCH PROBE | skipped`;
+   - `quickProbe` and `armLockedProbe` refuse in the model code, as Setup, C4, Recover, K6 and S-10 already did;
+   - the gate also fails if the number of executed tests is not 28.
 
-   When a KAT fails, revision 3.1 already does two things:
-   - it **blocks** Setup, Full probe (C4), Recover (R1/R2), K6 and S-10 in code (`requireSelfTests`, ProbeModel.swift lines 134, 315, 346, 394, 431);
-   - it disables every experiment button in the UI (ContentView.swift line 63).
-
-   **But the automatic launch probe still runs.** `quickProbe(trigger: "launch")` (ProbeModel.swift line 66) runs even after a failed KAT run. It logs:
-   - status (P1–P2);
-   - whether Keychain items and Secure Enclave keys are returned (C1–C3);
-   - a temporary-key creation check (C5);
-   - file protection (B, P7).
-
-   It uses none of the cryptography under test and changes no wallet data, but it **is** test execution. Also, `quickProbe` and `armLockedProbe` are gated only in the UI, not in the model code.
-
-   Because revision 3.1 is frozen, this is handled by procedure:
-   - If any KAT fails, every line after the KAT summary in that launch's log is **discarded and is not evidence**.
-   - The run then stops (§1).
-   - Gating the launch probe in code is a candidate for a later revision, if the owner wants it.
+   If any KAT fails, the run still stops (§1), and any later line in that launch's log is not evidence.
 
    **A successful build and a successful KAT run are separate results. Neither of them, alone or together, is production security approval.**
 5. Only after the milestone is met and **reviewed**: run S-1…S-10 and K6 as in the package README, applying §1 and §5. K6 only on disposable test data.
-6. Hand over `Spikes/evidence/rev3.1/<date>/` complete: environment, baseline, working copy, `build-fixes.diff`, build logs, app logs and the filled-in results.
+6. Hand over `Spikes/evidence/rev3.2/<date>/` complete: environment, baseline, working copy, `build-fixes.diff`, build logs, app logs and the filled-in results.
 
 ## 7. What the owner will review
 

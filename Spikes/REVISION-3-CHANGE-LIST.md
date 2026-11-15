@@ -286,3 +286,42 @@ Whether the **Swift** implementation passes is shown only by the launch self-tes
 
 - Revision 3.1: `_packages/PasscodeProbe-rev3.1.zip` + `.zip.sha256` + `PasscodeProbe-rev3.1.SHA256SUMS` + `PasscodeProbe-rev3.1-source.md`.
 - Revisions 1, 2 and 3 remain unchanged next to it.
+
+## 8. Revision 3.2: deeper review and CI compile check (2026-11-15)
+
+The owner asked for a deeper check of everything written so far. Two things were done.
+
+### 8.1 Real compilation, for the first time
+
+A GitHub Actions macOS runner (macOS 26.7.2, Xcode 26.6, iOS SDK 26.5) now builds the spike and runs it in the Simulator (`.github/workflows/passcodeprobe-build.yml`, logs on the `ci-logs` branch).
+
+| Revision | Checksums on runner | Device SDK build (unsigned) | Simulator build | KATs in the iOS 26.2 Simulator |
+|---|---|---|---|---|
+| 3.1 (frozen, unmodified) | all OK | exit 0, no errors, no Swift warnings | exit 0 | 28/28 pass, ALL PASS |
+| 3.2 | all OK | exit 0, no errors, no Swift warnings | exit 0 | 28/28 pass, ALL PASS |
+
+This is a pre-check. The Simulator has no Secure Enclave, so no SPIKE-01 case (S-1…S-10, K6) has a result, and the device milestone in `docs/spikes/SPIKE-01-MAC-VALIDATION.md` is unchanged.
+
+### 8.2 Findings from a line-by-line read of revision 3.1, fixed in 3.2
+
+| # | Finding | Fix in 3.2 |
+|---|---|---|
+| R1 | After a failed KAT run the automatic launch probe still ran, and `quickProbe` / `armLockedProbe` were gated only in the UI (milestone criterion M6) | `start()` skips the launch probe and logs "LAUNCH PROBE skipped"; both functions call `requireSelfTests` |
+| R2 | The gate checked only that no test failed, not that all tests ran | `SpikeSelfTests.expectedCount = 28`; a different count fails the gate |
+| R3 | Secure Enclave key lookup used only a match-all query. Whether such a query can skip access-controlled keys is not documented | If match-all returns nothing, a single-match query is tried before reporting "not returned" |
+| R4 | Paste was blocked for `paste` only | `pasteAndMatchStyle` is blocked too, and `paste(_:)` is overridden to do nothing |
+| R5 | Each log truncation added another marker line with a misleading count | Exactly one marker line is kept |
+
+No change was made to protection classes, access-control flags, algorithms, HKDF labels, `SpikeVectors.swift`, the wordlist, the recovery chain or the S-10 logic. Changed files: `ProbeModel.swift`, `SpikeSelfTests.swift`, `SpikeKeychain.swift`, `SpikeSupport.swift`, `ContentView.swift`, `README.md`, `RESULTS_TEMPLATE.md`.
+
+### 8.3 What the review could not settle
+
+- The fail-closed path (R1, R2) was read, not executed: CI has no way to make a KAT fail without changing the code.
+- Everything involving the Secure Enclave, Keychain accessibility, file protection, the lock notification and backup restore can only be observed on physical iPhones.
+- A second, independent reviewer was started but stopped on a usage limit before reporting. The compiler and the Simulator run took its place for compile and vector correctness; they don't replace a second human or model read of the logic.
+
+### 8.4 Packaging
+
+- `_packages/PasscodeProbe-rev3.2.zip`, SHA-256 `982677a94a59496785851cd1ad0e2539a0779f82c29a98f506f7937915d8d4c8`, with `.zip.sha256` and `PasscodeProbe-rev3.2.SHA256SUMS`.
+- Revisions 1, 2, 3 and 3.1 are unchanged.
+- Revision 3.1 was accepted by the owner for the Mac build on 2026-11-07. Revision 3.2 was produced on the owner's instruction of 2026-11-15 to review and continue; it has not had a separate acceptance review.

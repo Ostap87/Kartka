@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Stage | 1, **first task**. Gate for the recovery implementation |
-| Status | **Revision 3.1 accepted by the owner for the Mac build (2026-11-07).** Package `Spikes/_packages/PasscodeProbe-rev3.1.zip`, SHA-256 `cc99f8aa6b7d9d201ba54d5bac19f7b0e650afeb467530c6822d8d370b5ee229`. Not yet compiled; no case has a result. **Mac and device runs follow [SPIKE-01-MAC-VALIDATION.md](SPIKE-01-MAC-VALIDATION.md)** (environment record, untouched baseline + working copy, full logs, PASS/FAIL/INCONCLUSIVE/NOT RUN, stop rules). Revisions 2 and 3 are preserved in `Spikes/_packages/`; review and changes: [`Spikes/REVISION-3-CHANGE-LIST.md`](../../Spikes/REVISION-3-CHANGE-LIST.md). Source: [`Spikes/PasscodeProbe/`](../../Spikes/PasscodeProbe/README.md) (build + procedure in its README, results in its `RESULTS_TEMPLATE.md`) |
+| Status | **Revision 3.2 is the current package (2026-11-15):** `Spikes/_packages/PasscodeProbe-rev3.2.zip`, SHA-256 `982677a94a59496785851cd1ad0e2539a0779f82c29a98f506f7937915d8d4c8`. It compiles in CI with Xcode 26.6 and passes all 28 launch known-answer tests in the Simulator. **Not yet run on a device; no case has a result.** Revision 3.1 (accepted for the Mac build on 2026-11-07, also clean in CI) stays frozen in `Spikes/_packages/`. Changes: [`Spikes/REVISION-3-CHANGE-LIST.md`](../../Spikes/REVISION-3-CHANGE-LIST.md) §8. Mac and device runs follow [SPIKE-01-MAC-VALIDATION.md](SPIKE-01-MAC-VALIDATION.md). |
 | Decision it validates | ADR-008 (accepted 2026-11-07), SECURITY §6.4–§6.5, ARCHITECTURE F-22, F-23, F-24 |
 | Output | This file's "Results" section filled in, F-22…F-24 in ARCHITECTURE §25 updated to Verified/Refuted, and SECURITY §6.5 / §14 updated if a result differs |
 
@@ -26,7 +26,7 @@ Approval of ADR-008 does not cover implementing the full recovery mechanism or s
 - **Logging:** only result codes, error codes and timestamps go to an on-screen log and an exportable text file. No key bytes are ever logged.
 - **Requires:** a Mac with the current Xcode, two physical iPhones (ideally one A12 such as an XS or XR, one recent), and an Apple ID for signing. Neither phone may hold personal data the tester can't afford to lose: the tests erase and restore devices.
 
-## What the spike app does (revision 3.1)
+## What the spike app does (revision 3.2)
 
 The full controls and step-by-step procedure are in [`Spikes/PasscodeProbe/README.md`](../../Spikes/PasscodeProbe/README.md). In summary:
 
@@ -85,7 +85,7 @@ The full controls and step-by-step procedure are in [`Spikes/PasscodeProbe/READM
 |---|---|
 | SPIKE-01 architecture | Approved |
 | Source generation | Approved (revision 3 change list, D1 option a; revision 3 deviations 2 and 3 approved, 1 corrected in revision 3.1) |
-| Mac compilation + "KAT summary: ALL PASS" on both iPhones | **Pending: next milestone** (revision 3.1 accepted for build 2026-11-07) |
+| Mac compilation + "KAT summary: ALL PASS" on both iPhones | **Pending on devices.** CI pre-check done: revision 3.2 builds with Xcode 26.6 and passes the KATs in the Simulator (not device evidence) |
 | Physical-device testing | **Pending**. Blocked until the milestone is met and reviewed |
 | Recovery architecture | Approved, subject to platform validation |
 | Production crypto implementation | **Not approved** |
