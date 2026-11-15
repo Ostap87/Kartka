@@ -1,0 +1,385 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild -project PasscodeProbe.xcodeproj -target PasscodeProbe -configuration Debug -sdk iphoneos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+    CODE_SIGNING_REQUIRED = NO
+    SDKROOT = iphoneos26.5
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+    Target 'PasscodeProbe' in project 'PasscodeProbe' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 48e66c8c30e6103474248ef325477efb
+Build description path: /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/XCBuildData/48e66c8c30e6103474248ef325477efb.xcbuilddata
+CreateBuildDirectory /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/PasscodeProbe.xcodeproj
+    builtin-create-build-directory /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build
+
+ClangStatCache /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk /var/folders/h5/t85nd63d71x27_8gl5gw3l_w0000gn/C/com.apple.DeveloperTools/26.6-17F113/Xcode/SDKStatCaches.noindex/iphoneos26.5-23F81a-688ef53f1462e2c8f657fdc38a81448fee66e23052a0157c865c76b268046726.sdkstatcache
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/PasscodeProbe.xcodeproj
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk -o /var/folders/h5/t85nd63d71x27_8gl5gw3l_w0000gn/C/com.apple.DeveloperTools/26.6-17F113/Xcode/SDKStatCaches.noindex/iphoneos26.5-23F81a-688ef53f1462e2c8f657fdc38a81448fee66e23052a0157c865c76b268046726.sdkstatcache
+
+CreateBuildDirectory /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/PasscodeProbe.xcodeproj
+    builtin-create-build-directory /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/ExplicitPrecompiledModules
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/PasscodeProbe.xcodeproj
+    builtin-create-build-directory /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/ExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/EagerLinkingTBDs/Debug-iphoneos
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/PasscodeProbe.xcodeproj
+    builtin-create-build-directory /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/EagerLinkingTBDs/Debug-iphoneos
+
+WriteAuxiliaryFile /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe-baec230f4a208261a8d837ef7bb80cf8-VFS-iphoneos/all-product-headers.yaml
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/PasscodeProbe.xcodeproj
+    write-file /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe-baec230f4a208261a8d837ef7bb80cf8-VFS-iphoneos/all-product-headers.yaml
+
+CreateBuildDirectory /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/PasscodeProbe.xcodeproj
+    builtin-create-build-directory /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos
+
+WriteAuxiliaryFile /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/PasscodeProbe.hmap (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    write-file /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/PasscodeProbe.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/PasscodeProbe.DependencyStaticMetadataFileList (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    write-file /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/PasscodeProbe.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/empty-PasscodeProbe.plist (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    write-file /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/empty-PasscodeProbe.plist
+
+WriteAuxiliaryFile /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/PasscodeProbe.DependencyMetadataFileList (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    write-file /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/PasscodeProbe.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/PasscodeProbe-own-target-headers.hmap (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    write-file /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/PasscodeProbe-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/PasscodeProbe-project-headers.hmap (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    write-file /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/PasscodeProbe-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/PasscodeProbe-generated-files.hmap (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    write-file /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/PasscodeProbe-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/PasscodeProbe-all-target-headers.hmap (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    write-file /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/PasscodeProbe-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/PasscodeProbe-all-non-framework-target-headers.hmap (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    write-file /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/PasscodeProbe-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe_const_extract_protocols.json (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    write-file /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe.SwiftFileList (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    write-file /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe.SwiftConstValuesFileList (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    write-file /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe.LinkFileList (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    write-file /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe-OutputFileMap.json (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    write-file /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe-OutputFileMap.json
+
+MkDir /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos/PasscodeProbe.app (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    /bin/mkdir -p /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos/PasscodeProbe.app
+
+ProcessInfoPlistFile /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos/PasscodeProbe.app/Info.plist /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/empty-PasscodeProbe.plist (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    builtin-infoPlistUtility /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/empty-PasscodeProbe.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos/PasscodeProbe.app/PkgInfo -expandbuildsettings -format binary -platform iphoneos -requiredArchitecture arm64 -o /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos/PasscodeProbe.app/Info.plist
+
+CpResource /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos/PasscodeProbe.app/bip39-english.txt /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/PasscodeProbe/bip39-english.txt (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/PasscodeProbe/bip39-english.txt /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos/PasscodeProbe.app
+
+SwiftDriver PasscodeProbe normal arm64 com.apple.xcode.tools.swift.compiler (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    builtin-SwiftDriver -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name PasscodeProbe -Onone @/Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk -target arm64-apple-ios18.0 -g -Xfrontend -serialize-debugging-options -enable-testing -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos -F /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos -c -j5 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /var/folders/h5/t85nd63d71x27_8gl5gw3l_w0000gn/C/com.apple.DeveloperTools/26.6-17F113/Xcode/SDKStatCaches.noindex/iphoneos26.5-23F81a-688ef53f1462e2c8f657fdc38a81448fee66e23052a0157c865c76b268046726.sdkstatcache -output-file-map /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe.swiftmodule -validate-clang-modules-once -clang-build-session-file /var/folders/h5/t85nd63d71x27_8gl5gw3l_w0000gn/C/org.llvm.clang/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/PasscodeProbe-generated-files.hmap -Xcc -I/Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/PasscodeProbe-own-target-headers.hmap -Xcc -I/Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/PasscodeProbe-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/PasscodeProbe-project-headers.hmap -Xcc -I/Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos/include -Xcc -I/Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe-Swift.h -working-directory /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe -experimental-emit-module-separately -disable-cmo
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/_AvailabilityInternal-60HSX6J6S51E3J2ML5WRHXS7L.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/DeveloperToolsSupport-BMCKX84VRS2GI532DCSB5MGWU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/ptrauth-2U8UJBPAUE72QXV0HNSB2NX0W.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/_Builtin_stdarg-8LNU4RL3DVS9ITAR69V3DNNTK.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/SwiftShims-B5KM2MHKPWR2G4JIQZLF8D1WZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/_SwiftConcurrencyShims-DU9C3IU8S3CEXJYJ39LAJ6TU0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/_Builtin_float-3OAHAIZUTTVENFH2Y6FUY9OMK.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/ptrcheck-9A2VZETRNCHBQSL7NY7RY6DFK.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/_Builtin_stdbool-59HOH1O4CZ53BPBAVGW4VCEIV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/_Builtin_stddef-2MVWEO3S6TQICVY50ZM3I0233.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/_DarwinFoundation1-5OH6VY79O4LMMXX07ODHQ6EEA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/_DarwinFoundation2-3PAHENHK7G1LCZ9TM1M69RBY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/SQLite3-E3KHKATTZOZ7TENF86O9UD6CL.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/_Builtin_limits-7J8ZNO8A1KCPVBW1SWGRKT9QI.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/_Builtin_stdint-3ATD9OIA9FVYBCXZ2TY0CGSZM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/_Builtin_tgmath-2XISGGNZT5AV8R1Z2VFKX9OJH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/sys_types-DUHU2M0LZXTSDLCUETR5E51RZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/_Builtin_stdatomic-V1K08WRLVH2UDVG4UEGLPMQ2.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/_DarwinFoundation3-8TU3MHM9N2T20SHF9OD509MIY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/_Builtin_intrinsics-VBK4GGTTI8659HFK5P9X3G4J.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/_Builtin_inttypes-BWGUH3NHR3WX5NGX9VKVDY2NK.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/Darwin-1BGO2VKVRPS0WIG7DQZ2BCHT0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/simd-38NXMA63BDM7GX0WQAP4132R7.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/ObjectiveC-68XQU527XQLVCMUY6MRUJDI6M.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/MachO-YYANDL5JGI8FJJZYE77UANH0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/os_object-6APHPWSEVAN1XRIKOKTHDVOEY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/os_workgroup-CZ0T94P46L2DZH2M00ATJUAFT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/Spatial-4OQ9GBTS4BYRJULH3PR16R92O.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/Dispatch-5UAW9BJLGBEKQX5ZIZ4XWSJSE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/XPC-D5AM70ZI5A0AYNM7NQHSRW9AY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/CoreFoundation-6MYVSGM8R4882YEWXUI52BTHK.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/os-DNDZE9JFCMLXWZZRDWWTMAUA2.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/CFNetwork-7DI2VZVSKGCJVE723BF3RS0TL.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/Security-452XXWROS7SMSHPYT4MF54KLO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/CoreGraphics-DMRWVWTEQ4PXF66HO0XQL9R8K.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/Foundation-9XNWXVGTK0YKYUTJB7II4XVQE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/CoreText-1CIG8YN4UXLC2SHZHKJI7HI1C.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/ImageIO-5WNOLYHQ4R04HGX7JT5N76INN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/CoreTransferable-5HMBQDBOD3BM9EJD23DOYUCV0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/DataDetection-8553RXYOHQIS1G8SOT79L352L.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/UserNotifications-CTI8Z27W99J862EXL1HDLP0YA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/OSLog-7HSJNK8IY6HVJ1JJHXOI2HW4H.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/Symbols-8FT90FBZP4VOWN2UEHKLCK3SW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/UIUtilities-BGM66G42SQD4Z8YKZ3V3QIDIO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/FileProvider-15RLX6CYLYEIY4G2MSYFKW7PI.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/CoreData-1T41W0Z3D2X2KF63WKFBE4XD2.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/IOSurface-F56OFBL54BGLC9YYTVFP5H88W.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/LocalAuthentication-73RC91W9QBEPJCQ3K458RD6E0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/UniformTypeIdentifiers-1TK901PGHZS7L9CQTH896F6W9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/Accessibility-4WYTLGZV1GF3W97V5V6IPABDY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/OpenGLES-2XH84AW1WEHARPZVI8KGGTSMT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/Metal-EOXJZ3SFTWSLXJSEBSHKA0TFN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/CoreVideo-B46GX17IJMKIWX2H25NFFW1YJ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/QuartzCore-1VYR20X7FUF7B6KH8LZBCHL2I.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/CoreImage-A20KAVPYLC63HVYWNUGEGQ4OP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/SwiftUICore-9BCT9TNXBJKRV8S9DJOWWA2VU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/UIKit-ERUOC53M3IHZR79N68LR7U3OI.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules/SwiftUI-1XMTKE03D0TZ2N3S00KK4LPUH.pcm
+
+SwiftCompile normal arm64 Compiling\ SpikeBIP39.swift,\ SpikeWallet.swift /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/PasscodeProbe/SpikeBIP39.swift /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/PasscodeProbe/SpikeWallet.swift (in target 'PasscodeProbe' from project 'PasscodeProbe')
+
+SwiftCompile normal arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/PasscodeProbe/SpikeBIP39.swift (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/PasscodeProbe/SpikeWallet.swift (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    
+
+SwiftCompile normal arm64 Compiling\ SpikeDatabase.swift,\ SpikeSupport.swift /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/PasscodeProbe/SpikeDatabase.swift /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/PasscodeProbe/SpikeSupport.swift (in target 'PasscodeProbe' from project 'PasscodeProbe')
+SwiftCompile normal arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/PasscodeProbe/SpikeDatabase.swift (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/PasscodeProbe/SpikeSupport.swift (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    
+
+SwiftCompile normal arm64 Compiling\ PasscodeProbeApp.swift,\ ContentView.swift,\ ProbeModel.swift /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/PasscodeProbe/PasscodeProbeApp.swift /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/PasscodeProbe/ContentView.swift /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/PasscodeProbe/ProbeModel.swift (in target 'PasscodeProbe' from project 'PasscodeProbe')
+SwiftCompile normal arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/PasscodeProbe/PasscodeProbeApp.swift (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/PasscodeProbe/ContentView.swift (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/PasscodeProbe/ProbeModel.swift (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ PasscodeProbe (in target 'PasscodeProbe' from project 'PasscodeProbe')
+
+EmitSwiftModule normal arm64 (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    
+
+SwiftCompile normal arm64 Compiling\ SpikeSelfTests.swift,\ SpikeVectors.swift /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/PasscodeProbe/SpikeSelfTests.swift /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/PasscodeProbe/SpikeVectors.swift (in target 'PasscodeProbe' from project 'PasscodeProbe')
+
+SwiftCompile normal arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/PasscodeProbe/SpikeSelfTests.swift (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/PasscodeProbe/SpikeVectors.swift (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    
+
+SwiftCompile normal arm64 Compiling\ SpikeCrypto.swift,\ SpikeKeychain.swift /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/PasscodeProbe/SpikeCrypto.swift /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/PasscodeProbe/SpikeKeychain.swift (in target 'PasscodeProbe' from project 'PasscodeProbe')
+
+SwiftCompile normal arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/PasscodeProbe/SpikeCrypto.swift (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/PasscodeProbe/SpikeKeychain.swift (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling SpikeSelfTests.swift, SpikeVectors.swift (in target 'PasscodeProbe' from project 'PasscodeProbe')
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for PasscodeProbe (in target 'PasscodeProbe' from project 'PasscodeProbe')
+
+SwiftDriver\ Compilation\ Requirements PasscodeProbe normal arm64 com.apple.xcode.tools.swift.compiler (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name PasscodeProbe -Onone @/Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk -target arm64-apple-ios18.0 -g -Xfrontend -serialize-debugging-options -enable-testing -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos -F /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos -c -j5 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /var/folders/h5/t85nd63d71x27_8gl5gw3l_w0000gn/C/com.apple.DeveloperTools/26.6-17F113/Xcode/SDKStatCaches.noindex/iphoneos26.5-23F81a-688ef53f1462e2c8f657fdc38a81448fee66e23052a0157c865c76b268046726.sdkstatcache -output-file-map /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe.swiftmodule -validate-clang-modules-once -clang-build-session-file /var/folders/h5/t85nd63d71x27_8gl5gw3l_w0000gn/C/org.llvm.clang/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/PasscodeProbe-generated-files.hmap -Xcc -I/Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/PasscodeProbe-own-target-headers.hmap -Xcc -I/Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/PasscodeProbe-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/PasscodeProbe-project-headers.hmap -Xcc -I/Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos/include -Xcc -I/Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe-Swift.h -working-directory /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe -experimental-emit-module-separately -disable-cmo
+
+SwiftMergeGeneratedHeaders /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/DerivedSources/PasscodeProbe-Swift.h /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe-Swift.h (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe-Swift.h -o /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/DerivedSources/PasscodeProbe-Swift.h
+
+Copy /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos/PasscodeProbe.swiftmodule/arm64-apple-ios.swiftmodule /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe.swiftmodule (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe.swiftmodule /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos/PasscodeProbe.swiftmodule/arm64-apple-ios.swiftmodule
+
+Copy /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos/PasscodeProbe.swiftmodule/arm64-apple-ios.swiftdoc /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe.swiftdoc (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe.swiftdoc /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos/PasscodeProbe.swiftmodule/arm64-apple-ios.swiftdoc
+
+Copy /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos/PasscodeProbe.swiftmodule/arm64-apple-ios.abi.json /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe.abi.json (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe.abi.json /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos/PasscodeProbe.swiftmodule/arm64-apple-ios.abi.json
+
+Copy /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos/PasscodeProbe.swiftmodule/Project/arm64-apple-ios.swiftsourceinfo /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe.swiftsourceinfo (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe.swiftsourceinfo /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos/PasscodeProbe.swiftmodule/Project/arm64-apple-ios.swiftsourceinfo
+
+SwiftDriverJobDiscovery normal arm64 Compiling SpikeBIP39.swift, SpikeWallet.swift (in target 'PasscodeProbe' from project 'PasscodeProbe')
+
+SwiftDriverJobDiscovery normal arm64 Compiling SpikeDatabase.swift, SpikeSupport.swift (in target 'PasscodeProbe' from project 'PasscodeProbe')
+
+SwiftDriverJobDiscovery normal arm64 Compiling SpikeCrypto.swift, SpikeKeychain.swift (in target 'PasscodeProbe' from project 'PasscodeProbe')
+
+SwiftDriverJobDiscovery normal arm64 Compiling PasscodeProbeApp.swift, ContentView.swift, ProbeModel.swift (in target 'PasscodeProbe' from project 'PasscodeProbe')
+
+SwiftDriver\ Compilation PasscodeProbe normal arm64 com.apple.xcode.tools.swift.compiler (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    builtin-Swift-Compilation -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name PasscodeProbe -Onone @/Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk -target arm64-apple-ios18.0 -g -Xfrontend -serialize-debugging-options -enable-testing -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos -F /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos -c -j5 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /var/folders/h5/t85nd63d71x27_8gl5gw3l_w0000gn/C/com.apple.DeveloperTools/26.6-17F113/Xcode/SDKStatCaches.noindex/iphoneos26.5-23F81a-688ef53f1462e2c8f657fdc38a81448fee66e23052a0157c865c76b268046726.sdkstatcache -output-file-map /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/SwiftExplicitPrecompiledModules -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe.swiftmodule -validate-clang-modules-once -clang-build-session-file /var/folders/h5/t85nd63d71x27_8gl5gw3l_w0000gn/C/org.llvm.clang/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/PasscodeProbe-generated-files.hmap -Xcc -I/Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/PasscodeProbe-own-target-headers.hmap -Xcc -I/Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/PasscodeProbe-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/PasscodeProbe-project-headers.hmap -Xcc -I/Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos/include -Xcc -I/Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe-Swift.h -working-directory /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe -experimental-emit-module-separately -disable-cmo
+
+Ld /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos/PasscodeProbe.app/PasscodeProbe normal (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios18.0 -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk -O0 -L/Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/EagerLinkingTBDs/Debug-iphoneos -L/Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos -F/Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/EagerLinkingTBDs/Debug-iphoneos -F/Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos -filelist /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -dependency_info -Xlinker /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe.swiftmodule @/Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe-linker-args.resp -o /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos/PasscodeProbe.app/PasscodeProbe
+
+CopySwiftLibs /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos/PasscodeProbe.app (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos/PasscodeProbe.app/PasscodeProbe --scan-folder /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos/PasscodeProbe.app/Frameworks --scan-folder /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos/PasscodeProbe.app/PlugIns --scan-folder /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos/PasscodeProbe.app/SystemExtensions --scan-folder /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos/PasscodeProbe.app/Extensions --platform iphoneos --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.PkkXAC/Metal.xctoolchain --toolchain /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos/PasscodeProbe.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os --back-deploy-swift-span
+Ignoring --strip-bitcode because --sign was not passed
+
+ExtractAppIntentsMetadata (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.PkkXAC/Metal.xctoolchain --module-name PasscodeProbe --sdk-root /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk --xcode-version 17F113 --platform-family iOS --deployment-target 18.0 --bundle-identifier dev.spike.passcodeprobe --output /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos/PasscodeProbe.app --target-triple arm64-apple-ios18.0 --binary-file /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos/PasscodeProbe.app/PasscodeProbe --dependency-file /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe_dependency_info.dat --stringsdata-file /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe.SwiftFileList --metadata-file-list /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/PasscodeProbe.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/PasscodeProbe.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/Objects-normal/arm64/PasscodeProbe.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-11-15 13:54:58.989 appintentsmetadataprocessor[4406:17777] Starting appintentsmetadataprocessor export
+2026-11-15 13:54:58.996 appintentsmetadataprocessor[4406:17777] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+AppIntentsSSUTraining (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos/PasscodeProbe.app/Info.plist --temp-dir-path /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/ssu --bundle-id dev.spike.passcodeprobe --product-path /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos/PasscodeProbe.app --extracted-metadata-path /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos/PasscodeProbe.app/Metadata.appintents --metadata-file-list /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/PasscodeProbe.build/Debug-iphoneos/PasscodeProbe.build/PasscodeProbe.DependencyMetadataFileList --source-file /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos/PasscodeProbe.app/Info.plist --archive-ssu-assets
+2026-11-15 13:54:59.022 appintentsnltrainingprocessor[4407:17779] Parsing options for appintentsnltrainingprocessor
+2026-11-15 13:54:59.023 appintentsnltrainingprocessor[4407:17779] Starting AppIntents SSU YAML Generation
+2026-11-15 13:54:59.027 appintentsnltrainingprocessor[4407:17779] No AppShortcuts found - Skipping.
+
+RegisterExecutionPolicyException /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos/PasscodeProbe.app (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    builtin-RegisterExecutionPolicyException /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos/PasscodeProbe.app
+
+Validate /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos/PasscodeProbe.app (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    builtin-validationUtility /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos/PasscodeProbe.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos/PasscodeProbe.app (in target 'PasscodeProbe' from project 'PasscodeProbe')
+    cd /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe
+    /usr/bin/touch -c /Users/runner/work/Kartka/Kartka/Spikes/PasscodeProbe/build/Debug-iphoneos/PasscodeProbe.app
+
+** BUILD SUCCEEDED **
+

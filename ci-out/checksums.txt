@@ -1,0 +1,16 @@
+== PasscodeProbe-rev3.2.SHA256SUMS
+./PasscodeProbe.xcodeproj/project.pbxproj: OK
+./PasscodeProbe/ContentView.swift: OK
+./PasscodeProbe/PasscodeProbeApp.swift: OK
+./PasscodeProbe/ProbeModel.swift: OK
+./PasscodeProbe/SpikeBIP39.swift: OK
+./PasscodeProbe/SpikeCrypto.swift: OK
+./PasscodeProbe/SpikeDatabase.swift: OK
+./PasscodeProbe/SpikeKeychain.swift: OK
+./PasscodeProbe/SpikeSelfTests.swift: OK
+./PasscodeProbe/SpikeSupport.swift: OK
+./PasscodeProbe/SpikeVectors.swift: OK
+./PasscodeProbe/SpikeWallet.swift: OK
+./PasscodeProbe/bip39-english.txt: OK
+./README.md: OK
+./RESULTS_TEMPLATE.md: OK

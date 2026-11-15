@@ -1,0 +1,46 @@
+2026-11-15T13:56:04.622Z | LAUNCH | info | model=arm64 iOS=26.2 app=PasscodeProbe rev3.2
+2026-11-15T13:56:04.628Z | BIP39 | ok | wordlist SHA-256 verified (2048 words)
+2026-11-15T13:56:04.636Z | KAT BIP-39 vector 1/8 (00000000…) | pass | encode=true decode=true
+2026-11-15T13:56:04.637Z | KAT BIP-39 vector 2/8 (7f7f7f7f…) | pass | encode=true decode=true
+2026-11-15T13:56:04.638Z | KAT BIP-39 vector 3/8 (80808080…) | pass | encode=true decode=true
+2026-11-15T13:56:04.639Z | KAT BIP-39 vector 4/8 (ffffffff…) | pass | encode=true decode=true
+2026-11-15T13:56:04.640Z | KAT BIP-39 vector 5/8 (68a79eac…) | pass | encode=true decode=true
+2026-11-15T13:56:04.641Z | KAT BIP-39 vector 6/8 (9f6a2878…) | pass | encode=true decode=true
+2026-11-15T13:56:04.641Z | KAT BIP-39 vector 7/8 (066dca1a…) | pass | encode=true decode=true
+2026-11-15T13:56:04.642Z | KAT BIP-39 vector 8/8 (f585c11a…) | pass | encode=true decode=true
+2026-11-15T13:56:04.643Z | KAT BIP-39 NFKD (full-width word, no-break spaces) | pass
+2026-11-15T13:56:04.644Z | KAT HKDF RFC 5869 A.1 | pass | L=42 got=3cb25f25faacd57a…
+2026-11-15T13:56:04.644Z | KAT HKDF RFC 5869 A.2 | pass | L=82 got=b11e398dc80327a1…
+2026-11-15T13:56:04.645Z | KAT HKDF RFC 5869 A.3 | pass | L=42 got=8da4e775a563c18f…
+2026-11-15T13:56:04.645Z | KAT AES-GCM NIST CAVP gcmEncryptExtIV256.rsp [Keylen = 256][IVlen = 96][PTlen = 0][AADlen = 0][Taglen = 128] Count = 0 | pass | ct=true tag=true open=true
+2026-11-15T13:56:04.646Z | KAT AES-GCM NIST CAVP gcmEncryptExtIV256.rsp [Keylen = 256][IVlen = 96][PTlen = 0][AADlen = 128][Taglen = 128] Count = 0 | pass | ct=true tag=true open=true
+2026-11-15T13:56:04.647Z | KAT AES-GCM NIST CAVP gcmEncryptExtIV256.rsp [Keylen = 256][IVlen = 96][PTlen = 128][AADlen = 0][Taglen = 128] Count = 0 | pass | ct=true tag=true open=true
+2026-11-15T13:56:04.648Z | KAT AES-GCM NIST CAVP gcmEncryptExtIV256.rsp [Keylen = 256][IVlen = 96][PTlen = 128][AADlen = 128][Taglen = 128] Count = 0 | pass | ct=true tag=true open=true
+2026-11-15T13:56:04.648Z | KAT AES-GCM NIST CAVP gcmEncryptExtIV256.rsp [Keylen = 256][IVlen = 96][PTlen = 256][AADlen = 720][Taglen = 128] Count = 0 | pass | ct=true tag=true open=true
+2026-11-15T13:56:04.649Z | KAT AES-GCM NIST CAVP gcmEncryptExtIV256.rsp [Keylen = 256][IVlen = 96][PTlen = 408][AADlen = 160][Taglen = 128] Count = 0 | pass | ct=true tag=true open=true
+2026-11-15T13:56:04.649Z | KAT AES-GCM negative control (unmodified opens) | pass
+2026-11-15T13:56:04.650Z | KAT AES-GCM rejects modified ciphertext | pass | authenticationFailure
+2026-11-15T13:56:04.651Z | KAT AES-GCM rejects modified tag | pass | authenticationFailure
+2026-11-15T13:56:04.652Z | KAT AES-GCM rejects modified nonce | pass | authenticationFailure
+2026-11-15T13:56:04.652Z | KAT AES-GCM rejects modified AAD | pass | authenticationFailure
+2026-11-15T13:56:04.653Z | KAT AES-GCM rejects wrong key | pass | authenticationFailure
+2026-11-15T13:56:04.654Z | KAT Spike root-id derivation | pass
+2026-11-15T13:56:04.654Z | KAT Spike dek-kek derivation | pass
+2026-11-15T13:56:04.655Z | KAT Spike DEK AAD layout | pass
+2026-11-15T13:56:04.655Z | KAT Spike DEK wrap (fixed nonce) | pass
+2026-11-15T13:56:04.656Z | KAT summary | ALL PASS | 28 known-answer tests passed; experiments enabled
+2026-11-15T13:56:04.938Z | P1-P2 [launch] | info | deviceOwnerAuth=true err=none biometrics=false bioErr=com.apple.LocalAuthentication#-7 protectedDataAvailable=true
+2026-11-15T13:56:04.938Z | MANIFEST | absent | no setup recorded for this install
+2026-11-15T13:56:04.960Z | C5 new SE key can be generated? | NO | SecKeyCreateRandomKey NSOSStatusErrorDomain code=-25293
+2026-11-15T13:56:04.961Z | B probe.sqlite [launch] | absent
+2026-11-15T13:56:04.962Z | B probe.sqlite-wal [launch] | absent
+2026-11-15T13:56:04.962Z | B probe.sqlite-shm [launch] | absent
+2026-11-15T13:56:04.963Z | B probe.sqlite-journal [launch] | absent
+2026-11-15T13:56:04.963Z | B probe.bin [launch] | absent
+2026-11-15T13:56:04.964Z | B rollback.sqlite [launch] | absent
+2026-11-15T13:56:04.964Z | B rollback.sqlite-journal [launch] | absent
+2026-11-15T13:56:04.965Z | B control-wal.sqlite [launch] | absent
+2026-11-15T13:56:04.965Z | B control-wal.sqlite-wal [launch] | absent
+2026-11-15T13:56:04.966Z | B control-wal.sqlite-shm [launch] | absent
+2026-11-15T13:56:04.966Z | B control-rollback.sqlite [launch] | absent
+2026-11-15T13:56:04.967Z | B control-rollback.sqlite-journal [launch] | absent

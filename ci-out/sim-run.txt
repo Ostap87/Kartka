@@ -1,0 +1,3 @@
+dev.spike.passcodeprobe: 5940
+KAT lines: 29
+2026-11-15T13:56:04.656Z | KAT summary | ALL PASS | 28 known-answer tests passed; experiments enabled
