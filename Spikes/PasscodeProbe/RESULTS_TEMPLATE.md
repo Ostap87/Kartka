@@ -1,4 +1,4 @@
-# SPIKE-01 results: <YYYY-MM-DD> (PasscodeProbe revision 3.1)
+# SPIKE-01 results: <YYYY-MM-DD> (PasscodeProbe revision 3.2)
 
 > Copy this file to `RESULTS-<date>.md` before filling it in.
 >
@@ -19,8 +19,8 @@
 | Xcode version + build | |
 | Signing team type | Personal (free) / Paid individual / Organization |
 | Bundle ID used | `dev.spike.passcodeprobe` / other: |
-| ZIP SHA-256 equals `PasscodeProbe-rev3.1.zip.sha256` | yes / no |
-| Files verified with `PasscodeProbe-rev3.1.SHA256SUMS` | yes / no |
+| ZIP SHA-256 equals `PasscodeProbe-rev3.2.zip.sha256` | yes / no |
+| Files verified with `PasscodeProbe-rev3.2.SHA256SUMS` | yes / no |
 | Build fixes (file, line, change). Must not touch protection classes, ACL flags, algorithms, HKDF labels, `SpikeVectors.swift` or the wordlist | none / list |
 
 ## 1a. Launch known-answer tests (per device). Any FAIL: stop, the spike is not trustworthy

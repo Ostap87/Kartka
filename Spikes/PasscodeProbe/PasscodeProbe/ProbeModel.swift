@@ -1,4 +1,4 @@
-// PasscodeProbe — SPIKE-01 throwaway test app. NOT production code. Revision 3.1.
+// PasscodeProbe — SPIKE-01 throwaway test app. NOT production code. Revision 3.2.
 //
 // Log step codes (docs/spikes/SPIKE-01-passcode-removal.md):
 //   KAT    known-answer self-tests (BIP-39, HKDF, AES-GCM, spike derivations);
@@ -59,10 +59,16 @@ final class ProbeModel {
     func start() {
         guard !started else { return }
         started = true
-        log("LAUNCH", "info", deviceSummary() + " app=PasscodeProbe rev3.1")
+        log("LAUNCH", "info", deviceSummary() + " app=PasscodeProbe rev3.2")
         reportUnfinishedLockedProbe()
         loadWordlist()
         runSelfTests()
+        // Fail closed: after a failed known-answer run nothing else executes,
+        // not even the read-only launch probe.
+        guard selfTestsPassed else {
+            log("LAUNCH PROBE", "skipped", "known-answer tests did not pass; no probe or experiment runs")
+            return
+        }
         quickProbe(trigger: "launch")
     }
 
@@ -105,10 +111,12 @@ final class ProbeModel {
             log("KAT \(result.name)", result.passed ? "pass" : "FAIL", result.detail)
         }
         let failed = results.filter { !$0.passed }.count
-        selfTestsPassed = failed == 0 && bip39 != nil
+        // A missing or extra test is a failure too: nothing may be skipped silently.
+        let countOK = results.count == SpikeSelfTests.expectedCount
+        selfTestsPassed = failed == 0 && countOK && bip39 != nil
         log("KAT summary", selfTestsPassed ? "ALL PASS" : "FAILED",
             selfTestsPassed ? "\(results.count) known-answer tests passed; experiments enabled"
-                            : "\(failed)/\(results.count) failed; ALL experiments disabled")
+                            : "\(failed)/\(results.count) failed (expected \(SpikeSelfTests.expectedCount) tests); ALL experiments disabled")
     }
 
     private func requireSelfTests(_ step: String) -> Bool {
@@ -223,6 +231,7 @@ final class ProbeModel {
     // MARK: - Quick probe (no authentication prompt)
 
     func quickProbe(trigger: String) {
+        guard requireSelfTests("QUICK PROBE") else { return }
         log("P1-P2 [\(trigger)]", "info", passcodeStatus().detail)
         if let manifest {
             log("MANIFEST", "present", "setupOn=[\(manifest.setupDevice)] originalKnown=\(manifest.originalKnown) generations=\(manifest.generations.map(\.label))")
@@ -560,6 +569,7 @@ final class ProbeModel {
     private static let lockedProbeLatestOnTime: Double = 20
 
     func armLockedProbe() {
+        guard requireSelfTests("P9") else { return }
         guard lockObserver == nil else { return }
         lockedProbeArmed = true
         UserDefaults.standard.set(SpikeLog.timestamp(), forKey: P9Key.armedAt)

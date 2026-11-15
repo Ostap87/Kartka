@@ -1,14 +1,14 @@
-# PasscodeProbe: SPIKE-01 test app (revision 3.1)
+# PasscodeProbe: SPIKE-01 test app (revision 3.2)
 
 A throwaway iPhone app that checks the platform assumptions behind ADR-008 (the Card Wallet recovery model) on real devices.
 - Protocol and decision mapping: [`docs/spikes/SPIKE-01-passcode-removal.md`](../../docs/spikes/SPIKE-01-passcode-removal.md).
 - Record results in [`RESULTS_TEMPLATE.md`](RESULTS_TEMPLATE.md).
-- Changes since revision 2: [`../REVISION-3-CHANGE-LIST.md`](../REVISION-3-CHANGE-LIST.md) §6 (revision 3) and §7 (revision 3.1: NIST-only AES-GCM vectors with full provenance, K6 deletion proof, locked-probe result rules).
+- Changes since revision 2: [`../REVISION-3-CHANGE-LIST.md`](../REVISION-3-CHANGE-LIST.md) §6 (revision 3) and §7 (revision 3.1: NIST-only AES-GCM vectors with full provenance, K6 deletion proof, locked-probe result rules) and §8 (revision 3.2: fail-closed launch gate, CI compile check).
 
-> **Status: source written on Windows, never compiled.**
-> - Checks so far are structural only: project references resolve and brackets balance.
-> - Every embedded known-answer vector was reproduced independently with Node.js crypto. That shows the **vectors** are right. Whether the **Swift** code is right is shown only when the app's launch self-tests pass on a device.
-> - No test has passed.
+> **Status: compiles and passes its launch self-tests in the iOS Simulator; not yet run on a device.**
+> - A GitHub Actions macOS runner builds this folder with Xcode 26 for the device SDK (unsigned) and the Simulator on every change, launches it in the Simulator and collects the app log (`.github/workflows/passcodeprobe-build.yml`; results on the `ci-logs` branch).
+> - Revision 3.1 built with no errors or Swift warnings, and all 28 known-answer tests passed in the Simulator. See the change list §8 for the revision 3.2 result.
+> - **This is not device evidence.** The Simulator has no Secure Enclave. No SPIKE-01 case (S-1…S-10, K6) has a result; those need two physical iPhones and `docs/spikes/SPIKE-01-MAC-VALIDATION.md`.
 
 ## Approval status (owner, 2026-11-07)
 
@@ -48,16 +48,16 @@ A throwaway iPhone app that checks the platform assumptions behind ADR-008 (the 
 
 ## Build
 
-1. Unzip `PasscodeProbe-rev3.1.zip`.
-   - Verify the ZIP: `shasum -a 256 PasscodeProbe-rev3.1.zip` must equal the value in `PasscodeProbe-rev3.1.zip.sha256`.
-   - Verify the files: run `shasum -a 256 -c PasscodeProbe-rev3.1.SHA256SUMS` inside the folder.
+1. Unzip `PasscodeProbe-rev3.2.zip`.
+   - Verify the ZIP: `shasum -a 256 PasscodeProbe-rev3.2.zip` must equal the value in `PasscodeProbe-rev3.2.zip.sha256`.
+   - Verify the files: run `shasum -a 256 -c PasscodeProbe-rev3.2.SHA256SUMS` inside the folder.
 2. Open `PasscodeProbe.xcodeproj` → target **PasscodeProbe** → *Signing & Capabilities* → choose your **Team**. If the bundle ID is taken, use another one without "cardwallet" and record it.
 3. On each iPhone, turn on *Settings → Privacy & Security → Developer Mode*. Then choose the iPhone as the destination and press **Run**.
 4. **If the build fails:**
    - Fix only compile errors.
    - **Never** change protection classes, access-control flags, algorithms, HKDF labels, `SpikeVectors.swift` (generated) or `bip39-english.txt`.
    - Record every change under "Build fixes".
-5. **Launch gate.** The log must show every `KAT … | pass` line and `KAT summary | ALL PASS`. If any KAT fails, all experiment buttons stay disabled. Record the failing lines and **stop**: the Swift implementation is not trustworthy.
+5. **Launch gate.** The log must show every `KAT … | pass` line and `KAT summary | ALL PASS`. The summary must say 28 tests passed; a missing or extra test counts as a failure. If any KAT fails, nothing else runs: the launch probe is skipped (`LAUNCH PROBE | skipped`), every button is disabled, and the model code refuses every probe and experiment. Record the failing lines and **stop**: the Swift implementation is not trustworthy.
 
 ## App controls
 

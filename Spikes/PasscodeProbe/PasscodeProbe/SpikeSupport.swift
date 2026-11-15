@@ -261,6 +261,7 @@ enum SpikeLog {
     /// can still show where its data came from (S-7/S-8 inconclusive check).
     static let keptHeadLines = 200
     static let maxLines = 10_000
+    private static let truncationMarker = "| LOG | truncated |"
 
     static func load() -> [String] { UserDefaults.standard.stringArray(forKey: defaultsKey) ?? [] }
 
@@ -270,8 +271,10 @@ enum SpikeLog {
         var kept = lines
         if lines.count > maxLines {
             let head = Array(lines.prefix(keptHeadLines))
-            let tail = Array(lines.suffix(maxLines - keptHeadLines - 1))
-            kept = head + ["\(timestamp()) | LOG | truncated | \(lines.count - head.count - tail.count) middle lines dropped"] + tail
+            // Drop earlier truncation markers so exactly one marker remains.
+            let rest = lines.dropFirst(keptHeadLines).filter { !$0.contains(truncationMarker) }
+            let tail = Array(rest.suffix(maxLines - keptHeadLines - 1))
+            kept = head + ["\(timestamp()) \(truncationMarker) older middle lines were dropped (the first \(keptHeadLines) and the newest lines are kept)"] + tail
         }
         UserDefaults.standard.set(kept, forKey: defaultsKey)
         return kept

@@ -93,8 +93,19 @@ enum SpikeKeychain {
         if let context { query[kSecUseAuthenticationContext as String] = context }
         var item: CFTypeRef?
         let status = SecItemCopyMatching(query as CFDictionary, &item)
-        guard status == errSecSuccess, let array = item as? [Any] else { return ([], status) }
-        return (array.map { $0 as! SecKey }, status)
+        if status == errSecSuccess, let array = item as? [Any], !array.isEmpty {
+            return (array.map { $0 as! SecKey }, status)
+        }
+        // Fallback: if the "all matches" query returns nothing, ask for a single
+        // match, in case a match-all query skips access-controlled keys.
+        calls.increment()
+        query[kSecMatchLimit as String] = kSecMatchLimitOne
+        var single: CFTypeRef?
+        let singleStatus = SecItemCopyMatching(query as CFDictionary, &single)
+        if singleStatus == errSecSuccess, let single {
+            return ([single as! SecKey], singleStatus)
+        }
+        return ([], status == errSecSuccess ? singleStatus : status)
     }
 
     static func publicKeyFingerprint(_ privateKey: SecKey) throws -> String {

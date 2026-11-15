@@ -16,6 +16,10 @@ struct SelfTestResult {
 }
 
 enum SpikeSelfTests {
+    /// 8 BIP-39 + 1 NFKD + 3 HKDF + 6 AES-GCM + 1 control + 5 rejections + 4 spike = 28.
+    /// The launch gate fails if the number of executed tests differs.
+    static let expectedCount = 28
+
     static func runAll(bip39: BIP39?) -> [SelfTestResult] {
         bip39Tests(bip39) + hkdfTests() + gcmTests() + gcmNegativeTests() + spikeDerivationTests()
     }

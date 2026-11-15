@@ -1,4 +1,4 @@
-// PasscodeProbe — SPIKE-01 throwaway test app. NOT production code. Revision 3.1.
+// PasscodeProbe — SPIKE-01 throwaway test app. NOT production code. Revision 3.2.
 
 import Combine
 import SwiftUI
@@ -251,12 +251,16 @@ final class NoPasteTextView: UITextView {
     override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
         let blocked: [Selector] = [
             #selector(UIResponderStandardEditActions.paste(_:)),
+            #selector(UIResponderStandardEditActions.pasteAndMatchStyle(_:)),
             #selector(UIResponderStandardEditActions.copy(_:)),
             #selector(UIResponderStandardEditActions.cut(_:))
         ]
         if blocked.contains(action) { return false }
         return super.canPerformAction(action, withSender: sender)
     }
+
+    // Even if a paste command reaches the view, it does nothing.
+    override func paste(_ sender: Any?) {}
 }
 
 struct PhraseTextView: UIViewRepresentable {
