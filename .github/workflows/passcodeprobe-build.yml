@@ -1,0 +1,112 @@
+# Compile check for the SPIKE-01 test app (PasscodeProbe).
+#
+# What this is: a pre-check that the Swift source compiles with a real Xcode
+# and that the launch known-answer tests (KAT) pass in the iOS Simulator.
+# What this is NOT: device evidence. The Simulator has no Secure Enclave, so
+# nothing here replaces docs/spikes/SPIKE-01-MAC-VALIDATION.md.
+#
+# Results are committed to the "ci-logs" branch (ci-out/), replacing the
+# previous run, so they can be read with plain git.
+
+name: PasscodeProbe build check
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'Spikes/PasscodeProbe/**'
+      - '.github/workflows/passcodeprobe-build.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: passcodeprobe-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select newest stable Xcode
+        run: |
+          mkdir -p ci-out
+          ls -d /Applications/Xcode*.app | tee ci-out/xcodes.txt
+          NEWEST=$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)
+          sudo xcode-select -s "$NEWEST"
+          { sw_vers; xcodebuild -version; xcodebuild -showsdks; } | tee ci-out/environment.txt
+          echo "commit=$GITHUB_SHA" >> ci-out/environment.txt
+
+      - name: Verify source checksums
+        run: |
+          cd Spikes/PasscodeProbe
+          for f in PasscodeProbe-rev*.SHA256SUMS; do
+            echo "== $f"; shasum -a 256 -c "$f"
+          done 2>&1 | tee ../../ci-out/checksums.txt
+
+      - name: Build for device SDK (no signing)
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          cd Spikes/PasscodeProbe
+          xcodebuild -project PasscodeProbe.xcodeproj -target PasscodeProbe \
+            -configuration Debug -sdk iphoneos \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            build 2>&1 | tee ../../ci-out/build-device.log
+          echo "$?" > ../../ci-out/build-device.exit
+
+      - name: Record device build status
+        if: always()
+        run: |
+          [ -f ci-out/build-device.exit ] || echo "nonzero (see build-device.log)" > ci-out/build-device.exit
+          grep -E "error:|warning:|BUILD (SUCCEEDED|FAILED)" ci-out/build-device.log | sort -u > ci-out/build-device-diagnostics.txt || true
+
+      - name: Build for Simulator
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          cd Spikes/PasscodeProbe
+          xcodebuild -project PasscodeProbe.xcodeproj -target PasscodeProbe \
+            -configuration Debug -sdk iphonesimulator ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build 2>&1 | tee ../../ci-out/build-sim.log
+          echo "$?" > ../../ci-out/build-sim.exit
+
+      - name: Run in Simulator and collect the app log (KAT lines)
+        continue-on-error: true
+        run: |
+          APP="Spikes/PasscodeProbe/build/Debug-iphonesimulator/PasscodeProbe.app"
+          [ -d "$APP" ] || { echo "no simulator build" | tee ci-out/sim-run.txt; exit 1; }
+          DEV=$(xcrun simctl list devices available | grep -E "iPhone" | head -1 | grep -oE "[0-9A-F]{8}-[0-9A-F-]{27}")
+          xcrun simctl list devices available | grep -E "iPhone" | head -3 | tee ci-out/sim-device.txt
+          xcrun simctl boot "$DEV"
+          xcrun simctl bootstatus "$DEV" -b
+          xcrun simctl install "$DEV" "$APP"
+          xcrun simctl launch "$DEV" dev.spike.passcodeprobe | tee ci-out/sim-run.txt
+          sleep 40
+          xcrun simctl terminate "$DEV" dev.spike.passcodeprobe || echo "app was not running at terminate (crash?)" | tee -a ci-out/sim-run.txt
+          sleep 5
+          C=$(xcrun simctl get_app_container "$DEV" dev.spike.passcodeprobe data)
+          python3 - "$C/Library/Preferences/dev.spike.passcodeprobe.plist" > ci-out/sim-app-log.txt <<'PY'
+          import plistlib, sys
+          with open(sys.argv[1], 'rb') as f:
+              d = plistlib.load(f)
+          print("\n".join(d.get("probe.log.v1", ["<no log key in preferences>"])))
+          PY
+          echo "KAT lines: $(grep -c '| KAT ' ci-out/sim-app-log.txt)" | tee -a ci-out/sim-run.txt
+          grep "KAT summary" ci-out/sim-app-log.txt | tee -a ci-out/sim-run.txt
+          ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i passcodeprobe | tee -a ci-out/sim-run.txt || true
+
+      - name: Publish results to the ci-logs branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --orphan ci-logs
+          git add -f ci-out
+          git commit -q -m "CI results for $GITHUB_SHA (run $GITHUB_RUN_NUMBER)"
+          git push -f origin ci-logs
