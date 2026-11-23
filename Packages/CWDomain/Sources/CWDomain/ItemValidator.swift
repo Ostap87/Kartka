@@ -1,0 +1,179 @@
+// Kartka — CWDomain. Item validation (SPEC FR-080, FR-082; limits from DATA_MODEL §3).
+// The validator reports problems; it never repairs or changes an item.
+
+import Foundation
+
+public enum ValidationIssue: Equatable, Sendable {
+    case organizationEmpty
+    case textTooLong(field: String, limit: Int)
+    case tooManyBarcodes(limit: Int)
+    /// A non-empty barcode list must have exactly one primary barcode.
+    case primaryBarcodeCount(actual: Int)
+    case barcodePayloadMissing(index: Int)
+    case barcodeBytesTooLong(index: Int, limit: Int)
+    case barcodePayload(index: Int, issue: PayloadIssue)
+    /// The UPC-A display hint is only valid for an EAN-13 payload that starts with "0".
+    case upcAHintNotAllowed(index: Int)
+    case tooManyTags(limit: Int)
+    case duplicateTags
+    case updatedBeforeCreated
+    case expiresBeforePurchase
+    case purchaseInFuture
+    case balanceNegative
+    case balanceTooLarge
+    case balanceTooPrecise(maximumFractionDigits: Int)
+    case currencyMissing
+    case currencyInvalid
+    case couponTitleEmpty
+    /// A coupon needs a promo code, a barcode or a description.
+    case couponHasNoContent
+    case boardingPassIdentityMissing
+}
+
+public enum ItemValidator {
+    public enum Limits {
+        public static let organization = 120
+        public static let displayName = 120
+        public static let cardNumber = 128
+        public static let notes = 4000
+        public static let pin = 32
+        public static let barcodes = 5
+        public static let barcodeLabel = 40
+        public static let barcodeBytes = 4096
+        public static let tags = 20
+        public static let maximumBalance = Decimal(1_000_000_000)
+    }
+
+    /// ISO 4217 currencies whose minor unit is not 2 decimal places.
+    static let zeroDecimalCurrencies: Set<String> = ["BIF", "CLP", "DJF", "GNF", "ISK", "JPY", "KMF", "KRW", "PYG",
+                                                     "RWF", "UGX", "VND", "VUV", "XAF", "XOF", "XPF"]
+    static let threeDecimalCurrencies: Set<String> = ["BHD", "IQD", "JOD", "KWD", "LYD", "OMR", "TND"]
+
+    static func fractionDigits(for currency: String) -> Int {
+        if zeroDecimalCurrencies.contains(currency) { return 0 }
+        if threeDecimalCurrencies.contains(currency) { return 3 }
+        return 2
+    }
+
+    /// Every problem found. `today` is injected so results do not depend on the clock.
+    public static func issues(in item: WalletItem, today: LocalDate) -> [ValidationIssue] {
+        var issues: [ValidationIssue] = []
+
+        func limit(_ value: String?, _ field: String, _ maximum: Int) {
+            if let value, value.count > maximum { issues.append(.textTooLong(field: field, limit: maximum)) }
+        }
+
+        if item.organization.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            issues.append(.organizationEmpty)
+        }
+        limit(item.organization, "organization", Limits.organization)
+        limit(item.displayName, "displayName", Limits.displayName)
+        limit(item.cardNumber, "cardNumber", Limits.cardNumber)
+        limit(item.notes, "notes", Limits.notes)
+        limit(item.pin, "pin", Limits.pin)
+
+        // Barcodes
+        if item.barcodes.count > Limits.barcodes { issues.append(.tooManyBarcodes(limit: Limits.barcodes)) }
+        if !item.barcodes.isEmpty {
+            let primaries = item.barcodes.filter { $0.isPrimary }.count
+            if primaries != 1 { issues.append(.primaryBarcodeCount(actual: primaries)) }
+        }
+        for (index, barcode) in item.barcodes.enumerated() {
+            if barcode.payloadString == nil && barcode.payloadBytes == nil {
+                issues.append(.barcodePayloadMissing(index: index))
+            }
+            if let bytes = barcode.payloadBytes, bytes.count > Limits.barcodeBytes {
+                issues.append(.barcodeBytesTooLong(index: index, limit: Limits.barcodeBytes))
+            }
+            if let payload = barcode.payloadString, let issue = barcode.symbology.validate(payload) {
+                issues.append(.barcodePayload(index: index, issue: issue))
+            }
+            if barcode.displayHint == .upcA,
+               !(barcode.symbology == .ean13 && (barcode.payloadString ?? "").hasPrefix("0")) {
+                issues.append(.upcAHintNotAllowed(index: index))
+            }
+            limit(barcode.label, "barcodes[\(index)].label", Limits.barcodeLabel)
+        }
+
+        // Tags and timestamps
+        if item.tagIDs.count > Limits.tags { issues.append(.tooManyTags(limit: Limits.tags)) }
+        if Set(item.tagIDs).count != item.tagIDs.count { issues.append(.duplicateTags) }
+        if item.updatedAt < item.createdAt { issues.append(.updatedBeforeCreated) }
+
+        // Kind-specific rules
+        switch item.details {
+        case .loyalty:
+            break
+        case .membership(let details):
+            limit(details.memberName, "memberName", 120)
+            limit(details.membershipID, "membershipID", 128)
+            limit(details.level, "level", 60)
+            limit(details.issuingOrganization, "issuingOrganization", 120)
+        case .giftCard(let details):
+            if let purchasedOn = details.purchasedOn {
+                if purchasedOn > today { issues.append(.purchaseInFuture) }
+                if let expiresOn = item.expiresOn, expiresOn < purchasedOn { issues.append(.expiresBeforePurchase) }
+            }
+            if let currency = details.currency, !isCurrencyCode(currency) { issues.append(.currencyInvalid) }
+            for amount in [details.balance, details.initialValue].compactMap({ $0 }) {
+                if amount < 0 { issues.append(.balanceNegative) }
+                if amount > Limits.maximumBalance { issues.append(.balanceTooLarge) }
+            }
+            if let balance = details.balance {
+                if let currency = details.currency {
+                    let allowed = fractionDigits(for: currency)
+                    if isCurrencyCode(currency), fractionDigitCount(balance) > allowed {
+                        issues.append(.balanceTooPrecise(maximumFractionDigits: allowed))
+                    }
+                } else {
+                    issues.append(.currencyMissing)
+                }
+            }
+        case .coupon(let details):
+            if details.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { issues.append(.couponTitleEmpty) }
+            limit(details.title, "title", 120)
+            limit(details.descriptionText, "descriptionText", 2000)
+            limit(details.discountText, "discountText", 60)
+            limit(details.promoCode, "promoCode", 64)
+            let hasPromo = !(details.promoCode ?? "").isEmpty
+            let hasDescription = !(details.descriptionText ?? "").isEmpty
+            if !hasPromo && !hasDescription && item.barcodes.isEmpty { issues.append(.couponHasNoContent) }
+        case .boardingPass(let identity):
+            if identity.passTypeIdentifier.isEmpty || identity.serialNumber.isEmpty {
+                issues.append(.boardingPassIdentityMissing)
+            }
+        }
+        return issues
+    }
+
+    /// Issues that prevent saving. A failed check digit does not block when the
+    /// user has chosen to save anyway (`validationOverride`).
+    public static func blockingIssues(in item: WalletItem, today: LocalDate) -> [ValidationIssue] {
+        issues(in: item, today: today).filter { issue in
+            if case .barcodePayload(_, let payloadIssue) = issue, payloadIssue.isOverridable, item.validationOverride {
+                return false
+            }
+            return true
+        }
+    }
+
+    /// Three ASCII uppercase letters. Whether the code is an assigned ISO 4217
+    /// currency is not checked here.
+    static func isCurrencyCode(_ code: String) -> Bool {
+        code.count == 3 && code.allSatisfy { character in
+            guard let ascii = character.asciiValue else { return false }
+            return ascii >= 65 && ascii <= 90
+        }
+    }
+
+    /// Number of significant digits after the decimal point (12.50 → 1, 12.345 → 3).
+    static func fractionDigitCount(_ value: Decimal) -> Int {
+        var rounded = Decimal()
+        var source = value
+        for digits in 0...9 {
+            NSDecimalRound(&rounded, &source, digits, .plain)
+            if rounded == value { return digits }
+        }
+        return 10
+    }
+}

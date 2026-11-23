@@ -34,7 +34,7 @@ Summary (by priority):
 | OQ-26 | App Store category | P1 (Stage 3) | Utilities | Yes |
 | OQ-27 | Export compliance legal review | P1 (Stage 3) | Yes | Yes |
 | OQ-28 | Product name | P1 (Stage 1) | **Decided 2026-11-15: Kartka**; App Store availability still to check | Yes |
-| OQ-29 | Contact card sharing (FR-140…148) | P1 (Stage 2 planning) | **Release decided 2026-11-23: Stage 2.** Format and received-contact handling still to confirm | Yes |
+| OQ-29 | Contact card sharing (FR-140…148) | P1 (Stage 2 planning) | **Decided 2026-11-23:** Stage 2; standard vCard; received contacts can go to Kartka or iOS Contacts. Device import test still open | Yes |
 | OQ-17 | Tombstone garbage collection | P2 (Stage 4) | Keep indefinitely | No |
 | OQ-18 | Family sharing: CKShare vs custom relay | P2 (Stage 7) | CKShare first | Yes |
 | OQ-10 | Apple Wallet export: pursue? blind signing? | P2 (Stage 5) | Defer; if pursued, blind signing | Yes |
@@ -189,9 +189,9 @@ Summary (by priority):
 - **Why:** the owner wants to show chosen personal details (phone, Instagram, web page and so on) to another person through a QR code. Requirements: SPEC §5.12a (FR-140…148).
 - **Decisions needed:**
   1. **Release. Decided by the owner on 2026-11-23: Stage 2.** The screens are built in Stage 2, after the Stage 1 MVP; the model and codec in `Packages/CWDomain` already exist.
-  2. **Format.** **Standard vCard** (recommended: the other person needs no app) · a private Kartka format (only app users could read it).
-  3. **Received contacts.** Keep them inside Kartka as items · only hand them to iOS Contacts · **offer both** (recommended).
-  4. Accept residual risk RR-10 (a shown code can be photographed).
+  2. **Format. Decided by the owner on 2026-11-23: standard vCard**, readable by any phone camera.
+  3. **Received contacts. Decided by the owner on 2026-11-23: offer both** (save in Kartka, or add to iOS Contacts).
+  4. Residual risk RR-10 (a shown code can be photographed): not explicitly signed off yet.
 - **Unverified:** how the iOS and Android cameras import `X-SOCIALPROFILE` and multiple `URL` lines from a QR vCard. Needs a device test with real phones before the wording in FR-142 is final.
 - **Already done (no gate involved):** the pure-Swift model and vCard codec with unit tests, in `Packages/CWDomain`.
 - **Owner approval:** Yes.

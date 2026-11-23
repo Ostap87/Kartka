@@ -23,7 +23,7 @@
 | [`docs/spikes/`](docs/spikes/SPIKE-01-passcode-removal.md) | SPIKE-01 protocol and the Mac/device validation procedure |
 | [`docs/PROMPT-stage0-v2.md`](docs/PROMPT-stage0-v2.md), [`docs/source/`](docs/source/) | The original Stage 0 prompt and product description (PDF, Ukrainian) |
 | `Packages/CWBarcode/` | Product code: EAN-13, EAN-8, UPC-A, Code 39 and ITF encoders with check digits. Pure Swift, tested in CI, decoded back by an independent reader (zbar) |
-| `Packages/CWDomain/` | Product code: contact card model and vCard codec (SPEC §5.12a). Pure Swift, tested in CI |
+| `Packages/CWDomain/` | Product code: wallet item model, payload validation, normalization, duplicate detection, and the contact card with its vCard codec (SPEC §5.12a). Pure Swift, tested in CI |
 | [`Spikes/PasscodeProbe/`](Spikes/PasscodeProbe/README.md) | SPIKE-01 throwaway test app (revision 3.2). Not product code |
 | `Spikes/_packages/` | Frozen, checksummed packages of every spike revision |
 | [`Spikes/REVISION-3-CHANGE-LIST.md`](Spikes/REVISION-3-CHANGE-LIST.md) | Spike review, changes and known-answer-vector provenance |
