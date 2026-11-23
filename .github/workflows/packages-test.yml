@@ -50,6 +50,14 @@ jobs:
           swift test 2>&1 | tee ../../ci-out/cwdomain-test.log
           echo "$?" > ../../ci-out/cwdomain-test.exit
 
+      - name: Test CWImportExport
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          cd Packages/CWImportExport
+          swift test 2>&1 | tee ../../ci-out/cwimportexport-test.log
+          echo "$?" > ../../ci-out/cwimportexport-test.exit
+
       - name: Decode generated barcodes with zbar (independent reader)
         continue-on-error: true
         run: |
@@ -73,7 +81,7 @@ jobs:
       - name: Record missing exit codes
         if: always()
         run: |
-          for f in cwbarcode-test cwdomain-test; do
+          for f in cwbarcode-test cwdomain-test cwimportexport-test; do
             [ -f ci-out/$f.exit ] || echo "nonzero (see $f.log)" > ci-out/$f.exit
           done
           [ -f ci-out/zbar-summary.txt ] || echo "zbar decode: did not run" > ci-out/zbar-summary.txt

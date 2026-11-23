@@ -13,7 +13,7 @@ Privacy-first, offline-first iPhone wallet for loyalty/membership/gift cards, co
 - Never weaken iOS file protection or Keychain accessibility to make a recovery path work.
 - Approval of an ADR never waives a security test in `docs/TEST_PLAN.md`.
 
-**While SPIKE-01 waits for a Mac or a Developer account (owner, 2026-11-23):** work continues on code that needs no device evidence and no key handling: `Packages/CWBarcode` (1D encoders, check digits) and `Packages/CWDomain` (models, validation, vCard contact card). They are pure Swift, have no dependencies, and are tested by GitHub Actions (`.github/workflows/packages-test.yml`, results on the `ci-logs-packages` branch). Encryption, key storage, recovery, persistence of real data and anything that needs the spike results stay blocked.
+**While SPIKE-01 waits for a Mac or a Developer account (owner, 2026-11-23):** work continues on code that needs no device evidence and no key handling: `Packages/CWBarcode` (1D encoders, check digits), `Packages/CWDomain` (models, validation, canonical CBOR, vCard contact card) and `Packages/CWImportExport` (CSV). Everything still to verify on devices, with accounts or by specialists is listed in `docs/PENDING_VERIFICATION.md`; keep it up to date. They are pure Swift, have no dependencies, and are tested by GitHub Actions (`.github/workflows/packages-test.yml`, results on the `ci-logs-packages` branch). Encryption, key storage, recovery, persistence of real data and anything that needs the spike results stay blocked.
 
 Every later stage needs explicit approval before it starts (see `docs/SPEC.md §18`, prompt §19).
 
