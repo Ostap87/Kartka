@@ -214,21 +214,21 @@ Common fields: id, type, organization, display name, notes, color, images, categ
 | FR-125 | AirDrop / QR encrypted transfer. | R3 |
 | FR-126 | Apple Wallet export of user-created cards (server-side signing). | F (Stage 5, gated by OQ-10) |
 
-### 5.12a My contact card (owner idea, 2026-11-23)
+### 5.12a My contact card (owner idea, 2026-11-23; scheduled for Stage 2)
 
 A personal card with the details the user chooses to show to another person: phone, email, web page, Instagram and other social profiles. The other person scans a QR code from the user's screen.
 
 | ID | Requirement | Rel |
 |---|---|---|
-| FR-140 | The user MAY create one or more contact cards (for example "Personal", "Work"), each with: name, optional organization, phone numbers, emails, web pages, social profiles (Instagram, Telegram, Facebook, LinkedIn, X, TikTok, YouTube, or any link) and a short note. | OQ-29 |
-| FR-141 | Before showing the QR code, the user MUST be able to switch individual fields on or off for that share. Only the switched-on fields are put into the code. | OQ-29 |
-| FR-142 | **⚠ Challenge:** the QR code MUST contain a standard vCard 3.0, not a private format. Any phone camera can then read it and offer "Add contact", so the other person does **not** need Kartka. Kartka additionally recognizes the same code in its own scanner. | OQ-29 |
-| FR-143 | Sharing MUST work fully offline, with no server and no link shortener: the data is in the code itself. | OQ-29 |
-| FR-144 | When Kartka scans a contact QR code, it MUST show a preview and offer: save in Kartka as a received contact, add to iOS Contacts (system sheet, no Contacts permission), or discard. Nothing is saved or opened automatically, and links are shown as text with an explicit Open action (T-18). | OQ-29 |
-| FR-145 | The contact QR screen MUST use the Checkout Mode display rules (black on white, quiet zone, brightness boost and restore). | OQ-29 |
-| FR-146 | The app MUST show the encoded size and warn above 600 bytes (dense codes scan poorly), and MUST refuse above 1,500 bytes, asking the user to switch fields off. | OQ-29 |
-| FR-147 | Before the first share the app MUST explain that the code is **not encrypted**: anyone who scans or photographs the screen gets the shown fields, and a shared contact can't be taken back. | OQ-29 |
-| FR-148 | Own contact cards and received contacts are stored encrypted like every other item (sensitivity S2). They are never indexed in Spotlight and never appear in notifications. | OQ-29 |
+| FR-140 | The user MAY create one or more contact cards (for example "Personal", "Work"), each with: name, optional organization, phone numbers, emails, web pages, social profiles (Instagram, Telegram, Facebook, LinkedIn, X, TikTok, YouTube, or any link) and a short note. | R1 (Stage 2) |
+| FR-141 | Before showing the QR code, the user MUST be able to switch individual fields on or off for that share. Only the switched-on fields are put into the code. | R1 (Stage 2) |
+| FR-142 | **⚠ Challenge:** the QR code MUST contain a standard vCard 3.0, not a private format. Any phone camera can then read it and offer "Add contact", so the other person does **not** need Kartka. Kartka additionally recognizes the same code in its own scanner. | R1 (Stage 2) |
+| FR-143 | Sharing MUST work fully offline, with no server and no link shortener: the data is in the code itself. | R1 (Stage 2) |
+| FR-144 | When Kartka scans a contact QR code, it MUST show a preview and offer: save in Kartka as a received contact, add to iOS Contacts (system sheet, no Contacts permission), or discard. Nothing is saved or opened automatically, and links are shown as text with an explicit Open action (T-18). | R1 (Stage 2) |
+| FR-145 | The contact QR screen MUST use the Checkout Mode display rules (black on white, quiet zone, brightness boost and restore). | R1 (Stage 2) |
+| FR-146 | The app MUST show the encoded size and warn above 600 bytes (dense codes scan poorly), and MUST refuse above 1,500 bytes, asking the user to switch fields off. | R1 (Stage 2) |
+| FR-147 | Before the first share the app MUST explain that the code is **not encrypted**: anyone who scans or photographs the screen gets the shown fields, and a shared contact can't be taken back. | R1 (Stage 2) |
+| FR-148 | Own contact cards and received contacts are stored encrypted like every other item (sensitivity S2). They are never indexed in Spotlight and never appear in notifications. | R1 (Stage 2) |
 
 Design notes:
 - Social profiles are written as `X-SOCIALPROFILE` (Apple's vCard extension) and also as plain `URL` lines, so phones that ignore the extension still get the link. How iOS and Android import these lines is **unverified** and is tested on devices (OQ-29).

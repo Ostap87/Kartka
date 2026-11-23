@@ -34,7 +34,7 @@ Summary (by priority):
 | OQ-26 | App Store category | P1 (Stage 3) | Utilities | Yes |
 | OQ-27 | Export compliance legal review | P1 (Stage 3) | Yes | Yes |
 | OQ-28 | Product name | P1 (Stage 1) | **Decided 2026-11-15: Kartka**; App Store availability still to check | Yes |
-| OQ-29 | Contact card sharing (FR-140…148): which release, and details | P1 (Stage 2 planning) | Build after the Stage 1 MVP, as part of Stage 2; vCard QR readable by any phone | Yes |
+| OQ-29 | Contact card sharing (FR-140…148) | P1 (Stage 2 planning) | **Release decided 2026-11-23: Stage 2.** Format and received-contact handling still to confirm | Yes |
 | OQ-17 | Tombstone garbage collection | P2 (Stage 4) | Keep indefinitely | No |
 | OQ-18 | Family sharing: CKShare vs custom relay | P2 (Stage 7) | CKShare first | Yes |
 | OQ-10 | Apple Wallet export: pursue? blind signing? | P2 (Stage 5) | Defer; if pursued, blind signing | Yes |
@@ -188,7 +188,7 @@ Summary (by priority):
 ### OQ-29 — Contact card sharing (owner idea, 2026-11-23)
 - **Why:** the owner wants to show chosen personal details (phone, Instagram, web page and so on) to another person through a QR code. Requirements: SPEC §5.12a (FR-140…148).
 - **Decisions needed:**
-  1. **Release.** Options: inside the Stage 1 MVP · **Stage 2** (recommended: it reuses the scanner, the code display and the import preview that Stages 1–2 build, and keeps the MVP small, RISK-04) · after 1.0.
+  1. **Release. Decided by the owner on 2026-11-23: Stage 2.** The screens are built in Stage 2, after the Stage 1 MVP; the model and codec in `Packages/CWDomain` already exist.
   2. **Format.** **Standard vCard** (recommended: the other person needs no app) · a private Kartka format (only app users could read it).
   3. **Received contacts.** Keep them inside Kartka as items · only hand them to iOS Contacts · **offer both** (recommended).
   4. Accept residual risk RR-10 (a shown code can be photographed).
