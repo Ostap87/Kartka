@@ -131,6 +131,8 @@ flowchart LR
 | T-37 | **Recovery-entry leakage**: keyboard learning, predictive text, screenshots or logs capture the 24 words (I) | A-2, A-5 | EP-1, EP-4 | Secure entry, predictive text off, no paste suggestion caching, capture detection, words never logged, buffers overwritten | 2 | 5 | 10 Med | STORAGE-2 |
 | T-38 | **Interrupted re-enrolment or phrase replacement** leaves no usable device wrap or mixed keys (D) | accidental | EP-6 | Confirmation before commit; one transaction; two-phase Keychain swap; relaunch repair by `root_id`; old DEKs kept until re-encryption completes | 2 | 4 | 8 Med | — |
 | T-39 | **Restore of an old backup** to roll back data (deleted cards, old balances) (T) | A-2 | EP-3 | Restore requires device auth + confirmation; summary shows backup date and generation; pre-restore snapshot | 2 | 2 | 4 Low | AUTH-3 |
+| T-40 | **Contact QR over-sharing**: a bystander photographs the user's contact QR, or the user shares more fields than intended (I) | A-2 | EP-1 | Per-share field switches (FR-141), preview of exactly what is encoded, first-use explanation that the code is unencrypted and can't be recalled (FR-147), brightness restore and no auto-display | 3 | 2 | 6 Med (inherent to showing a code; accepted, RR-10) | PRIVACY-4 |
+| T-41 | **Malicious contact QR**: oversized or malformed vCard, misleading links, or a look-alike profile URL scanned into the app (T/S) | A-9, A-10 | EP-2 | Strict size limit and tolerant-but-bounded parser with fuzzing, preview before saving, links never opened automatically and shown with their real domain (as T-18), no HTML or remote content | 2 | 2 | 4 Low | CODE-4, PLATFORM-1 |
 
 ## 5. Specific prompt-required considerations
 
@@ -165,6 +167,7 @@ flowchart LR
 | RR-7 | Developer-shipped malicious update (T-26) | Inherent to app distribution; transparency mitigations |
 | RR-8 | Old phrase still opens copies made before a replacement: `.cwbackup` files and iPhone device backups (T-35). **Accepted by owner 2026-11-07** | Copies outside the app's control can't be modified or revoked; the app tells the user and advises a new backup and deleting old ones |
 | RR-9 | Phrase + offline copy of the wallet (forensic extraction or device backup) = full access (T-34). **Accepted by owner 2026-11-07** | The phrase is the independent recovery credential; holding it plus the encrypted wallet means holding both recovery components. The alternative, recovery only from a backup the user may not have, is a larger data-loss risk |
+| RR-10 | A displayed contact QR can be read by anyone who sees the screen (T-40). **Proposed with FR-140…148; needs owner sign-off (OQ-29)** | Showing the code is the feature; the user chooses the fields each time |
 
 ## 7. Review cadence
 

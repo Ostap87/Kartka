@@ -1,0 +1,170 @@
+import XCTest
+@testable import CWBarcode
+
+// Check digits below were computed with an independent Node.js implementation
+// of the GS1 mod-10 rule. Bar patterns are checked two ways: structural rules
+// of each symbology here, and a real decode by zbar in CI (cwbarcode-dump).
+
+final class GS1Tests: XCTestCase {
+    func testCheckDigits() throws {
+        XCTAssertEqual(try GS1.checkDigit(forBody: "400638133393"), 1)
+        XCTAssertEqual(try GS1.checkDigit(forBody: "590123412345"), 7)
+        XCTAssertEqual(try GS1.checkDigit(forBody: "03600029145"), 2)
+        XCTAssertEqual(try GS1.checkDigit(forBody: "7351353"), 7)
+        XCTAssertEqual(try GS1.checkDigit(forBody: "1001234567890"), 2)
+        XCTAssertEqual(try GS1.checkDigit(forBody: "000000000000"), 0)
+        XCTAssertEqual(try GS1.checkDigit(forBody: "1234567"), 0)
+    }
+
+    func testValidation() {
+        XCTAssertTrue(GS1.hasValidCheckDigit("4006381333931"))
+        XCTAssertFalse(GS1.hasValidCheckDigit("4006381333932"))
+        XCTAssertTrue(GS1.hasValidCheckDigit("036000291452"))
+        XCTAssertFalse(GS1.hasValidCheckDigit("40063813A3931"))
+        XCTAssertFalse(GS1.hasValidCheckDigit(""))
+        XCTAssertFalse(GS1.hasValidCheckDigit("7"))
+    }
+
+    func testNonASCIIDigitsAreRejected() {
+        // Arabic-Indic digits must not be silently converted.
+        XCTAssertThrowsError(try GS1.checkDigit(forBody: "٤٠٠٦٣٨١"))
+        XCTAssertFalse(GS1.hasValidCheckDigit("٤٠٠٦٣٨١٣٣٣٩٣١"))
+    }
+}
+
+final class EANTests: XCTestCase {
+    func testTablesAreConsistent() {
+        XCTAssertEqual(EANTables.setA.count, 10)
+        XCTAssertEqual(Set(EANTables.setA).count, 10)
+        for digit in 0..<10 {
+            let a = EANTables.setA[digit], b = EANTables.setB[digit], c = EANTables.setC[digit]
+            XCTAssertEqual(a.count, 7)
+            // Set A starts with a space and ends with a bar; it has an odd number of bars.
+            XCTAssertEqual(a.first, "0"); XCTAssertEqual(a.last, "1")
+            XCTAssertEqual(a.filter { $0 == "1" }.count % 2, 1, "set A digit \(digit) must have odd parity")
+            // Set C starts with a bar and ends with a space; even parity.
+            XCTAssertEqual(c.first, "1"); XCTAssertEqual(c.last, "0")
+            XCTAssertEqual(c.filter { $0 == "1" }.count % 2, 0)
+            // Set B starts with a space and ends with a bar; even parity.
+            XCTAssertEqual(b.first, "0"); XCTAssertEqual(b.last, "1")
+            XCTAssertEqual(b.filter { $0 == "1" }.count % 2, 0)
+            // Every code is made of exactly 4 runs (2 bars, 2 spaces).
+            for code in [a, b, c] { XCTAssertEqual(runs(code), 4, "digit \(digit) code \(code)") }
+        }
+        // All 30 codes are distinct, so a decoder can tell digit and set apart.
+        XCTAssertEqual(Set(EANTables.setA + EANTables.setB + EANTables.setC).count, 30)
+        // Parity table: first digit 0 uses only set A; every other row has 3 A and 3 B and starts with A.
+        XCTAssertEqual(EANTables.leftParity[0], "AAAAAA")
+        XCTAssertEqual(Set(EANTables.leftParity).count, 10)
+        for row in EANTables.leftParity.dropFirst() {
+            XCTAssertEqual(row.filter { $0 == "B" }.count, 3)
+            XCTAssertEqual(row.first, "A")
+        }
+    }
+
+    private func runs(_ code: String) -> Int {
+        var count = 0
+        var previous: Character?
+        for character in code where character != previous {
+            count += 1
+            previous = character
+        }
+        return count
+    }
+
+    func testEAN13Structure() throws {
+        let pattern = try EAN13.encode("4006381333931")
+        let bits = pattern.bitString
+        XCTAssertEqual(bits.count, 95)
+        XCTAssertTrue(bits.hasPrefix("101"))
+        XCTAssertTrue(bits.hasSuffix("101"))
+        let centre = bits.index(bits.startIndex, offsetBy: 45)
+        XCTAssertEqual(String(bits[centre..<bits.index(centre, offsetBy: 5)]), "01010")
+        XCTAssertGreaterThanOrEqual(pattern.quietZoneModules, 10)
+        // First data digit after the guard: digit 0 in set A (first digit 4 → parity ABAABB).
+        let first = bits.index(bits.startIndex, offsetBy: 3)
+        XCTAssertEqual(String(bits[first..<bits.index(first, offsetBy: 7)]), EANTables.setA[0])
+    }
+
+    func testEAN13Rejections() {
+        XCTAssertThrowsError(try EAN13.encode("400638133393")) { XCTAssertEqual($0 as? BarcodeError, .invalidLength(actual: 12)) }
+        XCTAssertThrowsError(try EAN13.encode("4006381333932")) { XCTAssertEqual($0 as? BarcodeError, .wrongCheckDigit(expected: 1, actual: 2)) }
+        XCTAssertThrowsError(try EAN13.encode("40063813 3393")) { XCTAssertEqual($0 as? BarcodeError, .invalidCharacter(" ")) }
+        XCTAssertThrowsError(try EAN13.encode(""))
+    }
+
+    func testLeadingZerosArePreserved() throws {
+        let zeros = try EAN13.encode("0000000000000")
+        XCTAssertEqual(zeros.modules.count, 95)
+        XCTAssertNotEqual(zeros, try EAN13.encode("4006381333931"))
+    }
+
+    func testUPCAIsEAN13WithLeadingZero() throws {
+        XCTAssertEqual(try UPCA.encode("036000291452"), try EAN13.encode("0036000291452"))
+        XCTAssertThrowsError(try UPCA.encode("0036000291452"))
+        XCTAssertThrowsError(try UPCA.encode("036000291453"))
+    }
+
+    func testEAN8() throws {
+        let bits = try EAN8.encode("73513537").bitString
+        XCTAssertEqual(bits.count, 67)
+        XCTAssertTrue(bits.hasPrefix("101" + EANTables.setA[7]))
+        XCTAssertTrue(bits.hasSuffix(EANTables.setC[7] + "101"))
+        XCTAssertThrowsError(try EAN8.encode("73513538"))
+        XCTAssertThrowsError(try EAN8.encode("7351353"))
+    }
+}
+
+final class Code39Tests: XCTestCase {
+    func testTable() {
+        XCTAssertEqual(Code39.patterns.count, 43)
+        let all = Array(Code39.patterns.values) + [Code39.startStop]
+        XCTAssertEqual(Set(all).count, 44, "every character pattern must be unique")
+        for pattern in all {
+            XCTAssertEqual(pattern.count, 9)
+            XCTAssertEqual(pattern.filter { $0 == "w" }.count, 3, "\(pattern) must have exactly 3 wide elements")
+        }
+    }
+
+    func testEncodeLength() throws {
+        // Each character: 6 narrow + 3 wide (3 modules) = 15 modules, plus 1 gap between characters.
+        let pattern = try Code39.encode("AB-12")
+        XCTAssertEqual(pattern.modules.count, 7 * 15 + 6)
+        XCTAssertEqual(pattern.modules.first, true)
+        XCTAssertEqual(pattern.modules.last, true)
+    }
+
+    func testValueIsNotChanged() {
+        XCTAssertThrowsError(try Code39.encode("abc")) { XCTAssertEqual($0 as? BarcodeError, .invalidCharacter("a")) }
+        XCTAssertThrowsError(try Code39.encode("A*B")) { XCTAssertEqual($0 as? BarcodeError, .invalidCharacter("*")) }
+        XCTAssertThrowsError(try Code39.encode(""))
+        XCTAssertTrue(Code39.canEncode("CARD 0012-34.5/+%$"))
+        XCTAssertFalse(Code39.canEncode("card"))
+        XCTAssertFalse(Code39.canEncode(""))
+    }
+}
+
+final class ITFTests: XCTestCase {
+    func testTable() {
+        XCTAssertEqual(Set(ITF.patterns).count, 10)
+        for pattern in ITF.patterns {
+            XCTAssertEqual(pattern.count, 5)
+            XCTAssertEqual(pattern.filter { $0 == "w" }.count, 2)
+        }
+    }
+
+    func testEncodeLength() throws {
+        // Start 4 + per pair (2 digits × (3 narrow + 2 wide×3) = 18) + stop 5.
+        XCTAssertEqual(try ITF.encode("1234").modules.count, 4 + 2 * 18 + 5)
+        XCTAssertEqual(try ITF.encode("00").modules.count, 4 + 18 + 5)
+    }
+
+    func testRejections() {
+        XCTAssertThrowsError(try ITF.encode("123")) { XCTAssertEqual($0 as? BarcodeError, .invalidLength(actual: 3)) }
+        XCTAssertThrowsError(try ITF.encode(""))
+        XCTAssertThrowsError(try ITF.encode("12A4"))
+        XCTAssertNoThrow(try ITF.encodeITF14("10012345678902"))
+        XCTAssertThrowsError(try ITF.encodeITF14("10012345678903"))
+        XCTAssertThrowsError(try ITF.encodeITF14("1234"))
+    }
+}

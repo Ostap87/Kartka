@@ -1,0 +1,89 @@
+# Unit tests for the pure-Swift product packages, plus an independent decode
+# of every generated test barcode with zbar. Runs on Linux (cheap minutes);
+# the packages use no Apple frameworks.
+#
+# Results are committed to the "ci-logs-packages" branch (ci-out/), replacing
+# the previous run, so they can be read with plain git.
+
+name: Packages test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'Packages/**'
+      - '.github/workflows/packages-test.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: packages-test
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Environment
+        run: |
+          mkdir -p ci-out
+          { lsb_release -ds; swift --version; echo "commit=$GITHUB_SHA"; } 2>&1 | tee ci-out/environment.txt
+
+      - name: Test CWBarcode
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          cd Packages/CWBarcode
+          swift test 2>&1 | tee ../../ci-out/cwbarcode-test.log
+          echo "$?" > ../../ci-out/cwbarcode-test.exit
+
+      - name: Test CWDomain
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          cd Packages/CWDomain
+          swift test 2>&1 | tee ../../ci-out/cwdomain-test.log
+          echo "$?" > ../../ci-out/cwdomain-test.exit
+
+      - name: Decode generated barcodes with zbar (independent reader)
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq zbar-tools > /dev/null
+          zbarimg --version | head -1 | tee ci-out/zbar-version.txt
+          (cd Packages/CWBarcode && swift run cwbarcode-dump "$GITHUB_WORKSPACE/ci-barcodes") 2>&1 | tail -2
+          pass=0; fail=0
+          : > ci-out/zbar-decode.txt
+          while IFS=$'\t' read -r file expected; do
+            # ITF and Code 39 are off or length-limited by default in some zbar builds: enable them.
+            got=$(zbarimg -q -Sdisable -Sean13.enable -Sean8.enable -Scode39.enable -Si25.enable -Si25.min-length=2 "ci-barcodes/$file" 2>/dev/null | head -1)
+            if [ "$got" = "$expected" ]; then
+              pass=$((pass+1)); echo "PASS	$file	$got" >> ci-out/zbar-decode.txt
+            else
+              fail=$((fail+1)); echo "FAIL	$file	expected=[$expected]	got=[$got]" >> ci-out/zbar-decode.txt
+            fi
+          done < ci-barcodes/manifest.tsv
+          echo "zbar decode: pass=$pass fail=$fail" | tee ci-out/zbar-summary.txt
+          [ "$fail" -eq 0 ]
+
+      - name: Record missing exit codes
+        if: always()
+        run: |
+          for f in cwbarcode-test cwdomain-test; do
+            [ -f ci-out/$f.exit ] || echo "nonzero (see $f.log)" > ci-out/$f.exit
+          done
+          [ -f ci-out/zbar-summary.txt ] || echo "zbar decode: did not run" > ci-out/zbar-summary.txt
+
+      - name: Publish results to the ci-logs-packages branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --orphan ci-logs-packages
+          git add -f ci-out
+          git commit -q -m "Package CI results for $GITHUB_SHA (run $GITHUB_RUN_NUMBER)"
+          git push -f origin ci-logs-packages

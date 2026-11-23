@@ -4,7 +4,7 @@
 
 *Working name until 2026-11-15: "Card Wallet". The original Stage 0 prompt and the frozen SPIKE-01 packages still use that name as historical documents.*
 
-> **Status: Stage 0 (specification and architecture) approved. Stage 1 has started with a platform spike only. No production app code exists yet.**
+> **Status: Stage 0 (specification and architecture) approved. Stage 1 has started with a platform spike only. The first product packages (barcodes, contact card) exist; there is no app, encryption or storage code yet.**
 
 ## Where things are
 
@@ -22,6 +22,8 @@
 | [`docs/OPEN_QUESTIONS.md`](docs/OPEN_QUESTIONS.md), [`docs/RISK_REGISTER.md`](docs/RISK_REGISTER.md) | Open decisions and risks |
 | [`docs/spikes/`](docs/spikes/SPIKE-01-passcode-removal.md) | SPIKE-01 protocol and the Mac/device validation procedure |
 | [`docs/PROMPT-stage0-v2.md`](docs/PROMPT-stage0-v2.md), [`docs/source/`](docs/source/) | The original Stage 0 prompt and product description (PDF, Ukrainian) |
+| `Packages/CWBarcode/` | Product code: EAN-13, EAN-8, UPC-A, Code 39 and ITF encoders with check digits. Pure Swift, tested in CI, decoded back by an independent reader (zbar) |
+| `Packages/CWDomain/` | Product code: contact card model and vCard codec (SPEC §5.12a). Pure Swift, tested in CI |
 | [`Spikes/PasscodeProbe/`](Spikes/PasscodeProbe/README.md) | SPIKE-01 throwaway test app (revision 3.2). Not product code |
 | `Spikes/_packages/` | Frozen, checksummed packages of every spike revision |
 | [`Spikes/REVISION-3-CHANGE-LIST.md`](Spikes/REVISION-3-CHANGE-LIST.md) | Spike review, changes and known-answer-vector provenance |

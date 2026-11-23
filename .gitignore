@@ -24,3 +24,8 @@ Spikes/evidence/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Swift package build output
+Packages/*/.build/
+ci-out/
+ci-barcodes/
