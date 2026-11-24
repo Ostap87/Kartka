@@ -1,0 +1,280 @@
+// Kartka — CWImportExport. Generic JSON export and import (DATA_MODEL §9.1,
+// format "kartka-export", version 1).
+//
+// The file is PLAINTEXT. The caller is responsible for the warning and the
+// device authentication that SPEC requires before a plaintext export.
+// Card numbers, barcode payloads and money are strings, so leading zeros and
+// exact decimals survive. Images and passes are not part of this format.
+
+import CWDomain
+import Foundation
+
+public enum JSONExchangeError: Error, Equatable, Sendable {
+    case tooLarge(limit: Int)
+    case notJSON
+    case wrongFormat
+    case unsupportedVersion(Int)
+    case tooManyItems(limit: Int)
+}
+
+public struct JSONExportOptions: Sendable {
+    /// PINs are left out unless the user explicitly opts in (FR-097).
+    public var includePIN: Bool
+    public var appVersion: String
+    public var exportedAt: Date
+
+    public init(includePIN: Bool = false, appVersion: String, exportedAt: Date) {
+        self.includePIN = includePIN
+        self.appVersion = appVersion
+        self.exportedAt = exportedAt
+    }
+}
+
+public struct JSONImportResult: Equatable, Sendable {
+    public var items: [ImportedItem]
+    /// Entries that could not be read at all: position in the file and the reason.
+    public var rejected: [RejectedEntry]
+
+    public struct RejectedEntry: Equatable, Sendable {
+        public var index: Int
+        public var reason: String
+    }
+}
+
+public enum JSONExchange {
+    public static let formatName = "kartka-export"
+    public static let formatVersion = 1
+    public static let maximumBytes = 20 * 1024 * 1024
+    public static let maximumItems = 10_000
+
+    // MARK: Export
+
+    /// Items in Recently Deleted are not exported. Output keys are sorted, so
+    /// the same input always gives the same file.
+    public static func export(items: [WalletItem], labels: ItemLabels, options: JSONExportOptions) throws -> Data {
+        let exported = items.filter { $0.deletedAt == nil }.map { object(for: $0, labels: labels, includePIN: options.includePIN) }
+        let root: [String: Any] = [
+            "format": formatName,
+            "version": formatVersion,
+            "exportedAt": ExchangeNames.instantText(options.exportedAt),
+            "app": ["name": "Kartka", "version": options.appVersion],
+            "items": exported
+        ]
+        return try JSONSerialization.data(withJSONObject: root, options: [.prettyPrinted, .sortedKeys])
+    }
+
+    static func object(for item: WalletItem, labels: ItemLabels, includePIN: Bool) -> [String: Any] {
+        var out: [String: Any] = [
+            "id": item.id.uuidString.lowercased(),
+            "kind": ExchangeNames.kindName(item.kind),
+            "organization": item.organization,
+            "favorite": item.isFavorite,
+            "createdAt": ExchangeNames.instantText(item.createdAt),
+            "updatedAt": ExchangeNames.instantText(item.updatedAt)
+        ]
+        out["displayName"] = item.displayName
+        out["cardNumber"] = item.cardNumber
+        out["notes"] = item.notes
+        out["expiresOn"] = item.expiresOn?.description
+        out["color"] = item.colorRGBA.map(ExchangeNames.colorText)
+        out["lastUsedAt"] = item.lastUsedAt.map(ExchangeNames.instantText)
+        out["archivedAt"] = item.archivedAt.map(ExchangeNames.instantText)
+        out["category"] = item.categoryID.flatMap { labels.categoryNames[$0] }
+        out["tags"] = item.tagIDs.compactMap { labels.tagNames[$0] }
+        if !item.attachmentIDs.isEmpty { out["attachments"] = "omitted" }
+        out["barcodes"] = item.barcodes.map { barcode -> [String: Any] in
+            var entry: [String: Any] = [
+                "symbology": barcode.symbology.rawValue,
+                "displayHint": ExchangeNames.hintName(barcode.displayHint),
+                "primary": barcode.isPrimary
+            ]
+            entry["payload"] = barcode.payloadString
+            entry["payloadBase64"] = barcode.payloadBytes?.base64EncodedString()
+            entry["label"] = barcode.label
+            return entry
+        }
+
+        var details: [String: Any] = [:]
+        switch item.details {
+        case .loyalty:
+            break
+        case .membership(let value):
+            details["memberName"] = value.memberName
+            details["membershipID"] = value.membershipID
+            details["level"] = value.level
+            details["issuingOrganization"] = value.issuingOrganization
+            details["validFrom"] = value.validFrom?.description
+        case .giftCard(let value):
+            details["balance"] = value.balance.map(DecimalText.format)
+            details["currency"] = value.currency
+            details["purchasedOn"] = value.purchasedOn?.description
+            details["initialValue"] = value.initialValue.map(DecimalText.format)
+        case .coupon(let value):
+            details["title"] = value.title
+            details["description"] = value.descriptionText
+            details["discountText"] = value.discountText
+            details["promoCode"] = value.promoCode
+            details["singleUse"] = value.singleUse
+            details["usedAt"] = value.usedAt.map(ExchangeNames.instantText)
+            details["validFrom"] = value.validFrom?.description
+        case .boardingPass(let value):
+            details["passTypeIdentifier"] = value.passTypeIdentifier
+            details["serialNumber"] = value.serialNumber
+        }
+        if includePIN, let pin = item.pin { details["pin"] = pin }
+        out["details"] = details
+        return out
+    }
+
+    // MARK: Import
+
+    /// Reads a "kartka-export" file. Every item gets the source `importFile`.
+    /// Items are returned for review; nothing is saved, merged or overwritten here.
+    /// - Parameters:
+    ///   - now: used for missing timestamps.
+    ///   - today: used for date validation.
+    ///   - makeID: new IDs for entries without a valid `id` and for barcodes.
+    public static func parse(_ data: Data, now: Date, today: LocalDate, makeID: () -> UUID = { UUID() }) throws -> JSONImportResult {
+        guard data.count <= maximumBytes else { throw JSONExchangeError.tooLarge(limit: maximumBytes) }
+        guard let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
+            throw JSONExchangeError.notJSON
+        }
+        guard root["format"] as? String == formatName else { throw JSONExchangeError.wrongFormat }
+        guard let version = root["version"] as? Int else { throw JSONExchangeError.wrongFormat }
+        guard version == formatVersion else { throw JSONExchangeError.unsupportedVersion(version) }
+        guard let entries = root["items"] as? [Any] else { throw JSONExchangeError.wrongFormat }
+        guard entries.count <= maximumItems else { throw JSONExchangeError.tooManyItems(limit: maximumItems) }
+
+        var result = JSONImportResult(items: [], rejected: [])
+        for (index, entry) in entries.enumerated() {
+            guard let object = entry as? [String: Any] else {
+                result.rejected.append(.init(index: index, reason: "not an object"))
+                continue
+            }
+            do {
+                result.items.append(try item(from: object, now: now, today: today, makeID: makeID))
+            } catch let problem as FieldProblem {
+                result.rejected.append(.init(index: index, reason: problem.reason))
+            } catch {
+                result.rejected.append(.init(index: index, reason: "\(error)"))
+            }
+        }
+        return result
+    }
+
+    struct FieldProblem: Error {
+        let reason: String
+    }
+
+    /// A string field: absent or null gives nil; any other type is a problem.
+    static func string(_ object: [String: Any], _ key: String) throws -> String? {
+        guard let value = object[key], !(value is NSNull) else { return nil }
+        guard let text = value as? String else { throw FieldProblem(reason: "\(key) must be a string") }
+        return text
+    }
+
+    static func flag(_ object: [String: Any], _ key: String) throws -> Bool {
+        guard let value = object[key], !(value is NSNull) else { return false }
+        guard let flag = value as? Bool else { throw FieldProblem(reason: "\(key) must be true or false") }
+        return flag
+    }
+
+    static func date(_ object: [String: Any], _ key: String) throws -> LocalDate? {
+        guard let text = try string(object, key) else { return nil }
+        guard let date = LocalDate(iso: text) else { throw FieldProblem(reason: "\(key) is not a date (YYYY-MM-DD)") }
+        return date
+    }
+
+    static func instant(_ object: [String: Any], _ key: String) throws -> Date? {
+        guard let text = try string(object, key) else { return nil }
+        guard let date = ExchangeNames.instant(from: text) else { throw FieldProblem(reason: "\(key) is not an ISO 8601 time") }
+        return date
+    }
+
+    static func decimal(_ object: [String: Any], _ key: String) throws -> Decimal? {
+        guard let value = object[key], !(value is NSNull) else { return nil }
+        // Money must be a string; a JSON number may already have lost precision.
+        guard let text = value as? String, let number = DecimalText.parse(text) else {
+            throw FieldProblem(reason: "\(key) must be a decimal string such as \"12.50\"")
+        }
+        return number
+    }
+
+    static func item(from object: [String: Any], now: Date, today: LocalDate, makeID: () -> UUID) throws -> ImportedItem {
+        guard let kindName = try string(object, "kind"), let kind = ExchangeNames.kind(named: kindName) else {
+            throw FieldProblem(reason: "kind is missing or unknown")
+        }
+        guard let organization = try string(object, "organization") else {
+            throw FieldProblem(reason: "organization is missing")
+        }
+        let detailsObject = (object["details"] as? [String: Any]) ?? [:]
+
+        let details: KindDetails
+        switch kind {
+        case .loyalty:
+            details = .loyalty
+        case .membership:
+            details = .membership(MembershipDetails(
+                memberName: try string(detailsObject, "memberName"), membershipID: try string(detailsObject, "membershipID"),
+                level: try string(detailsObject, "level"), issuingOrganization: try string(detailsObject, "issuingOrganization"),
+                validFrom: try date(detailsObject, "validFrom")))
+        case .giftCard:
+            details = .giftCard(GiftCardDetails(
+                balance: try decimal(detailsObject, "balance"), currency: try string(detailsObject, "currency"),
+                purchasedOn: try date(detailsObject, "purchasedOn"), initialValue: try decimal(detailsObject, "initialValue")))
+        case .coupon:
+            details = .coupon(CouponDetails(
+                title: try string(detailsObject, "title") ?? "", descriptionText: try string(detailsObject, "description"),
+                discountText: try string(detailsObject, "discountText"), promoCode: try string(detailsObject, "promoCode"),
+                singleUse: try flag(detailsObject, "singleUse"), usedAt: try instant(detailsObject, "usedAt"),
+                validFrom: try date(detailsObject, "validFrom")))
+        case .boardingPass:
+            details = .boardingPass(BoardingPassIdentity(
+                passTypeIdentifier: try string(detailsObject, "passTypeIdentifier") ?? "",
+                serialNumber: try string(detailsObject, "serialNumber") ?? ""))
+        }
+
+        var barcodes: [Barcode] = []
+        if let list = object["barcodes"], !(list is NSNull) {
+            guard let entries = list as? [[String: Any]] else { throw FieldProblem(reason: "barcodes must be a list of objects") }
+            for entry in entries {
+                guard let name = try string(entry, "symbology"), let symbology = Symbology(rawValue: name) else {
+                    throw FieldProblem(reason: "barcode symbology is missing or unknown")
+                }
+                var bytes: Data?
+                if let encoded = try string(entry, "payloadBase64") {
+                    guard let decoded = Data(base64Encoded: encoded) else { throw FieldProblem(reason: "payloadBase64 is not base64") }
+                    bytes = decoded
+                }
+                let hintName = try string(entry, "displayHint") ?? "none"
+                guard let hint = ExchangeNames.hint(named: hintName) else { throw FieldProblem(reason: "displayHint is unknown") }
+                barcodes.append(Barcode(id: makeID(), symbology: symbology, payloadString: try string(entry, "payload"),
+                                        payloadBytes: bytes, displayHint: hint, isPrimary: try flag(entry, "primary"),
+                                        label: try string(entry, "label")))
+            }
+        }
+
+        var color: UInt32?
+        if let text = try string(object, "color") {
+            guard let parsed = ExchangeNames.color(from: text) else { throw FieldProblem(reason: "color must look like #RRGGBBAA") }
+            color = parsed
+        }
+        var tagNames: [String] = []
+        if let list = object["tags"], !(list is NSNull) {
+            guard let names = list as? [String] else { throw FieldProblem(reason: "tags must be a list of strings") }
+            tagNames = names
+        }
+
+        let id = (try string(object, "id")).flatMap { UUID(uuidString: $0) } ?? makeID()
+        let createdAt = try instant(object, "createdAt") ?? now
+        let item = WalletItem(
+            id: id, organization: organization, displayName: try string(object, "displayName"),
+            cardNumber: try string(object, "cardNumber"), barcodes: barcodes, notes: try string(object, "notes"),
+            expiresOn: try date(object, "expiresOn"), details: details, source: .importFile,
+            pin: try string(detailsObject, "pin"), isFavorite: try flag(object, "favorite"), colorRGBA: color,
+            createdAt: createdAt, updatedAt: try instant(object, "updatedAt") ?? createdAt,
+            lastUsedAt: try instant(object, "lastUsedAt"), archivedAt: try instant(object, "archivedAt"))
+        return ImportedItem(item: item, categoryName: try string(object, "category"), tagNames: tagNames,
+                            issues: ItemValidator.issues(in: item, today: today))
+    }
+}

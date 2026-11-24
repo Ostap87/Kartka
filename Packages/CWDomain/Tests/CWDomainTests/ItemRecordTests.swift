@@ -27,9 +27,12 @@ final class ItemRecordTests: XCTestCase {
             ],
             notes: "рядок 1\nрядок 2", expiresOn: LocalDate(iso: "2027-12-31"),
             details: .giftCard(GiftCardDetails(balance: Decimal(string: "150.50"), currency: "UAH",
-                                              purchasedOn: LocalDate(iso: "2026-11-01"), initialValue: 200)),
+                                              purchasedOn: LocalDate(iso: "2026-11-01"), initialValue: 200,
+                                              balanceHistory: [BalanceEntry(at: t0, previous: 200, new: Decimal(string: "150.50")!, note: "Кава")])),
             source: .camera, validationOverride: true, pin: "4321",
             categoryID: UUID(), tagIDs: [UUID(), UUID()], isFavorite: true,
+            colorRGBA: 0xFF6A00FF, pinnedRank: 2, customRank: "a0V",
+            thumbnailAttachmentID: UUID(), attachmentIDs: [UUID(), UUID()],
             createdAt: t0, updatedAt: t1, lastUsedAt: t1, archivedAt: t1, deletedAt: nil)
     }
 
@@ -74,6 +77,8 @@ final class ItemRecordTests: XCTestCase {
             XCTAssertFalse(contains(encoded.header, secret), "header leaks \(secret)")
         }
         XCTAssertTrue(contains(encoded.header, "Сільпо"))
+        // Deliberate, documented exception: the last 4 characters of the number (#16) are in the header.
+        XCTAssertTrue(contains(encoded.header, "6789"))
         XCTAssertTrue(contains(encoded.body, "0012 3456-789"))
         // The PIN is only in the secrets part.
         XCTAssertFalse(contains(encoded.body, "4321"))
@@ -86,12 +91,12 @@ final class ItemRecordTests: XCTestCase {
     }
 
     func testUnknownFieldsArePreserved() throws {
-        // A newer version added header #4 (colour), body #33 and secrets #51.
+        // A newer version added header #19 and #99, body #38 and secrets #51.
         let item = fullGiftCard()
         let record = ItemRecord(
             item: item,
-            unknownHeader: [CBORPair(.unsigned(4), .unsigned(0xFF8800FF)), CBORPair(.unsigned(99), .text("future"))],
-            unknownBody: [CBORPair(.unsigned(33), .array([]))],
+            unknownHeader: [CBORPair(.unsigned(19), .unsigned(0xFF8800FF)), CBORPair(.unsigned(99), .text("future"))],
+            unknownBody: [CBORPair(.unsigned(38), .array([]))],
             unknownSecrets: [CBORPair(.unsigned(51), .bytes(Data([1, 2])))])
         let encoded = try ItemRecordCodec.encode(record)
         let decoded = try ItemRecordCodec.decode(id: item.id, encoded)

@@ -31,6 +31,25 @@ public struct CSVLimits: Equatable, Sendable {
     }
 }
 
+/// One field to write, with its own quoting and formula rules.
+public struct CSVField: Equatable, Sendable {
+    public var text: String
+    public var neutralizeFormulas: Bool
+    public var alwaysQuote: Bool
+
+    public init(_ text: String, neutralizeFormulas: Bool = true, alwaysQuote: Bool = false) {
+        self.text = text
+        self.neutralizeFormulas = neutralizeFormulas
+        self.alwaysQuote = alwaysQuote
+    }
+
+    /// A value that must reach the file unchanged (card number, barcode value):
+    /// never prefixed, always quoted.
+    public static func exact(_ text: String) -> CSVField {
+        CSVField(text, neutralizeFormulas: false, alwaysQuote: true)
+    }
+}
+
 public enum CSV {
     // MARK: Read
 
@@ -135,17 +154,23 @@ public enum CSV {
     ///   run as a formula (T-15). This changes such values, so it must be OFF
     ///   for any file that Kartka will read back: lossless export uses JSON.
     public static func write(_ rows: [[String]], delimiter: Character = ",", neutralizeFormulas: Bool = true) -> String {
+        write(fields: rows.map { row in row.map { CSVField($0, neutralizeFormulas: neutralizeFormulas) } }, delimiter: delimiter)
+    }
+
+    /// Writes rows where each field carries its own rules; used when some
+    /// columns (card numbers, barcode values) must be written exactly as they are.
+    public static func write(fields rows: [[CSVField]], delimiter: Character = ",") -> String {
         var out = ""
         for row in rows {
             var first = true
             for original in row {
                 if !first { out.append(delimiter) }
                 first = false
-                var field = original
-                if neutralizeFormulas, let start = field.first, formulaStarts.contains(start) {
+                var field = original.text
+                if original.neutralizeFormulas, let start = field.first, formulaStarts.contains(start) {
                     field = "'" + field
                 }
-                let needsQuotes = field.contains(where: { character in
+                let needsQuotes = original.alwaysQuote || field.contains(where: { character in
                     character == delimiter || character == "\"" || character.isNewline
                 }) || field.first == " " || field.last == " "
                 if needsQuotes {

@@ -1,9 +1,8 @@
 // Kartka — CWDomain. Wallet items (DATA_MODEL §3). Plain values: no storage,
 // no encryption, no UI. Field names follow DATA_MODEL.
 //
-// Not modelled yet (added with the stages that need them): colour, ranks,
-// attachments, gift card balance history, full boarding pass details, sync
-// conflicts.
+// Not modelled yet (added with the stages that need them): full boarding pass
+// details (Stage 2) and sync conflicts (Stage 4).
 
 import Foundation
 
@@ -72,12 +71,45 @@ public struct GiftCardDetails: Equatable, Sendable {
     public var currency: String?
     public var purchasedOn: LocalDate?
     public var initialValue: Decimal?
+    /// Manual balance updates, oldest first (FR-036).
+    public var balanceHistory: [BalanceEntry]
 
-    public init(balance: Decimal? = nil, currency: String? = nil, purchasedOn: LocalDate? = nil, initialValue: Decimal? = nil) {
+    public init(balance: Decimal? = nil, currency: String? = nil, purchasedOn: LocalDate? = nil, initialValue: Decimal? = nil,
+                balanceHistory: [BalanceEntry] = []) {
         self.balance = balance
         self.currency = currency
         self.purchasedOn = purchasedOn
         self.initialValue = initialValue
+        self.balanceHistory = balanceHistory
+    }
+
+    /// Sets a new balance and records the change. Nothing is fetched from a
+    /// server: balance updates are always typed by the user (FR-036).
+    public mutating func updateBalance(to newBalance: Decimal, at date: Date, note: String? = nil, id: UUID = UUID()) {
+        balanceHistory.append(BalanceEntry(id: id, at: date, previous: balance, new: newBalance, note: note))
+        if balanceHistory.count > BalanceEntry.maximumHistory {
+            balanceHistory.removeFirst(balanceHistory.count - BalanceEntry.maximumHistory)
+        }
+        balance = newBalance
+    }
+}
+
+/// One manual balance change of a gift card.
+public struct BalanceEntry: Equatable, Sendable {
+    public static let maximumHistory = 500
+
+    public var id: UUID
+    public var at: Date
+    public var previous: Decimal?
+    public var new: Decimal
+    public var note: String?
+
+    public init(id: UUID = UUID(), at: Date, previous: Decimal? = nil, new: Decimal, note: String? = nil) {
+        self.id = id
+        self.at = at
+        self.previous = previous
+        self.new = new
+        self.note = note
     }
 }
 
@@ -151,6 +183,14 @@ public struct WalletItem: Equatable, Sendable {
     public var categoryID: UUID?
     public var tagIDs: [UUID]
     public var isFavorite: Bool
+    /// sRGB colour as 0xRRGGBBAA. Nil means the default derived from the organization.
+    public var colorRGBA: UInt32?
+    /// Position among pinned items; nil means not pinned.
+    public var pinnedRank: UInt16?
+    /// Fractional index for the user's custom order; nil until the user reorders.
+    public var customRank: String?
+    public var thumbnailAttachmentID: UUID?
+    public var attachmentIDs: [UUID]
     public var createdAt: Date
     public var updatedAt: Date
     public var lastUsedAt: Date?
@@ -163,6 +203,8 @@ public struct WalletItem: Equatable, Sendable {
                 barcodes: [Barcode] = [], notes: String? = nil, expiresOn: LocalDate? = nil,
                 details: KindDetails = .loyalty, source: ItemSource = .manual, validationOverride: Bool = false,
                 pin: String? = nil, categoryID: UUID? = nil, tagIDs: [UUID] = [], isFavorite: Bool = false,
+                colorRGBA: UInt32? = nil, pinnedRank: UInt16? = nil, customRank: String? = nil,
+                thumbnailAttachmentID: UUID? = nil, attachmentIDs: [UUID] = [],
                 createdAt: Date, updatedAt: Date, lastUsedAt: Date? = nil, archivedAt: Date? = nil, deletedAt: Date? = nil) {
         self.id = id
         self.organization = organization
@@ -178,6 +220,11 @@ public struct WalletItem: Equatable, Sendable {
         self.categoryID = categoryID
         self.tagIDs = tagIDs
         self.isFavorite = isFavorite
+        self.colorRGBA = colorRGBA
+        self.pinnedRank = pinnedRank
+        self.customRank = customRank
+        self.thumbnailAttachmentID = thumbnailAttachmentID
+        self.attachmentIDs = attachmentIDs
         self.createdAt = createdAt
         self.updatedAt = updatedAt
         self.lastUsedAt = lastUsedAt

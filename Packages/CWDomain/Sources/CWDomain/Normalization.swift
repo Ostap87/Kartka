@@ -15,6 +15,17 @@ public enum Normalization {
         return String(folded.filter { !$0.isWhitespace && !hyphens.contains($0) && $0 != "." }).uppercased()
     }
 
+    /// Header field #16 (DATA_MODEL): the last 4 characters of the normalized
+    /// primary number, so search can match a number's ending without opening the
+    /// item body. This is a deliberate, documented leak into the header. Numbers
+    /// shorter than 8 characters get no suffix, so half of a short number is
+    /// never exposed.
+    public static func numberSuffix(of item: WalletItem) -> String? {
+        guard let source = item.cardNumber ?? item.primaryBarcode?.payloadString else { return nil }
+        let normalized = number(source)
+        return normalized.count >= 8 ? String(normalized.suffix(4)) : nil
+    }
+
     /// Unicode NFKC, case-insensitive, surrounding whitespace removed and inner
     /// whitespace runs collapsed to one space.
     public static func organization(_ value: String) -> String {

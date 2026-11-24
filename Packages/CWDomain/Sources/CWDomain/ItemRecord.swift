@@ -15,7 +15,7 @@
 import Foundation
 
 public enum RecordPart: String, Sendable {
-    case header, body, secrets, barcode, details
+    case header, body, secrets, barcode, details, balanceEntry
 }
 
 public enum RecordError: Error, Equatable, Sendable {
@@ -66,20 +66,27 @@ public enum ItemRecordCodec {
         header.put(1, .unsigned(UInt64(item.kind.rawValue)))
         header.put(2, .text(item.organization))
         header.put(3, item.displayName.map(CBORValue.text))
+        header.put(4, item.colorRGBA.map { .unsigned(UInt64($0)) })
         header.put(5, item.categoryID.map(uuidValue))
         header.put(6, .array(item.tagIDs.map(uuidValue)))
         header.put(7, .bool(item.isFavorite))
+        header.put(8, item.pinnedRank.map { .unsigned(UInt64($0)) })
+        header.put(9, item.customRank.map(CBORValue.text))
         header.put(10, item.expiresOn.map { .text($0.description) })
         header.put(11, try instant(item.createdAt, .header, 11))
         header.put(12, try instant(item.updatedAt, .header, 12))
         header.put(13, try item.lastUsedAt.map { try instant($0, .header, 13) })
         header.put(14, try item.archivedAt.map { try instant($0, .header, 14) })
         header.put(15, try item.deletedAt.map { try instant($0, .header, 15) })
+        // #16 is derived from the number on every write; it is never read back into the item.
+        header.put(16, Normalization.numberSuffix(of: item).map(CBORValue.text))
+        header.put(18, item.thumbnailAttachmentID.map(uuidValue))
 
         var body = Writer(part: .body)
         body.put(30, item.cardNumber.map(CBORValue.text))
         body.put(31, .array(try item.barcodes.map(encodeBarcode)))
         body.put(32, item.notes.map(CBORValue.text))
+        body.put(33, .array(item.attachmentIDs.map(uuidValue)))
         body.put(34, try encodeDetails(item.details))
         body.put(35, .unsigned(sourceCode(item.source)))
         body.put(36, .bool(item.validationOverride))
@@ -122,6 +129,9 @@ public enum ItemRecordCodec {
             writer.put(2, value.currency.map(CBORValue.text))
             writer.put(3, value.purchasedOn.map { .text($0.description) })
             writer.put(4, value.initialValue.map { .text(decimalText($0)) })
+            if !value.balanceHistory.isEmpty {
+                writer.put(5, .array(try value.balanceHistory.map(encodeBalanceEntry)))
+            }
         case .coupon(let value):
             writer.put(1, .text(value.title))
             writer.put(2, value.descriptionText.map(CBORValue.text))
@@ -135,6 +145,25 @@ public enum ItemRecordCodec {
             writer.put(14, .text(value.serialNumber))
         }
         return .map(writer.pairs)
+    }
+
+    private static func encodeBalanceEntry(_ entry: BalanceEntry) throws -> CBORValue {
+        var writer = Writer(part: .balanceEntry)
+        writer.put(1, uuidValue(entry.id))
+        writer.put(2, try instant(entry.at, .balanceEntry, 2))
+        writer.put(3, entry.previous.map { .text(decimalText($0)) })
+        writer.put(4, .text(decimalText(entry.new)))
+        writer.put(5, entry.note.map(CBORValue.text))
+        return .map(writer.pairs)
+    }
+
+    private static func decodeBalanceEntry(_ value: CBORValue) throws -> BalanceEntry {
+        var reader = try Reader(value, part: .balanceEntry)
+        guard let id = try reader.uuid(1) else { throw RecordError.missing(.balanceEntry, field: 1) }
+        let at = try reader.requiredInstant(2)
+        let previous = try reader.decimal(3)
+        guard let new = try reader.decimal(4) else { throw RecordError.missing(.balanceEntry, field: 4) }
+        return BalanceEntry(id: id, at: at, previous: previous, new: new, note: try reader.text(5))
     }
 
     // MARK: Decode
@@ -151,6 +180,11 @@ public enum ItemRecordCodec {
         }
         let organization = try header.requiredText(2)
         let displayName = try header.text(3)
+        var colorRGBA: UInt32?
+        if let raw = try header.unsigned(4) {
+            guard raw <= UInt64(UInt32.max) else { throw RecordError.invalidValue(.header, field: 4) }
+            colorRGBA = UInt32(raw)
+        }
         let categoryID = try header.uuid(5)
         var tagIDs: [UUID] = []
         if let tags = header.take(6) {
@@ -158,12 +192,21 @@ public enum ItemRecordCodec {
             tagIDs = try values.map { try uuid(from: $0, .header, 6) }
         }
         let isFavorite = try header.bool(7) ?? false
+        var pinnedRank: UInt16?
+        if let raw = try header.unsigned(8) {
+            guard raw <= UInt64(UInt16.max) else { throw RecordError.invalidValue(.header, field: 8) }
+            pinnedRank = UInt16(raw)
+        }
+        let customRank = try header.text(9)
         let expiresOn = try header.localDate(10)
         let createdAt = try header.requiredInstant(11)
         let updatedAt = try header.requiredInstant(12)
         let lastUsedAt = try header.instant(13)
         let archivedAt = try header.instant(14)
         let deletedAt = try header.instant(15)
+        // #16 is derived data: check its type, then drop it.
+        _ = try header.text(16)
+        let thumbnailAttachmentID = try header.uuid(18)
 
         let cardNumber = try body.text(30)
         var barcodes: [Barcode] = []
@@ -172,6 +215,11 @@ public enum ItemRecordCodec {
             barcodes = try values.map(decodeBarcode)
         }
         let notes = try body.text(32)
+        var attachmentIDs: [UUID] = []
+        if let list = body.take(33) {
+            guard case .array(let values) = list else { throw RecordError.wrongType(.body, field: 33) }
+            attachmentIDs = try values.map { try uuid(from: $0, .body, 33) }
+        }
         guard let detailsValue = body.take(34) else { throw RecordError.missing(.body, field: 34) }
         let details = try decodeDetails(detailsValue, kind: kind)
         let source = try sourceValue(try body.requiredUnsigned(35))
@@ -183,7 +231,9 @@ public enum ItemRecordCodec {
             id: id, organization: organization, displayName: displayName, cardNumber: cardNumber,
             barcodes: barcodes, notes: notes, expiresOn: expiresOn, details: details, source: source,
             validationOverride: validationOverride, pin: pin, categoryID: categoryID, tagIDs: tagIDs,
-            isFavorite: isFavorite, createdAt: createdAt, updatedAt: updatedAt, lastUsedAt: lastUsedAt,
+            isFavorite: isFavorite, colorRGBA: colorRGBA, pinnedRank: pinnedRank, customRank: customRank,
+            thumbnailAttachmentID: thumbnailAttachmentID, attachmentIDs: attachmentIDs,
+            createdAt: createdAt, updatedAt: updatedAt, lastUsedAt: lastUsedAt,
             archivedAt: archivedAt, deletedAt: deletedAt)
         return ItemRecord(item: item, unknownHeader: header.rest, unknownBody: body.rest, unknownSecrets: secrets.rest)
     }
@@ -218,9 +268,15 @@ public enum ItemRecordCodec {
                 memberName: try reader.text(1), membershipID: try reader.text(2), level: try reader.text(3),
                 issuingOrganization: try reader.text(4), validFrom: try reader.localDate(5)))
         case .giftCard:
+            var history: [BalanceEntry] = []
+            if let list = reader.take(5) {
+                guard case .array(let values) = list else { throw RecordError.wrongType(.details, field: 5) }
+                history = try values.map(decodeBalanceEntry)
+            }
             return .giftCard(GiftCardDetails(
                 balance: try reader.decimal(1), currency: try reader.text(2),
-                purchasedOn: try reader.localDate(3), initialValue: try reader.decimal(4)))
+                purchasedOn: try reader.localDate(3), initialValue: try reader.decimal(4),
+                balanceHistory: history))
         case .coupon:
             return .coupon(CouponDetails(
                 title: try reader.requiredText(1), descriptionText: try reader.text(2), discountText: try reader.text(3),
@@ -393,6 +449,12 @@ public enum ItemRecordCodec {
             guard let value = take(field) else { return nil }
             guard case .bool(let flag) = value else { throw RecordError.wrongType(part, field: field) }
             return flag
+        }
+
+        mutating func unsigned(_ field: UInt64) throws -> UInt64? {
+            guard let value = take(field) else { return nil }
+            guard case .unsigned(let number) = value else { throw RecordError.wrongType(part, field: field) }
+            return number
         }
 
         mutating func requiredUnsigned(_ field: UInt64) throws -> UInt64 {

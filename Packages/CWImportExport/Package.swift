@@ -4,8 +4,10 @@ import PackageDescription
 let package = Package(
     name: "CWImportExport",
     products: [.library(name: "CWImportExport", targets: ["CWImportExport"])],
+    dependencies: [.package(path: "../CWDomain")],
     targets: [
-        .target(name: "CWImportExport"),
-        .testTarget(name: "CWImportExportTests", dependencies: ["CWImportExport"])
+        .target(name: "CWImportExport", dependencies: [.product(name: "CWDomain", package: "CWDomain")]),
+        .testTarget(name: "CWImportExportTests",
+                    dependencies: ["CWImportExport", .product(name: "CWDomain", package: "CWDomain")])
     ]
 )

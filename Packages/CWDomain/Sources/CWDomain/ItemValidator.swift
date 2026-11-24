@@ -28,6 +28,9 @@ public enum ValidationIssue: Equatable, Sendable {
     /// A coupon needs a promo code, a barcode or a description.
     case couponHasNoContent
     case boardingPassIdentityMissing
+    case tooManyAttachments(limit: Int)
+    case duplicateAttachments
+    case balanceHistoryTooLong(limit: Int)
 }
 
 public enum ItemValidator {
@@ -41,6 +44,9 @@ public enum ItemValidator {
         public static let barcodeLabel = 40
         public static let barcodeBytes = 4096
         public static let tags = 20
+        public static let attachments = 10
+        public static let balanceNote = 200
+        public static let customRank = 64
         public static let maximumBalance = Decimal(1_000_000_000)
     }
 
@@ -99,6 +105,9 @@ public enum ItemValidator {
         if item.tagIDs.count > Limits.tags { issues.append(.tooManyTags(limit: Limits.tags)) }
         if Set(item.tagIDs).count != item.tagIDs.count { issues.append(.duplicateTags) }
         if item.updatedAt < item.createdAt { issues.append(.updatedBeforeCreated) }
+        if item.attachmentIDs.count > Limits.attachments { issues.append(.tooManyAttachments(limit: Limits.attachments)) }
+        if Set(item.attachmentIDs).count != item.attachmentIDs.count { issues.append(.duplicateAttachments) }
+        limit(item.customRank, "customRank", Limits.customRank)
 
         // Kind-specific rules
         switch item.details {
@@ -115,6 +124,12 @@ public enum ItemValidator {
                 if let expiresOn = item.expiresOn, expiresOn < purchasedOn { issues.append(.expiresBeforePurchase) }
             }
             if let currency = details.currency, !isCurrencyCode(currency) { issues.append(.currencyInvalid) }
+            if details.balanceHistory.count > BalanceEntry.maximumHistory {
+                issues.append(.balanceHistoryTooLong(limit: BalanceEntry.maximumHistory))
+            }
+            for (index, entry) in details.balanceHistory.enumerated() {
+                limit(entry.note, "balanceHistory[\(index)].note", Limits.balanceNote)
+            }
             for amount in [details.balance, details.initialValue].compactMap({ $0 }) {
                 if amount < 0 { issues.append(.balanceNegative) }
                 if amount > Limits.maximumBalance { issues.append(.balanceTooLarge) }

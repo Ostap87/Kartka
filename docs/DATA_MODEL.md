@@ -189,7 +189,11 @@ Limits: images re-encoded to HEIC, ≤ 2048 px longest side (original kept only 
   - Barcode `checksumState` (#8): notApplicable 0, valid 1, overridden 2.
 - `Decimal` text is written without an exponent and without trailing fraction zeros (`"150.5"`, `"200"`); readers accept any plain decimal text (`"150.50"`).
 - Unknown-field preservation applies to the three top-level maps. A barcode map and the kind-details map do not keep unknown fields, so adding a field inside them requires a new `schema_v`.
-- Not yet written by the v1 codec (the model does not have them yet): #4 `colorRGBA`, #8 `pinnedRank`, #9 `customRank`, #16 `numberSuffix`, #18 `thumbnailAttachmentID`, #33 `attachmentIDs`, #37 `conflicts`, gift card `balanceHistory`, and the boarding pass fields other than #13 and #14. They must be added before the first build that stores real data.
+- Implementation notes for the v1 codec:
+  - #4 `colorRGBA`, #8 `pinnedRank`, #9 `customRank` and #18 are written only when set; an absent colour means the default derived from the organization.
+  - #16 `numberSuffix` is the last **4** characters of the normalized primary number and is written only when that number has at least 8 characters. It is recomputed on every write and ignored on read.
+  - Gift card `balanceHistory` is details field #5 (written when not empty).
+  - Not yet written: #37 `conflicts` (Stage 4) and the boarding pass fields other than #13 and #14 (Stage 2).
 
 ## 8. SQLite schema (v1)
 
@@ -295,6 +299,7 @@ No column contains S1–S3 plaintext. `rev` is local and never exported.
 - Card numbers and payloads are **strings** (leading zeros). Decimals are strings. Dates ISO 8601.
 - `pin` present only if the user opted in (FR-097).
 - Images and pkpass are omitted from JSON (available in `.cwbackup`/`.cwexport`); optional `"attachments": "omitted"` marker.
+- Implemented in `Packages/CWImportExport` (`JSONExchange`): absent values are left out rather than written as null (null is accepted on import); keys are sorted; items in Recently Deleted are not exported; `archivedAt` is included; kind details use the keys `memberName`, `membershipID`, `level`, `issuingOrganization`, `validFrom`, `balance`, `currency`, `purchasedOn`, `initialValue`, `title`, `description`, `discountText`, `promoCode`, `singleUse`, `usedAt`, `passTypeIdentifier`, `serialNumber`. Balance history, pinned state and custom order are not part of version 1 of this format. Import never rejects the whole file for one bad entry: bad entries are listed with their position.
 - A JSON Schema file (`kartka-export-v1.schema.json`) is published with Stage 2.
 
 ### 9.2 Generic CSV (version 1)
