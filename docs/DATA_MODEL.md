@@ -181,6 +181,15 @@ Limits: images re-encoded to HEIC, ≤ 2048 px longest side (original kept only 
 - Each item is three CBOR maps (header #1–#18, body #30–#37, secrets #50), canonical encoding (RFC 8949 §4.2.1), each wrapped in a CWE1 envelope (SECURITY §4.1) with padding.
 - Unknown field numbers encountered by an older reader are **preserved** (round-tripped verbatim) when the record is rewritten — forward compatibility for multi-device (R2) and downgrade safety.
 - `schema_v` (S0 column + inside AAD) = 1.
+- **Stored enumeration codes (implemented in `Packages/CWDomain`, `ItemRecordCodec`; never renumber):**
+  - `kind` (#1): loyalty 1, membership 2, giftCard 3, coupon 4, boardingPass 5.
+  - `source` (#35): manual 1, camera 2, photo 3, import 4, pkpass 5, restore 6, duplicate 7.
+  - Barcode `symbology` (#2): the lowercase name as text, for example `ean13`, `code128`, `qr`.
+  - Barcode `displayHint` (#5): none 0, upcA 1, groupedDigits 2, hidden 3.
+  - Barcode `checksumState` (#8): notApplicable 0, valid 1, overridden 2.
+- `Decimal` text is written without an exponent and without trailing fraction zeros (`"150.5"`, `"200"`); readers accept any plain decimal text (`"150.50"`).
+- Unknown-field preservation applies to the three top-level maps. A barcode map and the kind-details map do not keep unknown fields, so adding a field inside them requires a new `schema_v`.
+- Not yet written by the v1 codec (the model does not have them yet): #4 `colorRGBA`, #8 `pinnedRank`, #9 `customRank`, #16 `numberSuffix`, #18 `thumbnailAttachmentID`, #33 `attachmentIDs`, #37 `conflicts`, gift card `balanceHistory`, and the boarding pass fields other than #13 and #14. They must be added before the first build that stores real data.
 
 ## 8. SQLite schema (v1)
 
