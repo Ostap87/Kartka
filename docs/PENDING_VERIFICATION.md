@@ -22,6 +22,8 @@ Last updated: 2026-11-23.
 | V-12 | F-06: Core Image can or cannot draw Data Matrix | Small device or Simulator test | OQ-16 (zxing-cpp decision) |
 | V-13 | Secure Enclave unlock time on an old device (iPhone XS class) | Device timing | NFR performance budgets |
 | V-14 | Checkout Mode brightness boost and restore, Face ID flows, screenshots and app-switcher cover | Device tests in TEST_PLAN | Stage 1 acceptance |
+| V-15 | A `.pkpass` signature is checked with PassKit (`PKPass(data:)`) and the result is shown to the user. `PKPassFile` reads `pass.json` only and does not check `manifest.json` or `signature` | Valid and tampered pass fixtures on a device or Simulator (TEST_PLAN pkpass row) | FR-034 import of boarding passes, T-16 |
+| V-16 | The in-memory ZIP reader with real passes from airlines and with the malicious-file corpus under a memory limit (AC-202). CI covers hand-made hostile archives and single-byte damage of one small archive only | Device or Simulator run with Instruments | T-15 |
 
 Available now: one iPhone 13 Pro Max (personal device). With it and a Mac or TestFlight, everything above except V-03's second-device part and the old-device timing in V-13 can be done. S-2…S-5 turn the passcode off (Apple Pay cards are removed) and S-8 erases the phone.
 
@@ -52,6 +54,7 @@ Available now: one iPhone 13 Pro Max (personal device). With it and a Mac or Tes
 | O-01 | Accept residual risk RR-10 (a displayed contact QR can be photographed) |
 | O-02 | Acceptance review of spike revision 3.2 (revision 3.1 was the last one formally accepted) |
 | O-03 | P1 open questions for Stage 1 in `docs/OPEN_QUESTIONS.md` (for example OQ-06, OQ-19, OQ-20, OQ-21) |
+| O-04 | DEFLATE for `.pkpass` is decoded by in-house pure-Swift code (`Inflate.swift`, about 200 lines, compared with zlib output in CI). ADR-007 named the reader as in-house and noted that Apple `Compression` can decode raw DEFLATE. Decide: keep the pure-Swift decoder (runs in Linux CI, one code path), or switch to `Compression` on device and keep the Swift decoder for tests only |
 
 ## 5. Verified so far (with evidence)
 
