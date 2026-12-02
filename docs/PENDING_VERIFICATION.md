@@ -2,7 +2,7 @@
 
 Everything that has been built or decided but **not yet verified**, grouped by what is needed to verify it. Update this file whenever something is added, verified or dropped. When an item is verified, move it to the bottom table with the evidence.
 
-Last updated: 2026-11-23.
+Last updated: 2026-12-02.
 
 ## 1. Needs a Mac with Xcode (or a paid developer account with TestFlight) and iPhones
 
@@ -62,5 +62,6 @@ Available now: one iPhone 13 Pro Max (personal device). With it and a Mac or Tes
 |---|---|
 | Spike revisions 3.1 and 3.2 compile with Xcode 26.6 for the device SDK and the Simulator, no errors or Swift warnings | `ci-logs` branch, runs 1–2 |
 | The spike's 28 launch known-answer tests pass in the iOS Simulator (BIP-39, HKDF, AES-GCM) | `ci-logs` branch, `sim-app-log.txt`. Not device evidence |
-| `CWBarcode` and `CWDomain` unit tests pass on Linux (Swift 6.4) | `ci-logs-packages` branch |
+| `CWBarcode` (15), `CWDomain` (70) and `CWImportExport` (43) unit tests pass on Linux (Swift 6.4.2), commit `0d31d28` | `ci-logs-packages` branch |
+| The DEFLATE decoder reproduces zlib output for stored, fixed and dynamic blocks; the ZIP reader rejects 16 hostile or malformed archives and survives every truncation and single-byte change of one small archive | `ci-logs-packages` branch, `cwimportexport-test.log`. Vectors made with Node.js zlib; no real passes |
 | zbar decodes all 24 generated test barcodes to the exact input values | `ci-logs-packages` branch, `zbar-decode.txt` |

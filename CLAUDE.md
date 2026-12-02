@@ -2,6 +2,8 @@
 
 Privacy-first, offline-first iPhone wallet for loyalty/membership/gift cards, coupons and boarding passes. Native Swift + SwiftUI. No server, no account, no analytics. All wallet data is AES-256-GCM encrypted on device with user-held keys.
 
+**Continuing the project in a new session:** read `docs/HANDOFF.md` first (full state, decisions, rules, evidence, next steps) and keep it current.
+
 **Source of truth:** `docs/SPEC.md` (requirements, IDs), `docs/ARCHITECTURE.md`, `docs/SECURITY.md` (normative crypto formats), `docs/DATA_MODEL.md`, `docs/TEST_PLAN.md`, `docs/ADR/`. If code and docs disagree, stop and ask — do not silently pick one.
 
 ## Current stage
@@ -13,7 +15,7 @@ Privacy-first, offline-first iPhone wallet for loyalty/membership/gift cards, co
 - Never weaken iOS file protection or Keychain accessibility to make a recovery path work.
 - Approval of an ADR never waives a security test in `docs/TEST_PLAN.md`.
 
-**While SPIKE-01 waits for a Mac or a Developer account (owner, 2026-11-23):** work continues on code that needs no device evidence and no key handling: `Packages/CWBarcode` (1D encoders, check digits), `Packages/CWDomain` (models, validation, canonical CBOR, vCard contact card) and `Packages/CWImportExport` (CSV). Everything still to verify on devices, with accounts or by specialists is listed in `docs/PENDING_VERIFICATION.md`; keep it up to date. They are pure Swift, have no dependencies, and are tested by GitHub Actions (`.github/workflows/packages-test.yml`, results on the `ci-logs-packages` branch). Encryption, key storage, recovery, persistence of real data and anything that needs the spike results stay blocked.
+**While SPIKE-01 waits for a Mac or a Developer account (owner, 2026-11-23):** work continues on code that needs no device evidence and no key handling: `Packages/CWBarcode` (1D encoders, check digits), `Packages/CWDomain` (models, validation, canonical CBOR, item record codec, listing and search, vCard contact card) and `Packages/CWImportExport` (CSV and JSON exchange, hardened ZIP reader, DEFLATE decoder, `pass.json` parsing). Everything still to verify on devices, with accounts or by specialists is listed in `docs/PENDING_VERIFICATION.md`; keep it up to date. They are pure Swift, have no dependencies, and are tested by GitHub Actions (`.github/workflows/packages-test.yml`, results on the `ci-logs-packages` branch). Encryption, key storage, recovery, persistence of real data and anything that needs the spike results stay blocked.
 
 Every later stage needs explicit approval before it starts (see `docs/SPEC.md §18`, prompt §19).
 
