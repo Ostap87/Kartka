@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Purpose | One file that lets a person or any AI model (Claude, GPT or another) continue this project with nothing lost: what the product is, every decision and rule, what exists, what has been verified and how, and what to do next |
-| State described | Code: repository `main` at commit `0d31d28` (2026-11-24). Written 2026-12-02; receipt archive added 2026-12-05 |
+| State described | Code: repository `main` at commit `852d9b7` (2026-12-05). Written 2026-12-02; receipt archive added 2026-12-05 |
 | Earlier names | "Card Wallet", "Card Wallet Pro" (working names until 2026-11-15). The product and repository are now **Kartka** |
 | Keep it current | Update §6, §9 and §10 whenever work is done. If this file and another document disagree, the other document wins (see §3) and this file must be corrected |
 
@@ -242,7 +242,7 @@ No app target, no UI, no encryption, no storage exists yet. What exists:
 |---|---|---|
 | Spike revisions 3.1 and 3.2 compile for the device SDK (unsigned) and the Simulator, no errors, no Swift warnings | `ci-logs` branch (macOS 26.7.2, Xcode 26.6, iOS SDK 26.5), 2026-11-15 | Not a signed device build |
 | Spike: 28/28 known-answer tests pass | `ci-logs`, `sim-app-log.txt`, iOS 26.2 Simulator | Simulator has no Secure Enclave; not device evidence |
-| Package unit tests: CWDomain 70, CWImportExport 43, CWBarcode 15, all passing, no compile errors | `ci-logs-packages` branch, commit `0d31d28`, Ubuntu 26.04, Swift 6.4.2 | Linux only; Apple platforms not yet built for the packages |
+| Package unit tests: CWDomain 91, CWImportExport 43, CWBarcode 15, all passing, no compile errors | `ci-logs-packages` branch, commit `852d9b7`, Ubuntu 26.04, Swift 6.4.2 | Linux only; Apple platforms not yet built for the packages |
 | zbar decodes all 24 generated test barcodes to the exact input | `ci-logs-packages`, `zbar-decode.txt` | One software decoder; no real retail scanner |
 | DEFLATE decoder equals zlib output for stored, fixed and dynamic blocks; ZIP reader rejects 16 hostile or malformed archives, every truncation and every single-byte change of one small archive without crashing | Same CI run | Vectors made with Node.js zlib; no real airline passes, no memory measurement |
 

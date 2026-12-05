@@ -66,6 +66,6 @@ Available now: one iPhone 13 Pro Max (personal device). With it and a Mac or Tes
 |---|---|
 | Spike revisions 3.1 and 3.2 compile with Xcode 26.6 for the device SDK and the Simulator, no errors or Swift warnings | `ci-logs` branch, runs 1–2 |
 | The spike's 28 launch known-answer tests pass in the iOS Simulator (BIP-39, HKDF, AES-GCM) | `ci-logs` branch, `sim-app-log.txt`. Not device evidence |
-| `CWBarcode` (15), `CWDomain` (70) and `CWImportExport` (43) unit tests pass on Linux (Swift 6.4.2), commit `0d31d28` | `ci-logs-packages` branch |
+| `CWBarcode` (15), `CWDomain` (91) and `CWImportExport` (43) unit tests pass on Linux (Swift 6.4.2), commit `852d9b7` | `ci-logs-packages` branch |
 | The DEFLATE decoder reproduces zlib output for stored, fixed and dynamic blocks; the ZIP reader rejects 16 hostile or malformed archives and survives every truncation and single-byte change of one small archive | `ci-logs-packages` branch, `cwimportexport-test.log`. Vectors made with Node.js zlib; no real passes |
 | zbar decodes all 24 generated test barcodes to the exact input values | `ci-logs-packages` branch, `zbar-decode.txt` |
