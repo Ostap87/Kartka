@@ -235,6 +235,35 @@ Design notes:
 - Encoding and decoding live in `Packages/CWDomain` (`ContactCard`, `VCard`), are pure Swift, and are unit-tested in CI. The QR image itself is drawn by Core Image in the UI layer.
 - This is not group sharing (FR-134): nothing is synchronized, and the receiver gets a one-time copy.
 
+### 5.12b Receipt archive (owner idea, 2026-12-05; proposed, stage not decided — OQ-30)
+
+The user photographs a purchase receipt and keeps it as proof of purchase, for example to return or exchange goods or to claim a warranty. Paper receipts are easily lost, and thermal paper fades. This is a small archive, **not** the Stage 8 module (FR-135): no line items, no statistics, no price comparison.
+
+| ID | Requirement | Rel |
+|---|---|---|
+| FR-150 | The user MAY add a receipt by photographing it in the app (one or more pages, so a long receipt can be captured in parts), by choosing images through `PhotosPicker`, or by choosing an image or PDF through the document picker. No Photos library permission is requested (FR-060). | Proposed |
+| FR-151 | Using on-device text recognition (FR-050…052), the app MUST propose the purchase date and SHOULD propose the total, the currency and the shop name. Proposals are editable suggestions marked "Suggested"; nothing is saved without the user's confirmation (FR-051). Recognition runs on the device only. | Proposed |
+| FR-152 | If nothing is recognized, or the proposal is wrong, the user MUST be able to type every field by hand. The purchase date is required and is never filled in silently: the user either confirms a suggestion or enters a date. | Proposed |
+| FR-153 | A receipt has: purchase date (required), shop name, a short title of what was bought, total and currency (optional; `Decimal`, never floating point), notes, category and tags, an optional link to one of the user's cards, an optional "return until" date and an optional "warranty until" date. | Proposed |
+| FR-154 | **⚠ Challenge (differs from FR-064):** the receipt image is the evidence, so it MUST always be kept. It is stored only as an encrypted attachment, is never written to the Photos library, temporary files or caches in readable form, and is not indexed in Spotlight. | Proposed |
+| FR-155 | The stored image MUST stay legible: it is not reduced below the resolution needed to read the smallest print. The exact limit per page is set after a device test (PENDING V-17); the general 2048 px attachment limit (DATA_MODEL §4) is not assumed to be enough for a long receipt. | Proposed |
+| FR-156 | The app MUST show a receipt full screen with zoom and pan, so it can be shown to shop staff, with the date, shop and total above it. A brightness boost is available as in Checkout Mode and is restored the same way. | Proposed |
+| FR-157 | Receipts live in their own section, not among the cards, so the path to a barcode (G-1) does not get longer. The list is sorted by purchase date (newest first), can be filtered by a date range, and is searchable by shop, title and notes. | Proposed |
+| FR-158 | If the receipt carries a QR code (for example a fiscal check code), the app MAY store its text with the receipt. It is never opened automatically. It is shown as text with an explicit Open action that hands the link to the browser (T-18); the app itself still makes no network request. | Proposed |
+| FR-159 | Optional local reminders before the "return until" and "warranty until" dates, with the rules of FR-120. The notification text contains no shop name, amount or title. | Proposed |
+| FR-160 | The user MAY share or save one receipt (image or PDF) through the system share sheet, after device authentication and a warning that the copy leaves the app's encryption (as FR-097). | Proposed |
+| FR-161 | Receipts and their images are part of `.cwbackup`. The app MUST show how much storage receipts use and the expected backup size, and MUST handle a full disk without losing existing data. | Proposed |
+| FR-162 | Deleting a receipt moves it to Recently Deleted like any other item; its images are removed after the same 30-day window. | Proposed |
+| FR-163 | The app MUST NOT promise that a shop will accept a photo instead of the paper receipt. The first-use text says that Kartka keeps a copy, that acceptance depends on the shop and on local law, and that the paper original of an expensive purchase is worth keeping. | Proposed |
+
+Design notes:
+- **Scope conflict to resolve:** SPEC §17 lists "receipts and analytics" as out of scope for the first release, and the original prompt puts receipts in Stage 8. Adding this archive earlier is a scope change that needs the owner's decision (OQ-30). Stage 8 would later extend the same records with line items.
+- **Storage:** photos are far larger than card records. The scale targets so far assume 5,000 items and 200 images (AC-205). A receipt archive can hold thousands of images, so backup size, backup time and restore memory need their own budget and tests before this ships.
+- **Sensitivity:** a receipt can show part of a bank card number, a name, a loyalty number and what was bought (for example medicine). Receipts are S2 data, like card images.
+- **Legal:** whether a copy of a receipt is enough for a return or a warranty claim is **not verified** here and differs between countries (PENDING D-07).
+- **Unverified platform points:** recognition quality for Ukrainian thermal receipts, and the format of fiscal QR codes (PENDING V-17, D-08).
+- Pure logic (the receipt model, and finding a date and a total in recognized text) can live in `Packages/CWDomain` and be tested in CI without a device.
+
 ### 5.13 Future modules (specified at intent level only)
 
 FR-130 CloudKit sync (R2) · FR-131 Google Drive backup (R2, conditional) · FR-132 WebDAV/Synology backup (R2) · FR-133 Web app (F) · FR-134 Family/group sharing (F) · FR-135 Receipts & purchase analytics (F) · FR-136 AI deal search (F, opt-in). Architecture for these is in ARCHITECTURE.md §§14–19; detailed requirements are written at the start of their stage.

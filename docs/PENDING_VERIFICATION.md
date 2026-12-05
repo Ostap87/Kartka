@@ -2,7 +2,7 @@
 
 Everything that has been built or decided but **not yet verified**, grouped by what is needed to verify it. Update this file whenever something is added, verified or dropped. When an item is verified, move it to the bottom table with the evidence.
 
-Last updated: 2026-12-02.
+Last updated: 2026-12-05.
 
 ## 1. Needs a Mac with Xcode (or a paid developer account with TestFlight) and iPhones
 
@@ -24,6 +24,7 @@ Last updated: 2026-12-02.
 | V-14 | Checkout Mode brightness boost and restore, Face ID flows, screenshots and app-switcher cover | Device tests in TEST_PLAN | Stage 1 acceptance |
 | V-15 | A `.pkpass` signature is checked with PassKit (`PKPass(data:)`) and the result is shown to the user. `PKPassFile` reads `pass.json` only and does not check `manifest.json` or `signature` | Valid and tampered pass fixtures on a device or Simulator (TEST_PLAN pkpass row) | FR-034 import of boarding passes, T-16 |
 | V-16 | The in-memory ZIP reader with real passes from airlines and with the malicious-file corpus under a memory limit (AC-202). CI covers hand-made hostile archives and single-byte damage of one small archive only | Device or Simulator run with Instruments | T-15 |
+| V-17 | Receipt archive: on-device text recognition of dates and totals on real Ukrainian thermal receipts (faded, crumpled, long); the image size per page needed to read the smallest print; capture of long receipts in parts | Device test with a set of real receipts | FR-151, FR-155, OQ-30 |
 
 Available now: one iPhone 13 Pro Max (personal device). With it and a Mac or TestFlight, everything above except V-03's second-device part and the old-device timing in V-13 can be done. S-2…S-5 turn the passcode off (Apple Pay cards are removed) and S-8 erases the phone.
 
@@ -46,6 +47,8 @@ Available now: one iPhone 13 Pro Max (personal device). With it and a Mac or Tes
 | D-04 | A second independent review of the spike's test logic | The second reviewer stopped on a usage limit; the compiler and Simulator covered syntax and vectors only |
 | D-05 | Items marked `[re-verify]` in `docs/RELEASE.md` and the "Partial" or "Unverified" facts in ARCHITECTURE §25 (F-12 Drive quota, F-15, F-20 competitor exports) | Platform rules change; some were never confirmed |
 | D-06 | License choice (OQ-22) | Until chosen, all rights are reserved |
+| D-07 | Whether a photo or copy of a receipt is accepted for returns, exchanges and warranty claims (Ukraine first, then the EU) | Not checked against the law or shop practice; the app must not promise it (FR-163) |
+| D-08 | Format and content of QR codes printed on fiscal receipts | Not checked against a primary source; FR-158 only stores the text |
 
 ## 4. Needs an owner decision
 
@@ -55,6 +58,7 @@ Available now: one iPhone 13 Pro Max (personal device). With it and a Mac or Tes
 | O-02 | Acceptance review of spike revision 3.2 (revision 3.1 was the last one formally accepted) |
 | O-03 | P1 open questions for Stage 1 in `docs/OPEN_QUESTIONS.md` (for example OQ-06, OQ-19, OQ-20, OQ-21) |
 | O-04 | DEFLATE for `.pkpass` is decoded by in-house pure-Swift code (`Inflate.swift`, about 200 lines, compared with zlib output in CI). ADR-007 named the reader as in-house and noted that Apple `Compression` can decode raw DEFLATE. Decide: keep the pure-Swift decoder (runs in Linux CI, one code path), or switch to `Compression` on device and keep the Swift decoder for tests only |
+| O-05 | Receipt archive (OQ-30): release stage, own section or mixed with cards, handling of the receipt QR code, residual risk RR-11 |
 
 ## 5. Verified so far (with evidence)
 

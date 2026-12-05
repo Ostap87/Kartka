@@ -133,6 +133,8 @@ flowchart LR
 | T-39 | **Restore of an old backup** to roll back data (deleted cards, old balances) (T) | A-2 | EP-3 | Restore requires device auth + confirmation; summary shows backup date and generation; pre-restore snapshot | 2 | 2 | 4 Low | AUTH-3 |
 | T-40 | **Contact QR over-sharing**: a bystander photographs the user's contact QR, or the user shares more fields than intended (I) | A-2 | EP-1 | Per-share field switches (FR-141), preview of exactly what is encoded, first-use explanation that the code is unencrypted and can't be recalled (FR-147), brightness restore and no auto-display | 3 | 2 | 6 Med (inherent to showing a code; accepted, RR-10) | PRIVACY-4 |
 | T-41 | **Malicious contact QR**: oversized or malformed vCard, misleading links, or a look-alike profile URL scanned into the app (T/S) | A-9, A-10 | EP-2 | Strict size limit and tolerant-but-bounded parser with fuzzing, preview before saving, links never opened automatically and shown with their real domain (as T-18), no HTML or remote content | 2 | 2 | 4 Low | CODE-4, PLATFORM-1 |
+| T-42 | **Receipt image exposure**: a receipt photo shows part of a bank card number, a name or sensitive purchases; it is seen on screen, shared by mistake, or left in readable form outside the encrypted store (I) | A-2 | EP-1 | Images stored only as encrypted attachments (FR-154), never in Photos, caches, Spotlight or notifications (FR-159), app-switcher cover as for cards, share only after authentication and a warning (FR-160) | 2 | 3 | 6 Med (a shared copy is outside the app's control; RR-11) | STORAGE-1, PRIVACY-1 |
+| T-43 | **Malicious receipt input**: an oversized or malformed image or PDF, or a QR code on a receipt with a misleading link (T/D) | A-9, A-10 | EP-2 | Size and page limits before decoding, system image and PDF decoders only, QR text never opened automatically and shown with its real domain (FR-158, as T-18) | 2 | 2 | 4 Low | CODE-4, PLATFORM-1 |
 
 ## 5. Specific prompt-required considerations
 
@@ -168,6 +170,7 @@ flowchart LR
 | RR-8 | Old phrase still opens copies made before a replacement: `.cwbackup` files and iPhone device backups (T-35). **Accepted by owner 2026-11-07** | Copies outside the app's control can't be modified or revoked; the app tells the user and advises a new backup and deleting old ones |
 | RR-9 | Phrase + offline copy of the wallet (forensic extraction or device backup) = full access (T-34). **Accepted by owner 2026-11-07** | The phrase is the independent recovery credential; holding it plus the encrypted wallet means holding both recovery components. The alternative, recovery only from a backup the user may not have, is a larger data-loss risk |
 | RR-10 | A displayed contact QR can be read by anyone who sees the screen (T-40). **Proposed with FR-140…148; needs owner sign-off (OQ-29)** | Showing the code is the feature; the user chooses the fields each time |
+| RR-11 | A receipt image that the user shares or exports is readable by whoever receives it (T-42). **Proposed with FR-150…163; needs owner sign-off (OQ-30)** | Sharing is the user's explicit choice; the app warns first |
 
 ## 7. Review cadence
 

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Purpose | One file that lets a person or any AI model (Claude, GPT or another) continue this project with nothing lost: what the product is, every decision and rule, what exists, what has been verified and how, and what to do next |
-| State described | Repository `main` at commit `0d31d28` (2026-11-24). Written 2026-12-02 |
+| State described | Code: repository `main` at commit `0d31d28` (2026-11-24). Written 2026-12-02; receipt archive proposal added 2026-12-05 |
 | Earlier names | "Card Wallet", "Card Wallet Pro" (working names until 2026-11-15). The product and repository are now **Kartka** |
 | Keep it current | Update §6, §9 and §10 whenever work is done. If this file and another document disagree, the other document wins (see §3) and this file must be corrected |
 
@@ -183,6 +183,8 @@ The project must have **nothing in common with the owner's work project "VideoLi
 | OQ-28 | Name: **Kartka** (2026-11-15). App Store availability and trademark not yet checked |
 | OQ-29 | Contact card: built in Stage 2; standard vCard 3.0; a received contact can be saved in Kartka or added to iOS Contacts (2026-11-23). RR-10 not signed off |
 
+Proposed and waiting for the owner: **OQ-30 receipt archive** (SPEC §5.12b, FR-150…163; recommendation: Stage 2, own section, photo always kept, no analytics). It conflicts with SPEC §17, which keeps receipts out of the first release, so it is a scope change.
+
 Still open with a recommendation (see `docs/OPEN_QUESTIONS.md`): OQ-06 include ciphertext wallet in device backups (yes), OQ-09 no bundled logos, OQ-12 no boarding-pass live updates, OQ-13 no widgets/Watch in 1.0, OQ-14 share extension in Stage 2, OQ-15 thin SQLite wrapper, OQ-16 Data Matrix (test Core Image first, else zxing-cpp), OQ-19 `.userPresence` and no strict-biometrics mode, OQ-20 no wipe after failed unlocks, OQ-21 app lock cannot be turned off, OQ-22 license, OQ-23 external security review, OQ-26 category Utilities, OQ-27 export-compliance legal review.
 
 ---
@@ -191,7 +193,7 @@ Still open with a recommendation (see `docs/OPEN_QUESTIONS.md`): OQ-06 include c
 
 ### 6.1 Documents
 
-All Stage 0 documents listed in §3 are complete and approved. Later additions: SPEC §5.12a (contact card, FR-140…148), THREAT_MODEL T-40, T-41 and RR-10, DATA_MODEL §7 enum codes and codec notes, §9 JSON notes, `docs/PENDING_VERIFICATION.md`.
+All Stage 0 documents listed in §3 are complete and approved. Later additions: SPEC §5.12a (contact card, FR-140…148), SPEC §5.12b (receipt archive, FR-150…163, **proposed only**), THREAT_MODEL T-40…T-43, RR-10 and RR-11, DATA_MODEL §5.1 (receipt record sketch), DATA_MODEL §7 enum codes and codec notes, §9 JSON notes, `docs/PENDING_VERIFICATION.md`.
 
 ### 6.2 SPIKE-01 "PasscodeProbe" (throwaway test app)
 
@@ -310,6 +312,7 @@ A run takes roughly 2–4 minutes for the packages. Each run replaces the previo
 - **Uploads to the App Store need Xcode 26 or later** (F-01). Platform facts in ARCHITECTURE §25 were researched on 2026-11-07 and must be re-checked at the start of the stage that relies on them.
 - **ISO 4217 minor-unit lists** in `ItemValidator` were written from memory and are not yet compared with the official table (PENDING D-01).
 - **SPIKE-01 on the owner's only iPhone:** S-2…S-5 turn the passcode off (Apple Pay cards are removed from the phone) and S-8 erases the phone. S-7 needs a second iPhone. A development build may lose its data on restore, so TestFlight builds are preferred for S-7/S-8.
+- **Receipt archive (proposed):** the photo is the evidence and is always kept, unlike other source images (FR-064 vs FR-154). The app must never promise that a shop accepts a copy (FR-163). A receipt is its own record type, not a wallet item kind, and lives in its own section.
 - **A second independent review of the spike logic never finished** (the reviewer session hit a usage limit). The compiler and Simulator run replaced it only for syntax and vectors (PENDING D-04).
 
 ---
@@ -338,7 +341,8 @@ Small and optional; pure logic only, tested in Linux CI:
 3. JSON Schema file `kartka-export-v1.schema.json` (planned for Stage 2, DATA_MODEL §9.1).
 4. Compare the ISO 4217 lists with the official table (D-01), if the table can be read from a primary source.
 5. A macOS CI job that builds and tests the three packages for Apple platforms (no signing needed).
-6. Keep `docs/PENDING_VERIFICATION.md` and this file current.
+6. Receipt archive logic (no gate, useful whichever stage is chosen): the receipt model in `CWDomain`, and finding a purchase date and a total in recognized text (Ukrainian and English formats), with unit tests.
+7. Keep `docs/PENDING_VERIFICATION.md` and this file current.
 
 ### 10.2 Owner decisions waiting
 
@@ -348,6 +352,7 @@ Small and optional; pure logic only, tested in Linux CI:
 | O-02 | Acceptance review of spike revision 3.2 |
 | O-03 | P1 questions for Stage 1: OQ-06, OQ-19, OQ-20, OQ-21 (and OQ-09, OQ-13, OQ-15, OQ-16, OQ-22, OQ-24) |
 | O-04 | Keep the pure-Swift DEFLATE decoder, or use Apple `Compression` on device and keep the Swift one for tests |
+| O-05 | Receipt archive (OQ-30): which stage, own section or mixed with cards, receipt QR handling, residual risk RR-11 |
 | OQ-25 | Organization or Individual developer account; bundle ID; EU trader status |
 | OQ-22 | License (until chosen, all rights reserved) |
 
@@ -386,3 +391,4 @@ Small and optional; pure logic only, tested in Linux CI:
 | 2026-11-23 | Owner: no Mac for now, developer account later; continue with work that needs neither. Contact card idea added (Stage 2, vCard, both save options). `CWBarcode`, `CWDomain`, first `CWImportExport` code; `PENDING_VERIFICATION.md` created |
 | 2026-11-24 | Item record codec, JSON and CSV exchange, item listing, hardened ZIP reader, DEFLATE decoder, `pass.json` parsing. All package tests green in CI |
 | 2026-12-02 | This handoff written |
+| 2026-12-05 | Owner idea: receipt archive (photo, recognized or typed date, shown when returning goods). Specified as a proposal (SPEC §5.12b, OQ-30); stage not decided |

@@ -163,6 +163,16 @@ Limits: images re-encoded to HEIC, ≤ 2048 px longest side (original kept only 
 
 `Receipt { id, itemID?, merchant S2, purchasedAt, currency, total Decimal, lines: [ReceiptLine], sourceAttachmentID?, fiscalQR? }`, `ReceiptLine { rawName S2, normalizedProductID?, quantity Decimal, unit enum{piece,kg,l,…}, unitPrice Decimal, discount Decimal? }`, `Product { id, canonicalName, brand?, packageSize Decimal?, packageUnit? }`. Stored in a **separate** encrypted store (likely SQLCipher, re-evaluated in Stage 8; ARCHITECTURE §4). Normalization rules: package size and unit must match for price comparison; fuzzy name matches require user confirmation.
 
+### 5.1 Receipt archive (proposed with SPEC §5.12b; not in schema v1; OQ-30)
+
+A receipt is its own record type, not a `WalletItem` kind: it has no barcode to present and must not appear on the home screen. It uses the same envelope, padding and store as items. Field numbers are assigned when the feature's stage is approved; the intended fields are:
+
+`Receipt { id, purchasedOn LocalDate (required), merchant Text≤80?, title Text≤80?, total Decimal?, currency ISO 4217? (required when total is set), notes?, categoryID?, tagIDs, linkedItemID?, returnUntil LocalDate?, warrantyUntil LocalDate?, qrText Text?, pageAttachmentIDs [UUID] (1…10, in order), createdAt, updatedAt, archivedAt?, deletedAt? }`
+
+- Attachment role `receiptPage` is added to §4. Its size limit is set after the legibility test (PENDING V-17).
+- `purchasedOn` is a calendar date as printed on the receipt, with no time zone. A printed time, if kept, is stored as text.
+- The Stage 8 sketch above (`lines`, products, `fiscalQR`) would extend this record; nothing here depends on it.
+
 ## 6. Device, backup and settings metadata
 
 | Entity | Fields | Where | Sens. |
