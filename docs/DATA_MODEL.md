@@ -163,9 +163,9 @@ Limits: images re-encoded to HEIC, ≤ 2048 px longest side (original kept only 
 
 `Receipt { id, itemID?, merchant S2, purchasedAt, currency, total Decimal, lines: [ReceiptLine], sourceAttachmentID?, fiscalQR? }`, `ReceiptLine { rawName S2, normalizedProductID?, quantity Decimal, unit enum{piece,kg,l,…}, unitPrice Decimal, discount Decimal? }`, `Product { id, canonicalName, brand?, packageSize Decimal?, packageUnit? }`. Stored in a **separate** encrypted store (likely SQLCipher, re-evaluated in Stage 8; ARCHITECTURE §4). Normalization rules: package size and unit must match for price comparison; fuzzy name matches require user confirmation.
 
-### 5.1 Receipt archive (proposed with SPEC §5.12b; not in schema v1; OQ-30)
+### 5.1 Receipt archive (SPEC §5.12b, Stage 2; not in schema v1; OQ-30)
 
-A receipt is its own record type, not a `WalletItem` kind: it has no barcode to present and must not appear on the home screen. It uses the same envelope, padding and store as items. Field numbers are assigned when the feature's stage is approved; the intended fields are:
+A receipt is its own record type, not a `WalletItem` kind: it has no barcode to present and must not appear on the home screen. It uses the same envelope, padding and store as items. Field numbers are assigned when Stage 2 starts; the fields, as modelled in `Packages/CWDomain` (`Receipt`), are:
 
 `Receipt { id, purchasedOn LocalDate (required), merchant Text≤80?, title Text≤80?, total Decimal?, currency ISO 4217? (required when total is set), notes?, categoryID?, tagIDs, linkedItemID?, returnUntil LocalDate?, warrantyUntil LocalDate?, qrText Text?, pageAttachmentIDs [UUID] (1…10, in order), createdAt, updatedAt, archivedAt?, deletedAt? }`
 

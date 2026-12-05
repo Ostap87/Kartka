@@ -35,7 +35,7 @@ Summary (by priority):
 | OQ-27 | Export compliance legal review | P1 (Stage 3) | Yes | Yes |
 | OQ-28 | Product name | P1 (Stage 1) | **Decided 2026-11-15: Kartka**; App Store availability still to check | Yes |
 | OQ-29 | Contact card sharing (FR-140…148) | P1 (Stage 2 planning) | **Decided 2026-11-23:** Stage 2; standard vCard; received contacts can go to Kartka or iOS Contacts. Device import test still open | Yes |
-| OQ-30 | Receipt archive (FR-150…163) | P1 (planning) | Stage 2, as a separate section; photo always kept; no analytics | Yes |
+| OQ-30 | Receipt archive (FR-150…163) | P1 (Stage 2 planning) | **Decided 2026-12-05:** Stage 2. Still open: own section, QR handling, RR-11 | Yes |
 | OQ-17 | Tombstone garbage collection | P2 (Stage 4) | Keep indefinitely | No |
 | OQ-18 | Family sharing: CKShare vs custom relay | P2 (Stage 7) | CKShare first | Yes |
 | OQ-10 | Apple Wallet export: pursue? blind signing? | P2 (Stage 5) | Defer; if pursued, blind signing | Yes |
@@ -201,10 +201,10 @@ Summary (by priority):
 - **Why:** the owner wants to photograph receipts, have the date recognized (or type it), and later show the receipt and its photo when returning goods. Requirements: SPEC §5.12b (FR-150…163).
 - **Conflict:** SPEC §17 and the original prompt keep receipts out of the first release (Stage 8, with analytics). This idea is a smaller feature (an archive of proof of purchase), but adding it earlier is still a scope change.
 - **Decisions needed:**
-  1. **Release.** Options: Stage 1 (larger MVP, later first release) · **Stage 2 (recommended: after the MVP, together with import, backup and the contact card; it reuses the Stage 1 camera, text recognition and encrypted attachments)** · Stage 8 as originally planned.
+  1. **Release. Decided by the owner on 2026-12-05: Stage 2** (after the MVP, together with import, backup and the contact card; it reuses the Stage 1 camera, text recognition and encrypted attachments). Options were Stage 1, Stage 2 and Stage 8.
   2. **Place in the app.** **Own section (recommended)** · mixed with cards on the home screen (slows the path to a barcode, G-1).
   3. **QR code on the receipt.** **Store the text and open only on request (recommended)** · ignore it · check it online automatically (rejected: breaks the zero-network rule).
   4. Residual risk RR-11 (a shared receipt image is readable by the receiver).
 - **Unverified:** recognition quality on Ukrainian thermal receipts; image size needed for legibility; the fiscal QR format; whether shops and the law accept a copy of a receipt (PENDING V-17, D-07, D-08).
-- **Can be done without a gate:** the pure-Swift receipt model and the search for a date and a total in recognized text, with unit tests in CI.
+- **Already done (no gate involved):** the pure-Swift receipt model, validation, listing and the search for a date, a total and a currency in recognized text, with unit tests, in `Packages/CWDomain`.
 - **Owner approval:** Yes.

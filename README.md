@@ -25,7 +25,7 @@
 | [`docs/PROMPT-stage0-v2.md`](docs/PROMPT-stage0-v2.md), [`docs/source/`](docs/source/) | The original Stage 0 prompt and product description (PDF, Ukrainian) |
 | `Packages/CWBarcode/` | Product code: EAN-13, EAN-8, UPC-A, Code 39 and ITF encoders with check digits. Pure Swift, tested in CI, decoded back by an independent reader (zbar) |
 | `Packages/CWImportExport/` | Product code: bounded CSV reader and writer (RFC 4180), JSON and CSV item exchange, and reading of Apple Wallet pass files: a hardened in-memory ZIP reader, a DEFLATE decoder checked against zlib, and `pass.json` parsing (the pass signature is not checked here; that needs PassKit on a device). Pure Swift, tested in CI |
-| `Packages/CWDomain/` | Product code: canonical CBOR codec (checked against the RFC 8949 examples), wallet item model, payload validation, normalization, duplicate detection, and the contact card with its vCard codec (SPEC §5.12a). Pure Swift, tested in CI; item filtering, sorting and search |
+| `Packages/CWDomain/` | Product code: canonical CBOR codec (checked against the RFC 8949 examples), wallet item model, payload validation, normalization, duplicate detection, and the contact card with its vCard codec (SPEC §5.12a). Pure Swift, tested in CI; item filtering, sorting and search; the receipt model and the scanner that finds a date and a total in recognized receipt text (SPEC §5.12b) |
 | [`Spikes/PasscodeProbe/`](Spikes/PasscodeProbe/README.md) | SPIKE-01 throwaway test app (revision 3.2). Not product code |
 | `Spikes/_packages/` | Frozen, checksummed packages of every spike revision |
 | [`Spikes/REVISION-3-CHANGE-LIST.md`](Spikes/REVISION-3-CHANGE-LIST.md) | Spike review, changes and known-answer-vector provenance |
