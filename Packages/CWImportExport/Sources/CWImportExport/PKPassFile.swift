@@ -1,7 +1,7 @@
 // Kartka — CWImportExport. Reading an Apple Wallet pass file (.pkpass).
 //
 // A .pkpass is a ZIP archive with a `pass.json` inside. This file extracts the
-// fields Kartka shows. It does NOT check the pass's signature: that is done on
+// fields Kartka shows and offers the pass as a wallet item. It does NOT check the pass's signature: that is done on
 // the device with PassKit, and the result is shown to the user (T-16). Nothing
 // here contacts a server, and pass contents are never treated as current
 // flight or account information.
@@ -261,12 +261,51 @@ extension ParsedPass {
         barcodes.indices.filter { barcodes[$0].symbology == nil || barcodes[$0].payload == nil }
     }
 
-    /// A boarding pass as a wallet item, for the import preview. Other pass
-    /// styles are not converted yet (SPEC FR-034 covers boarding passes).
-    /// Dates are not copied: a pass's dates carry time zones and must not be
-    /// reduced to a calendar day by guesswork.
-    public func boardingPassItem(now: Date, makeID: () -> UUID = { UUID() }) -> WalletItem? {
-        guard style == .boardingPass, !organizationName.isEmpty else { return nil }
+    /// The kind of wallet item this pass is offered as in the import preview
+    /// (SPEC FR-090); the user can still choose another. An event ticket has
+    /// no matching kind in Kartka and is not imported.
+    public var suggestedKind: ItemKind? {
+        switch style {
+        case .boardingPass: return .boardingPass
+        case .storeCard: return .loyalty
+        case .coupon: return .coupon
+        case .generic: return .membership
+        case .eventTicket, nil: return nil
+        }
+    }
+
+    /// The pass as a wallet item for the import preview, or nil when the pass
+    /// has no organization name or is of a style Kartka has no kind for.
+    ///
+    /// For a store card, a coupon and a generic pass only the organization,
+    /// the description and the barcodes are taken. Nothing else is derived:
+    /// the card number stays empty (a pass does not say which of its texts is
+    /// the number), no balance or points are read from the fields (the pass
+    /// is a snapshot and its field keys are the issuer's own), and the expiry
+    /// day stays empty because a pass gives a moment with an offset, not a
+    /// calendar day. The import screen shows the pass's fields and dates from
+    /// this `ParsedPass` so the user can copy what matters.
+    public func walletItem(now: Date, makeID: () -> UUID = { UUID() }) -> WalletItem? {
+        guard !organizationName.isEmpty, let kind = suggestedKind else { return nil }
+        let details: KindDetails
+        switch kind {
+        case .boardingPass: return boardingPassItem(now: now, makeID: makeID)
+        case .loyalty: details = .loyalty
+        case .membership: details = .membership(MembershipDetails())
+        case .coupon:
+            // A coupon needs a title: the pass's description, else the organization.
+            let title = passDescription.flatMap { $0.isEmpty ? nil : $0 } ?? organizationName
+            details = .coupon(CouponDetails(title: title))
+        case .giftCard: return nil
+        }
+        return WalletItem(id: makeID(), organization: organizationName, displayName: passDescription,
+                          barcodes: itemBarcodes(makeID: makeID), details: details, source: .pkpass,
+                          createdAt: now, updatedAt: now)
+    }
+
+    /// The pass's barcodes as item barcodes; the first one is the primary.
+    /// Barcodes listed in `unconvertedBarcodeIndexes` are left out.
+    func itemBarcodes(makeID: () -> UUID) -> [Barcode] {
         var itemBarcodes: [Barcode] = []
         for barcode in barcodes {
             guard let symbology = barcode.symbology, let payload = barcode.payload else { continue }
@@ -279,6 +318,15 @@ extension ParsedPass {
                                             isPrimary: itemBarcodes.isEmpty, label: barcode.altText))
             }
         }
+        return itemBarcodes
+    }
+
+    /// A boarding pass as a wallet item, for the import preview.
+    /// Dates are not copied into `expiresOn`: a pass's dates carry offsets and
+    /// must not be reduced to a calendar day by guesswork.
+    public func boardingPassItem(now: Date, makeID: () -> UUID = { UUID() }) -> WalletItem? {
+        guard style == .boardingPass, !organizationName.isEmpty else { return nil }
+        let itemBarcodes = itemBarcodes(makeID: makeID)
         var info = BoardingPassInfo()
         info.airline = organizationName
         info.passengerName = firstValue(keys: ["passenger", "passengername", "name", "pax"], limit: ItemValidator.Limits.passText)

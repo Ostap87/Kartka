@@ -96,3 +96,69 @@ final class ExportSchemaTests: XCTestCase {
         XCTAssertEqual(result.items.count, 5)
     }
 }
+
+final class PassStyleTests: XCTestCase {
+    private let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+    private let today = LocalDate(year: 2026, month: 12, day: 23)!
+
+    private func pass(_ style: String, description: String? = "Club card", organization: String = "Shop") throws -> ParsedPass {
+        let descriptionPart = description.map { "\"description\":\"\($0)\"," } ?? ""
+        let source = """
+        {"passTypeIdentifier":"p","serialNumber":"s","organizationName":"\(organization)",\(descriptionPart)
+         "expirationDate":"2027-03-11T00:00:00+02:00",
+         "\(style)":{"primaryFields":[{"key":"balance","label":"BALANCE","value":25.5,"currencyCode":"EUR"}],
+                     "secondaryFields":[{"key":"member","value":"0012345"}]},
+         "barcodes":[{"format":"PKBarcodeFormatCode128","message":"0012345","messageEncoding":"iso-8859-1","altText":"0012345"},
+                     {"format":"PKBarcodeFormatUnknown","message":"x"}]}
+        """
+        return try PKPassFile.parse(passJSON: Data(source.utf8))
+    }
+
+    func testStylesAreOfferedAsTheMatchingKind() throws {
+        let expected: [(String, ItemKind?)] = [("storeCard", .loyalty), ("coupon", .coupon), ("generic", .membership),
+                                               ("boardingPass", .boardingPass), ("eventTicket", nil)]
+        for (style, kind) in expected {
+            let parsed = try pass(style)
+            XCTAssertEqual(parsed.suggestedKind, kind, style)
+            let item = parsed.walletItem(now: t0)
+            XCTAssertEqual(item?.kind, kind, style)
+            guard let item else { continue }
+            XCTAssertEqual(item.organization, "Shop")
+            XCTAssertEqual(item.displayName, "Club card")
+            XCTAssertEqual(item.source, .pkpass)
+            XCTAssertEqual(item.barcodes.count, 1)                       // the unknown format is left out and reported
+            XCTAssertEqual(item.barcodes.first?.payloadString, "0012345")   // the leading zeros stay
+            XCTAssertEqual(item.barcodes.first?.isPrimary, true)
+            XCTAssertEqual(parsed.unconvertedBarcodeIndexes, [1])
+            XCTAssertEqual(ItemValidator.issues(in: item, today: today), [], style)
+            XCTAssertEqual(try ItemRecordCodec.decode(id: item.id, try ItemRecordCodec.encode(ItemRecord(item: item))).item, item)
+        }
+    }
+
+    func testNothingIsDerivedFromTheFields() throws {
+        let card = try XCTUnwrap(try pass("storeCard").walletItem(now: t0))
+        XCTAssertNil(card.cardNumber)                 // a pass does not say which text is the number
+        XCTAssertNil(card.expiresOn)                  // a moment with an offset is not a calendar day
+        XCTAssertEqual(card.details, .loyalty)        // no points or balance are read from a snapshot
+        // The fields and the date stay available for the import screen.
+        let parsed = try pass("storeCard")
+        XCTAssertEqual(parsed.fields.map(\.value), ["25.5", "0012345"])
+        XCTAssertEqual(parsed.expirationDate, "2027-03-11T00:00:00+02:00")
+    }
+
+    func testCouponTitle() throws {
+        guard case .coupon(let withDescription)? = try pass("coupon").walletItem(now: t0)?.details else { return XCTFail("not a coupon") }
+        XCTAssertEqual(withDescription.title, "Club card")
+        guard case .coupon(let without)? = try pass("coupon", description: nil).walletItem(now: t0)?.details else {
+            return XCTFail("not a coupon")
+        }
+        XCTAssertEqual(without.title, "Shop")
+        XCTAssertFalse(without.singleUse)
+        XCTAssertNil(without.usedAt)
+    }
+
+    func testAPassWithoutAnOrganizationIsNotAnItem() throws {
+        XCTAssertNil(try pass("storeCard", organization: "").walletItem(now: t0))
+        XCTAssertNil(try pass("coupon", organization: "").walletItem(now: t0))
+    }
+}
