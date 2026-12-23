@@ -1,0 +1,575 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kartka.invalid/schema/kartka-export-v1.schema.json",
+  "title": "Kartka plaintext export, version 1",
+  "description": "The file Kartka writes with Export → JSON and reads with Import (DATA_MODEL §9.1). It is NOT encrypted. Absent values are left out on export; null is accepted on import. Unknown keys are ignored. Codes and numbers of cards are strings and are never trimmed or changed. An import never rejects the whole file for one bad item; this schema describes a file in which every item is accepted as to form (value rules such as check digits and length limits are applied by the app).",
+  "type": "object",
+  "required": [
+    "format",
+    "version",
+    "items"
+  ],
+  "properties": {
+    "format": {
+      "const": "kartka-export"
+    },
+    "version": {
+      "const": 1
+    },
+    "exportedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]{1,9})?)?([Zz]|[+-][0-9]{2}:?[0-9]{2})$",
+      "description": "When the file was written (UTC)."
+    },
+    "app": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/item"
+      }
+    }
+  },
+  "$defs": {
+    "date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "description": "Calendar date, YYYY-MM-DD, no time zone."
+    },
+    "instant": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]{1,9})?)?([Zz]|[+-][0-9]{2}:?[0-9]{2})$",
+      "description": "RFC 3339 date-time with a zone offset or Z. Written in UTC with milliseconds."
+    },
+    "decimal": {
+      "type": "string",
+      "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+      "description": "Plain decimal as text: no exponent, no thousands separator."
+    },
+    "item": {
+      "type": "object",
+      "required": [
+        "kind",
+        "organization"
+      ],
+      "properties": {
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "UUID of the item in the exporting wallet. Kept only for the review screen: every imported item gets a new ID.",
+          "format": "uuid"
+        },
+        "kind": {
+          "enum": [
+            "loyalty",
+            "membership",
+            "giftCard",
+            "coupon",
+            "boardingPass"
+          ]
+        },
+        "organization": {
+          "type": "string",
+          "minLength": 1
+        },
+        "displayName": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cardNumber": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Exactly as stored; leading zeros are data."
+        },
+        "barcodes": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/barcode"
+          }
+        },
+        "color": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "#RRGGBBAA",
+          "pattern": "^#[0-9A-Fa-f]{8}$"
+        },
+        "category": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Category name."
+        },
+        "tags": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "favorite": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expiresOn": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "reminderOff": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "True when the reminder for this card is turned off."
+        },
+        "reminderDaysBefore": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 365,
+          "description": "The card's own number of days before expiry. Ignored when reminderOff is true."
+        },
+        "createdAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]{1,9})?)?([Zz]|[+-][0-9]{2}:?[0-9]{2})$"
+        },
+        "updatedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]{1,9})?)?([Zz]|[+-][0-9]{2}:?[0-9]{2})$"
+        },
+        "lastUsedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]{1,9})?)?([Zz]|[+-][0-9]{2}:?[0-9]{2})$"
+        },
+        "archivedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]{1,9})?)?([Zz]|[+-][0-9]{2}:?[0-9]{2})$"
+        },
+        "attachments": {
+          "enum": [
+            "omitted",
+            null
+          ],
+          "description": "Images and pass files are not part of this format."
+        },
+        "details": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/details"
+            }
+          ]
+        }
+      }
+    },
+    "barcode": {
+      "type": "object",
+      "required": [
+        "symbology"
+      ],
+      "properties": {
+        "symbology": {
+          "enum": [
+            "ean13",
+            "ean8",
+            "upce",
+            "code128",
+            "code39",
+            "code39Mod43",
+            "code39FullASCII",
+            "itf14",
+            "i2of5",
+            "codabar",
+            "qr",
+            "microQR",
+            "pdf417",
+            "microPDF417",
+            "aztec",
+            "dataMatrix",
+            "gs1DataBar"
+          ]
+        },
+        "payload": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The text to encode, exactly as stored."
+        },
+        "payloadBase64": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Binary payload, base64 (RFC 4648 with padding). Used instead of payload when the barcode holds bytes that are not text.",
+          "pattern": "^[A-Za-z0-9+/]*={0,2}$"
+        },
+        "displayHint": {
+          "enum": [
+            "none",
+            "upcA",
+            "groupedDigits",
+            "hidden",
+            null
+          ]
+        },
+        "primary": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "label": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "details": {
+      "type": "object",
+      "description": "Fields of the item's kind. Keys of other kinds are ignored.",
+      "properties": {
+        "pin": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Present only when the user chose to include PINs in the export."
+        },
+        "pointsBalance": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "description": "loyalty"
+        },
+        "memberName": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "membership"
+        },
+        "membershipID": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "membership"
+        },
+        "level": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "membership"
+        },
+        "issuingOrganization": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "membership"
+        },
+        "validFrom": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "membership, coupon"
+        },
+        "balance": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "description": "giftCard"
+        },
+        "currency": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "giftCard: ISO 4217 alphabetic code",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "purchasedOn": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "giftCard"
+        },
+        "initialValue": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "description": "giftCard"
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "coupon"
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "coupon"
+        },
+        "discountText": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "coupon"
+        },
+        "promoCode": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "coupon"
+        },
+        "singleUse": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "coupon"
+        },
+        "usedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]{1,9})?)?([Zz]|[+-][0-9]{2}:?[0-9]{2})$",
+          "description": "coupon"
+        },
+        "passTypeIdentifier": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "boardingPass"
+        },
+        "serialNumber": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "boardingPass"
+        },
+        "voided": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "boardingPass"
+        },
+        "airline": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "boardingPass"
+        },
+        "passengerName": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "boardingPass"
+        },
+        "flightNumber": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "boardingPass"
+        },
+        "originCode": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "boardingPass"
+        },
+        "destinationCode": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "boardingPass"
+        },
+        "departureAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]{1,9})?)?([Zz]|[+-][0-9]{2}:?[0-9]{2})$",
+          "description": "boardingPass"
+        },
+        "departureTimeZone": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "boardingPass: IANA zone name, when known"
+        },
+        "boardingAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]{1,9})?)?([Zz]|[+-][0-9]{2}:?[0-9]{2})$",
+          "description": "boardingPass"
+        },
+        "seat": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "boardingPass"
+        },
+        "gate": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "boardingPass"
+        },
+        "terminal": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "boardingPass"
+        },
+        "boardingGroup": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "boardingPass"
+        },
+        "passExpirationDate": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]{1,9})?)?([Zz]|[+-][0-9]{2}:?[0-9]{2})$",
+          "description": "boardingPass"
+        },
+        "importedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]{1,9})?)?([Zz]|[+-][0-9]{2}:?[0-9]{2})$",
+          "description": "boardingPass"
+        },
+        "rawFields": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "boardingPass: the pass's own fields as written by the issuer.",
+          "items": {
+            "type": "object",
+            "required": [
+              "key",
+              "value"
+            ],
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "label": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "value": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

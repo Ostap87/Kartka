@@ -312,7 +312,7 @@ A run takes roughly 2–4 minutes for the packages. Each run replaces the previo
 - **Core Image** can draw QR, Aztec, PDF417 and Code 128 only (F-06). EAN, UPC, Code 39, ITF and Codabar are in-house. Core Image's Code 128 cannot emit FNC1, so GS1-128 needs the in-house encoder. Data Matrix is undecided (OQ-16).
 - **Bundle ID is permanent** and scopes Keychain items; choose it once (OQ-25). Development uses a placeholder with a `.dev` suffix and test data only.
 - **Uploads to the App Store need Xcode 26 or later** (F-01). Platform facts in ARCHITECTURE §25 were researched on 2026-11-07 and must be re-checked at the start of the stage that relies on them.
-- **ISO 4217 minor-unit lists** in `ItemValidator` were written from memory and are not yet compared with the official table (PENDING D-01).
+- **ISO 4217 minor-unit lists** in `ItemValidator` were compared on 2026-12-23 with SIX Group's List One published 2026-09-17 (three codes were missing and were added: UYI, CLF, UYW). The table changes; repeat the comparison before a release (PENDING D-01).
 - **SPIKE-01 on the owner's only iPhone:** S-2…S-5 turn the passcode off (Apple Pay cards are removed from the phone) and S-8 erases the phone. S-7 needs a second iPhone. A development build may lose its data on restore, so TestFlight builds are preferred for S-7/S-8.
 - **Receipt archive (Stage 2):** the photo is the evidence and is always kept, unlike other source images (FR-064 vs FR-154). The app must never promise that a shop accepts a copy (FR-163). A receipt is its own record type, not a wallet item kind, and lives in its own section.
 - **A second independent review of the spike logic never finished** (the reviewer session hit a usage limit). The compiler and Simulator run replaced it only for syntax and vectors (PENDING D-04).
@@ -348,7 +348,7 @@ Small and optional; pure logic only, tested in Linux CI:
 1. `CWBarcode`: UPC-E, Codabar and an in-house Code 128 encoder (with FNC1 for GS1-128); extend the zbar round-trip.
 2. Boarding pass: storing the original .pkpass as an attachment (#16, needs `CWPersistence`, blocked by the spike gate); the PassKit signature check on a device (#15). `boardingAt` (#8) is done (2026-12-23, only from a field holding a full date-time).
 3. JSON Schema file `kartka-export-v1.schema.json` (planned for Stage 2, DATA_MODEL §9.1).
-4. Compare the ISO 4217 lists with the official table (D-01), if the table can be read from a primary source.
+4. (Done 2026-12-23) ISO 4217 lists compared with the official table.
 5. A macOS CI job that builds and tests the three packages for Apple platforms (no signing needed).
 6. Keep `docs/PENDING_VERIFICATION.md` and this file current.
 

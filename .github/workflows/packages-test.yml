@@ -13,6 +13,8 @@ on:
     branches: [main]
     paths:
       - 'Packages/**'
+      - 'docs/kartka-export-v1.schema.json'
+      - 'tools/**'
       - '.github/workflows/packages-test.yml'
 
 permissions:
@@ -55,8 +57,15 @@ jobs:
         run: |
           set -o pipefail
           cd Packages/CWImportExport
-          swift test 2>&1 | tee ../../ci-out/cwimportexport-test.log
+          KARTKA_EXPORT_SAMPLE="$GITHUB_WORKSPACE/ci-export-sample.json" swift test 2>&1 | tee ../../ci-out/cwimportexport-test.log
           echo "$?" > ../../ci-out/cwimportexport-test.exit
+
+      - name: Validate the export sample against the published JSON Schema (independent validator)
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq python3-jsonschema > /dev/null
+          python3 tools/validate-export-schema.py docs/kartka-export-v1.schema.json ci-export-sample.json 2>&1 | tee ci-out/schema-check.txt
+          exit "${PIPESTATUS[0]}"
 
       - name: Decode generated barcodes with zbar (independent reader)
         continue-on-error: true
@@ -90,6 +99,7 @@ jobs:
             [ -f ci-out/$f.exit ] || echo "nonzero (see $f.log)" > ci-out/$f.exit
           done
           [ -f ci-out/zbar-summary.txt ] || echo "zbar decode: did not run" > ci-out/zbar-summary.txt
+          [ -f ci-out/schema-check.txt ] || echo "schema check: did not run" > ci-out/schema-check.txt
           [ -f ci-out/zxing-summary.txt ] || echo "zxing decode: did not run" > ci-out/zxing-summary.txt
 
       - name: Publish results to the ci-logs-packages branch

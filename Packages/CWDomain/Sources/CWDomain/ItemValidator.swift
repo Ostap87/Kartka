@@ -73,14 +73,20 @@ public enum ItemValidator {
         public static let pointsFractionDigits = 3
     }
 
-    /// ISO 4217 currencies whose minor unit is not 2 decimal places.
+    /// ISO 4217 currencies whose minor unit is not 2 decimal places. Compared
+    /// on 2026-12-23 with the maintenance agency's List One (SIX Group,
+    /// `list-one.xml`, published 2026-09-17): every code with a minor unit
+    /// other than 2 is in one of these three sets. The table changes a few
+    /// times a year, so the comparison is repeated before each release.
     static let zeroDecimalCurrencies: Set<String> = ["BIF", "CLP", "DJF", "GNF", "ISK", "JPY", "KMF", "KRW", "PYG",
-                                                     "RWF", "UGX", "VND", "VUV", "XAF", "XOF", "XPF"]
+                                                     "RWF", "UGX", "UYI", "VND", "VUV", "XAF", "XOF", "XPF"]
+    static let fourDecimalCurrencies: Set<String> = ["CLF", "UYW"]
     static let threeDecimalCurrencies: Set<String> = ["BHD", "IQD", "JOD", "KWD", "LYD", "OMR", "TND"]
 
     static func fractionDigits(for currency: String) -> Int {
         if zeroDecimalCurrencies.contains(currency) { return 0 }
         if threeDecimalCurrencies.contains(currency) { return 3 }
+        if fourDecimalCurrencies.contains(currency) { return 4 }
         return 2
     }
 
