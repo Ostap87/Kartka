@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Purpose | One file that lets a person or any AI model (Claude, GPT or another) continue this project with nothing lost: what the product is, every decision and rule, what exists, what has been verified and how, and what to do next |
-| State described | Repository `main` on 2026-12-23. All package code is compiled and tested, but **locally in Docker, not in GitHub CI** (billing, §9); the last commit verified by GitHub CI is `852d9b7`. Written 2026-12-02; receipt archive added 2026-12-05; review, owner decisions, crypto test vectors and the local test run added 2026-12-23 |
+| State described | Repository `main` on 2026-12-23. Last commit verified by GitHub CI: `9617354`. Written 2026-12-02; receipt archive added 2026-12-05; review, owner decisions, crypto test vectors and the new-requirement code added 2026-12-23 |
 | Earlier names | "Card Wallet", "Card Wallet Pro" (working names until 2026-11-15). The product and repository are now **Kartka** |
 | Keep it current | Update §6, §9 and §10 whenever work is done. If this file and another document disagree, the other document wins (see §3) and this file must be corrected |
 
@@ -242,7 +242,7 @@ No app target, no UI, no encryption, no storage exists yet. What exists:
 |---|---|---|
 | Spike revisions 3.1 and 3.2 compile for the device SDK (unsigned) and the Simulator, no errors, no Swift warnings | `ci-logs` branch (macOS 26.7.2, Xcode 26.6, iOS SDK 26.5), 2026-11-15 | Not a signed device build |
 | Spike: 28/28 known-answer tests pass | `ci-logs`, `sim-app-log.txt`, iOS 26.2 Simulator | Simulator has no Secure Enclave; not device evidence |
-| Package unit tests: CWDomain 134, CWImportExport 56, CWBarcode 16, all passing, no compile errors | local run on the owner's PC, 2026-12-23: official Docker image `swift:6.4.2` (Linux x86_64), `swift test` in each package | Linux only; Apple platforms not yet built for the packages. Not a GitHub CI run: nothing on `ci-logs-packages` shows it (that branch still holds `852d9b7`: 91 / 43 / 15). The zbar scan check was **not** repeated after `Code39.swift` changed |
+| Package unit tests: CWDomain 134, CWImportExport 56, CWBarcode 16, all passing, no compile errors; zbar scan check 24 of 24 | `ci-logs-packages` branch, commit `9617354` (run 10, 2026-12-23), Ubuntu 26.04, Swift 6.4.3. Also passed locally in Docker image `swift:6.4.2` | Linux only; Apple platforms not yet built for the packages |
 | Crypto test vectors `TestVectors/crypto-v1.json` (HKDF labels, recovery phrase, CWE1, wrapped DEK, CWS1, backup header MAC; with must-fail cases) | Written by `TestVectors/generate-crypto-v1.js` with Node.js `crypto`; the generator checks itself against RFC 5869 A.1, GCM test case 14, RFC 4231 case 2 and three BIP-39 reference vectors before writing | Independent of Swift, but **not compared with any Swift code** and not reviewed by a cryptographer. The readings it chose are listed in the file (`interpretations`, PENDING O-08) |
 | zbar decodes all 24 generated test barcodes to the exact input | `ci-logs-packages`, `zbar-decode.txt` | One software decoder; no real retail scanner |
 | DEFLATE decoder equals zlib output for stored, fixed and dynamic blocks; ZIP reader rejects 16 hostile or malformed archives, every truncation and every single-byte change of one small archive without crashing | Same CI run | Vectors made with Node.js zlib; no real airline passes, no memory measurement |
@@ -323,7 +323,7 @@ A run takes roughly 2–4 minutes for the packages. Each run replaces the previo
 
 | Blocked work | Needs |
 |---|---|
-| **GitHub CI** (since 2026-12-23): GitHub did not start the "Packages test" run — "recent account payments have failed or your spending limit needs to be increased" | The account owner: GitHub → Settings → Billing & plans. Then `gh workflow run "Packages test"` and read `ci-logs-packages`. **Until then, compile and test locally** (owner allowed it on 2026-12-23; image `swift:6.4.2` is already downloaded): from the repository root, `docker run --rm -v "${PWD}/Packages:/src:ro" swift:6.4.2 bash -c "cp -r /src /work && cd /work/CWDomain && swift test"` (same for `CWBarcode`, `CWImportExport`). Copying first keeps build output out of the OneDrive folder |
+| (not blocked) GitHub CI was refused for some hours on 2026-12-23 because of the account billing | If it happens again: the account owner fixes GitHub → Settings → Billing & plans. Meanwhile compile and test locally (allowed by the owner; image `swift:6.4.2` is downloaded): from the repository root, `docker run --rm -v "${PWD}/Packages:/src:ro" swift:6.4.2 bash -c "cp -r /src /work && cd /work/CWDomain && swift test"` (same for `CWBarcode`, `CWImportExport`). Copying first keeps build output out of the OneDrive folder |
 | Spike milestone and device cases (PENDING V-01…V-08) | A Mac with Xcode **or** the Apple Developer Program with TestFlight and signing in CI; iPhones (two for S-7) |
 | `CWCrypto`, `CWSecurity`, `CWPersistence`, recovery, backup format code, any storage of real data | SPIKE-01 device results recorded, F-22…F-24 updated, owner review |
 | App target, UI, scanner, Checkout Mode, Face ID, pixel rendering | A Mac or macOS CI with signing; device tests V-09…V-14 |
@@ -339,7 +339,7 @@ A run takes roughly 2–4 minutes for the packages. Each run replaces the previo
 
 > **Read first:** [`REVIEW-2026-12-23.md`](REVIEW-2026-12-23.md) §0 — what the owner decided on 2026-12-23 and what was done. In short: all product recommendations accepted (SPEC §5.0 lists every changed requirement, ADR-009 adds the optional lock mode); the code-review fixes are in commit `cfdd92c` but **have never been compiled** (CI blocked, §9); crypto test vectors exist in `TestVectors/`.
 >
-> **When GitHub CI works again:** run the workflow once for the current `main`, so that the logs branch and the zbar scan check (Code 39 rendering changed since the last scan) are current. The code itself already compiles and passes locally (§6).
+> GitHub CI is green for the current code (run 10, commit `9617354`), including the zbar scan check after the Code 39 change.
 >
 > Written and tested on 2026-12-23 after the decisions: the Latin-only search fold and apostrophe rule (FR-007), header filters with a `usedAt` header field #19, the expiry sort and the Recent section (FR-003, FR-005, FR-006), reminder selection (FR-127). Also written and tested: loyalty points (FR-039: `LoyaltyDetails`, codec, validation, JSON) and the check-digit hint (FR-047: `Symbology.checkCharacter(forBody:)`, `completedPayload`). Note `KindDetails.loyalty` is now a constant for `.loyaltyCard(LoyaltyDetails())`; match on `.loyaltyCard`. Still to write, pure logic: the receipt reminders in the planner's input. A Swift test that reads `TestVectors/crypto-v1.json` belongs to `CWCrypto`, which is still blocked by the spike gate.
 
@@ -364,7 +364,7 @@ Small and optional; pure logic only, tested in Linux CI:
 | O-06 | One `records` table and attachments not tied to `items` (REVIEW A-03), before `CWPersistence` |
 | O-07 | macOS CI job for the packages (paid minutes) |
 | O-08 | Confirm the readings of SECURITY.md listed in `TestVectors/crypto-v1.json` |
-| — | Restore GitHub Actions (billing). Local Docker builds are allowed meanwhile |
+| — | (done 2026-12-23) GitHub Actions restored |
 | OQ-25 | Organization or Individual developer account; bundle ID; EU trader status |
 | OQ-22 | License (until chosen, all rights reserved) |
 
