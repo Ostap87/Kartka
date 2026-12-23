@@ -33,6 +33,8 @@ Last updated: 2026-12-23.
 | V-21 | iOS 18 Control Center / Action Button controls and App Intents that open the app on a chosen card without storing card data outside the app | Device test | FR-123 |
 | V-22 | Whether iOS or the printer keeps a copy of a printed page (print preview cache, AirPrint) | Document check and device test | FR-119, RR-14 |
 | V-23 | JSON import tells `true`/`false` from numbers by the number's stored type (`objCType` "c"/"B"). Checked on Linux Foundation only; on Apple Foundation `1 as? Bool` also succeeds, so `"favorite": 1` may be read as true there | macOS CI job (`ReminderExchangeTests`, import tests) | JSON import, FR-120 |
+| V-24 | `InstantText` (hand-written date-time text) agrees with `ISO8601DateFormatter` on Apple Foundation as it does on Linux | macOS CI job (`InstantTextTests.testAgreesWithTheSystemFormatter`) | JSON export/import, pkpass dates |
+| V-25 | Real boarding passes: which field keys airlines use, and whether the short key list fills passenger, flight, seat and gate often enough to be useful | A few real .pkpass files from the owner (parsed locally, never committed) | DATA_MODEL §3.6, FR-034 |
 
 Available now: one iPhone 13 Pro Max (personal device). With it and a Mac or TestFlight, everything above except V-03's second-device part and the old-device timing in V-13 can be done. S-2…S-5 turn the passcode off (Apple Pay cards are removed) and S-8 erases the phone.
 
