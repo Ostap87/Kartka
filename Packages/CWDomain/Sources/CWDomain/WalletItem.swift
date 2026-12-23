@@ -162,10 +162,19 @@ public struct CouponDetails: Equatable, Sendable {
 public struct BoardingPassIdentity: Equatable, Hashable, Sendable {
     public var passTypeIdentifier: String
     public var serialNumber: String
+    /// The issuer marked the pass as no longer valid (pass.json `voided`).
+    /// The app shows it; it does not hide or delete the pass.
+    public var voided: Bool
 
-    public init(passTypeIdentifier: String, serialNumber: String) {
+    public init(passTypeIdentifier: String, serialNumber: String, voided: Bool = false) {
         self.passTypeIdentifier = passTypeIdentifier
         self.serialNumber = serialNumber
+        self.voided = voided
+    }
+
+    /// What makes two passes the same pass: type and serial number only.
+    var sameAs: BoardingPassIdentity {
+        BoardingPassIdentity(passTypeIdentifier: passTypeIdentifier, serialNumber: serialNumber)
     }
 }
 
@@ -216,6 +225,8 @@ public struct WalletItem: Equatable, Sendable {
     public var pinnedRank: UInt16?
     /// Fractional index for the user's custom order; nil until the user reorders.
     public var customRank: String?
+    /// This card's own choice for its expiration reminder.
+    public var reminder: ItemReminder
     public var thumbnailAttachmentID: UUID?
     public var attachmentIDs: [UUID]
     public var createdAt: Date
@@ -231,7 +242,7 @@ public struct WalletItem: Equatable, Sendable {
                 details: KindDetails = .loyalty, source: ItemSource = .manual, validationOverride: Bool = false,
                 pin: String? = nil, categoryID: UUID? = nil, tagIDs: [UUID] = [], isFavorite: Bool = false,
                 colorRGBA: UInt32? = nil, pinnedRank: UInt16? = nil, customRank: String? = nil,
-                thumbnailAttachmentID: UUID? = nil, attachmentIDs: [UUID] = [],
+                reminder: ItemReminder = .standard, thumbnailAttachmentID: UUID? = nil, attachmentIDs: [UUID] = [],
                 createdAt: Date, updatedAt: Date, lastUsedAt: Date? = nil, archivedAt: Date? = nil, deletedAt: Date? = nil) {
         self.id = id
         self.organization = organization
@@ -250,6 +261,7 @@ public struct WalletItem: Equatable, Sendable {
         self.colorRGBA = colorRGBA
         self.pinnedRank = pinnedRank
         self.customRank = customRank
+        self.reminder = reminder
         self.thumbnailAttachmentID = thumbnailAttachmentID
         self.attachmentIDs = attachmentIDs
         self.createdAt = createdAt

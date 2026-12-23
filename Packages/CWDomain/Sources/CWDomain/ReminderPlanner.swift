@@ -18,6 +18,24 @@ public enum ReminderKind: Int, Sendable, CaseIterable {
     case warrantyUntil = 3
 }
 
+/// What one card says about its own expiration reminder (FR-120).
+public enum ItemReminder: Equatable, Sendable {
+    /// Follow the wallet's setting.
+    case standard
+    /// No reminder for this card.
+    case off
+    /// This many days before the date instead of the wallet's setting; 0 is
+    /// the day itself. The time of day always comes from the wallet's setting.
+    case daysBefore(Int)
+
+    public static let allowedDays = 0...365
+
+    public var isValid: Bool {
+        if case .daysBefore(let days) = self { return ItemReminder.allowedDays.contains(days) }
+        return true
+    }
+}
+
 /// One reminder that could be scheduled.
 public struct PlannedReminder: Equatable, Sendable, Identifiable {
     /// The wallet item or receipt the reminder belongs to.
@@ -86,8 +104,8 @@ public enum ReminderPlanner {
     /// expiration date, and up to two per active receipt. Deleted and archived
     /// records have none. Pass the result to `select`.
     ///
-    /// One rule applies to everything; per-item settings (FR-120) are not
-    /// modelled yet.
+    /// `rule` is the wallet's setting. A card may turn its reminder off or
+    /// choose its own number of days (`ItemReminder`); receipts follow the rule.
     ///
     /// When the usual moment has already passed (something added two days
     /// before it expires), the reminder moves to the rule's time on the date
@@ -95,7 +113,7 @@ public enum ReminderPlanner {
     public static func candidates(items: [ItemHeader], receipts: [Receipt], rule: ReminderRule,
                                   calendar: Calendar, now: Date) -> [PlannedReminder] {
         var out: [PlannedReminder] = []
-        func add(_ owner: UUID, _ kind: ReminderKind, _ date: LocalDate?) {
+        func add(_ owner: UUID, _ kind: ReminderKind, _ date: LocalDate?, _ rule: ReminderRule) {
             guard let date, var fireAt = fireDate(for: date, rule: rule, calendar: calendar) else { return }
             if fireAt <= now, let onTheDay = fireDate(for: date, rule: ReminderRule(daysBefore: 0, hour: rule.hour, minute: rule.minute),
                                                       calendar: calendar) {
@@ -104,15 +122,24 @@ public enum ReminderPlanner {
             out.append(PlannedReminder(ownerID: owner, kind: kind, fireAt: fireAt))
         }
         for item in items where item.deletedAt == nil && item.archivedAt == nil {
-            // FR-120 names coupons, gift cards and memberships.
-            guard item.kind == .coupon || item.kind == .giftCard || item.kind == .membership else { continue }
+            // Any card with an expiration date, loyalty cards included (FR-120).
+            // A boarding pass has no reminder: its dates are not copied from the pass.
+            guard item.kind != .boardingPass else { continue }
             // A used coupon no longer needs a reminder.
             if item.kind == .coupon && item.usedAt != nil { continue }
-            add(item.id, .expiration, item.expiresOn)
+            let itemRule: ReminderRule
+            switch item.reminder {
+            case .off: continue
+            case .standard: itemRule = rule
+            case .daysBefore(let days):
+                guard ItemReminder.allowedDays.contains(days) else { continue }
+                itemRule = ReminderRule(daysBefore: days, hour: rule.hour, minute: rule.minute)
+            }
+            add(item.id, .expiration, item.expiresOn, itemRule)
         }
         for receipt in receipts where receipt.deletedAt == nil && receipt.archivedAt == nil {
-            add(receipt.id, .returnUntil, receipt.returnUntil)
-            add(receipt.id, .warrantyUntil, receipt.warrantyUntil)
+            add(receipt.id, .returnUntil, receipt.returnUntil, rule)
+            add(receipt.id, .warrantyUntil, receipt.warrantyUntil, rule)
         }
         return out
     }

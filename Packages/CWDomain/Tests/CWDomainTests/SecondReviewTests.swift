@@ -87,10 +87,10 @@ final class SecondReviewTests: XCTestCase {
         XCTAssertEqual(fire(now: date(1, 12)), [date(7, 9)])      // the usual three days before
         XCTAssertEqual(fire(now: date(8, 12)), [date(10, 9)])     // added late: on the day itself
         XCTAssertEqual(fire(now: date(10, 12)), [])               // nothing left to remind about
-        // Only the kinds FR-120 names.
+        // Every kind with a date except a boarding pass.
         let kinds = ReminderPlanner.candidates(items: [header(.loyalty), header(.boardingPass), header(.giftCard), header(.membership)],
                                                receipts: [], rule: ReminderRule(), calendar: calendar, now: date(1, 12))
-        XCTAssertEqual(kinds.count, 2)
+        XCTAssertEqual(kinds.count, 3)
     }
 
     func testExpirationSortForHeadersAndItemsAgree() {

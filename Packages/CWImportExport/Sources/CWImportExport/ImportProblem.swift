@@ -11,7 +11,7 @@ public struct ImportProblem: Equatable, Sendable {
         case notAnObject
         /// The same `id` appeared earlier in the file.
         case repeatedID
-        case notText, notBoolean, notDate, notInstant, notDecimal
+        case notText, notBoolean, notNumber, notDate, notInstant, notDecimal
         case kindUnknown, organizationMissing
         case barcodesMalformed, symbologyUnknown, barcodeFormatMissing, notBase64, displayHintUnknown
         case colorInvalid, tagsMalformed, detailsMalformed

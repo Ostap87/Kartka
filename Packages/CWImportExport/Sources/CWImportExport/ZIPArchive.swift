@@ -164,7 +164,23 @@ public struct ZIPArchive: Sendable {
         guard header + 30 <= bytes.count, ZIPArchive.u32(bytes, header) == 0x0403_4B50 else {
             throw ZIPError.malformed("local header")
         }
-        let start = header + 30 + ZIPArchive.u16(bytes, header + 26) + ZIPArchive.u16(bytes, header + 28)
+        // The central directory was checked when the archive was opened. The
+        // local header describes the same file a second time; a reader that
+        // trusts it instead may extract something else. They must agree.
+        let localFlags = ZIPArchive.u16(bytes, header + 6)
+        let localNameLength = ZIPArchive.u16(bytes, header + 26)
+        let differs = ZIPError.malformed("local header differs from the central directory")
+        guard localFlags & 0x0001 == 0, ZIPArchive.u16(bytes, header + 8) == entry.method,
+              header + 30 + localNameLength <= bytes.count,
+              bytes[(header + 30)..<(header + 30 + localNameLength)].elementsEqual(entry.name.utf8) else { throw differs }
+        // With a data descriptor (flag bit 3) the local sizes and checksum are
+        // zero and follow the data instead; otherwise they repeat the directory.
+        if localFlags & 0x0008 == 0 {
+            guard UInt32(ZIPArchive.u32(bytes, header + 14)) == entry.crc32,
+                  ZIPArchive.u32(bytes, header + 18) == entry.compressedSize,
+                  ZIPArchive.u32(bytes, header + 22) == entry.uncompressedSize else { throw differs }
+        }
+        let start = header + 30 + localNameLength + ZIPArchive.u16(bytes, header + 28)
         guard start + entry.compressedSize <= bytes.count else { throw ZIPError.malformed("entry data out of bounds") }
         let compressed = bytes[start..<start + entry.compressedSize]
 

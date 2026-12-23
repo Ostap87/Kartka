@@ -83,6 +83,16 @@ public enum ItemRecordCodec {
         header.put(18, item.thumbnailAttachmentID.map(uuidValue))
         // #19 is derived from the coupon details on every write, like #16.
         header.put(19, try ItemHeader.usedAt(of: item).map { try instant($0, .header, 19) })
+        // #20 and #21: the card's own reminder choice. Nothing is written for the usual case.
+        switch item.reminder {
+        case .standard:
+            break
+        case .off:
+            header.put(20, .bool(true))
+        case .daysBefore(let days):
+            guard ItemReminder.allowedDays.contains(days) else { throw RecordError.invalidValue(.header, field: 21) }
+            header.put(21, .unsigned(UInt64(days)))
+        }
 
         var body = Writer(part: .body)
         body.put(30, item.cardNumber.map(CBORValue.text))
@@ -149,6 +159,8 @@ public enum ItemRecordCodec {
         case .boardingPass(let value):
             writer.put(13, .text(value.passTypeIdentifier))
             writer.put(14, .text(value.serialNumber))
+            // #18: written only when true; absent means not voided.
+            if value.voided { writer.put(18, .bool(true)) }
         }
         return .map(writer.pairs)
     }
@@ -206,7 +218,7 @@ public enum ItemRecordCodec {
             barcodes: barcodes, notes: notes, expiresOn: listing.expiresOn, details: details, source: source,
             validationOverride: validationOverride, pin: pin, categoryID: listing.categoryID, tagIDs: listing.tagIDs,
             isFavorite: listing.isFavorite, colorRGBA: listing.colorRGBA, pinnedRank: listing.pinnedRank,
-            customRank: listing.customRank, thumbnailAttachmentID: listing.thumbnailAttachmentID,
+            customRank: listing.customRank, reminder: listing.reminder, thumbnailAttachmentID: listing.thumbnailAttachmentID,
             attachmentIDs: attachmentIDs, createdAt: listing.createdAt, updatedAt: listing.updatedAt,
             lastUsedAt: listing.lastUsedAt, archivedAt: listing.archivedAt, deletedAt: listing.deletedAt)
         return ItemRecord(item: item, unknownHeader: header.rest, unknownBody: body.rest, unknownSecrets: secrets.rest)
@@ -262,13 +274,23 @@ public enum ItemRecordCodec {
         let thumbnailAttachmentID = try header.uuid(18)
         // #19 is derived data too: a whole item reads the value from its details.
         let usedAt = try header.instant(19)
+        var reminder = ItemReminder.standard
+        let reminderOff = try header.bool(20) ?? false
+        let reminderDays = try header.unsigned(21)
+        if reminderOff {
+            reminder = .off
+        } else if let days = reminderDays {
+            guard days <= UInt64(ItemReminder.allowedDays.upperBound) else { throw RecordError.invalidValue(.header, field: 21) }
+            reminder = .daysBefore(Int(days))
+        }
 
         return ItemHeader(
             id: id, kind: kind, organization: organization, displayName: displayName, colorRGBA: colorRGBA,
             categoryID: categoryID, tagIDs: tagIDs, isFavorite: isFavorite, pinnedRank: pinnedRank,
             customRank: customRank, expiresOn: expiresOn, createdAt: createdAt, updatedAt: updatedAt,
             lastUsedAt: lastUsedAt, archivedAt: archivedAt, deletedAt: deletedAt,
-            numberSuffix: numberSuffix, thumbnailAttachmentID: thumbnailAttachmentID, usedAt: usedAt)
+            numberSuffix: numberSuffix, thumbnailAttachmentID: thumbnailAttachmentID, usedAt: usedAt,
+            reminder: reminder)
     }
 
     private static func decodeBarcode(_ value: CBORValue) throws -> Barcode {
@@ -322,7 +344,8 @@ public enum ItemRecordCodec {
                 usedAt: try reader.instant(6), validFrom: try reader.localDate(7)))
         case .boardingPass:
             return .boardingPass(BoardingPassIdentity(
-                passTypeIdentifier: try reader.requiredText(13), serialNumber: try reader.requiredText(14)))
+                passTypeIdentifier: try reader.requiredText(13), serialNumber: try reader.requiredText(14),
+                voided: try reader.bool(18) ?? false))
         }
     }
 

@@ -85,7 +85,7 @@ public struct DuplicateIndex: Sendable {
         for (position, item) in existing.enumerated() where item.deletedAt == nil {
             if case .boardingPass(let identity) = item.details,
                !identity.passTypeIdentifier.isEmpty, !identity.serialNumber.isEmpty {
-                byPass[identity, default: []].append(PassItem(position: position, id: item.id))
+                byPass[identity.sameAs, default: []].append(PassItem(position: position, id: item.id))
             }
             let numbers = DuplicateDetector.entries(of: item)
             if !numbers.isEmpty {
@@ -101,7 +101,7 @@ public struct DuplicateIndex: Sendable {
         var samePass = Set<UUID>()
 
         if case .boardingPass(let identity) = candidate.details {
-            for entry in byPass[identity] ?? [] where entry.id != candidate.id {
+            for entry in byPass[identity.sameAs] ?? [] where entry.id != candidate.id {
                 found.append((entry.position, DuplicateMatch(itemID: entry.id, reason: .sameSourceIdentifier)))
                 samePass.insert(entry.id)
             }

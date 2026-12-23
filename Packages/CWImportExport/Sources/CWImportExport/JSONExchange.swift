@@ -91,6 +91,11 @@ public enum JSONExchange {
         out["cardNumber"] = item.cardNumber
         out["notes"] = item.notes
         out["expiresOn"] = item.expiresOn?.description
+        switch item.reminder {
+        case .standard: break
+        case .off: out["reminderOff"] = true
+        case .daysBefore(let days): out["reminderDaysBefore"] = days
+        }
         out["color"] = item.colorRGBA.map(ExchangeNames.colorText)
         out["lastUsedAt"] = item.lastUsedAt.map(ExchangeNames.instantText)
         out["archivedAt"] = item.archivedAt.map(ExchangeNames.instantText)
@@ -135,6 +140,7 @@ public enum JSONExchange {
         case .boardingPass(let value):
             details["passTypeIdentifier"] = value.passTypeIdentifier
             details["serialNumber"] = value.serialNumber
+            if value.voided { details["voided"] = true }
         }
         if includePIN, let pin = item.pin { details["pin"] = pin }
         out["details"] = details
@@ -265,7 +271,8 @@ public enum JSONExchange {
         case .boardingPass:
             details = .boardingPass(BoardingPassIdentity(
                 passTypeIdentifier: try string(detailsObject, "passTypeIdentifier") ?? "",
-                serialNumber: try string(detailsObject, "serialNumber") ?? ""))
+                serialNumber: try string(detailsObject, "serialNumber") ?? "",
+                voided: try flag(detailsObject, "voided")))
         }
 
         var barcodes: [Barcode] = []
@@ -299,6 +306,20 @@ public enum JSONExchange {
             tagNames = names
         }
 
+        var reminder = ItemReminder.standard
+        if try flag(object, "reminderOff") {
+            reminder = .off
+        } else if let raw = object["reminderDaysBefore"], !(raw is NSNull) {
+            // A whole number only; true/false and fractions are not a number of days.
+            // JSON true/false also arrive as numbers; their stored type ("c" or "B")
+            // tells them apart on both Apple platforms and Linux.
+            guard let number = raw as? NSNumber, !(["c", "B"].contains(String(cString: number.objCType))),
+                  let days = Int(exactly: number.doubleValue) else {
+                throw FieldProblem(.notNumber, field: "reminderDaysBefore", "reminderDaysBefore must be a whole number")
+            }
+            reminder = .daysBefore(days)
+        }
+
         let originalID = (try string(object, "id")).flatMap { UUID(uuidString: $0) }
         let id = makeID()
         let createdAt = try instant(object, "createdAt") ?? now
@@ -306,7 +327,7 @@ public enum JSONExchange {
             id: id, organization: organization, displayName: try string(object, "displayName"),
             cardNumber: try string(object, "cardNumber"), barcodes: barcodes, notes: try string(object, "notes"),
             expiresOn: try date(object, "expiresOn"), details: details, source: .importFile,
-            pin: try string(detailsObject, "pin"), isFavorite: try flag(object, "favorite"), colorRGBA: color,
+            pin: try string(detailsObject, "pin"), isFavorite: try flag(object, "favorite"), colorRGBA: color, reminder: reminder,
             createdAt: createdAt, updatedAt: try instant(object, "updatedAt") ?? createdAt,
             lastUsedAt: try instant(object, "lastUsedAt"), archivedAt: try instant(object, "archivedAt"))
         return ImportedItem(item: item, categoryName: try string(object, "category"), tagNames: tagNames,

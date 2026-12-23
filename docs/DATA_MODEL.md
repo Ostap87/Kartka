@@ -68,6 +68,8 @@ Field numbers (`#`) are the CBOR map keys; they are **never reused**. Removing a
 | 17 | `searchTokens` | — | — | — | — | **not stored**; computed in memory |
 | 18 | `thumbnailAttachmentID` | UUID | yes | H | S1 | |
 | 19 | `usedAt` | Instant | yes | H | S1 | **derived**, like #16: a copy of the coupon's `usedAt`, written on every save so the used/unused filter (FR-006) needs no body. Absent for other kinds. On a whole-item read the value in the coupon details wins |
+| 20 | `reminderOff` | Bool | yes | H | S1 | The card's own choice: no expiration reminder (FR-120). Written only when true. |
+| 21 | `reminderDaysBefore` | UInt 0…365 | yes | H | S1 | The card's own number of days before the date (0 = the day itself) instead of the wallet's setting. The time of day is always the wallet's. Absent = follow the wallet's setting. Ignored when #20 is true. |
 | 30 | `cardNumber` | Text ≤ 128 | yes | B | S2 | stored exactly as entered/decoded |
 | 31 | `barcodes` | [Barcode] ≤ 5 | no (may be empty) | B | S2 | exactly one `isPrimary` if non-empty |
 | 32 | `notes` | Text ≤ 4,000 | yes | B | S2 | |
@@ -143,7 +145,7 @@ Coupon must have at least one of `promoCode`, a barcode, or `descriptionText`.
 | 19 | `rawFields` | [ {key, label, value} ] ≤ 100 | no | for display of unmapped fields |
 | 20 | `importedAt` | Instant | no | |
 
-Barcodes from pass.json `barcodes[]` (or legacy `barcode`) map to §3.2 (`PKBarcodeFormatQR/PDF417/Aztec/Code128`), `messageEncoding` honored (default iso-8859-1 → stored as decoded text plus bytes).
+Barcodes from pass.json `barcodes[]` (or legacy `barcode`) map to §3.2 (`PKBarcodeFormatQR/PDF417/Aztec/Code128`), `messageEncoding` is applied exactly or not at all (code: `PassBarcode.payload`). An ASCII-only message is stored as text (#3) when the encoding is ASCII-compatible. A message with other characters is stored as bytes (#4): the bytes of ISO-8859-1 (the default when the pass names no encoding) or of UTF-8. Any other case — an encoding with no exact table in the code (Windows-1252 with non-ASCII text, UTF-16, Shift_JIS…), or a character the encoding cannot hold — is **not imported**, and the import screen lists that barcode (`unconvertedBarcodeIndexes`); nothing is guessed. Of the fields above, the code currently stores #13, #14 and #18 (`voided`, written only when true); a voided pass is shown as such and is still the same pass for duplicate detection.
 
 ### 3.7 Loyalty details
 | # | Field | Type | Null | Validation |
@@ -206,7 +208,7 @@ A receipt is its own record type, not a `WalletItem` kind: it has no barcode to 
   - Barcode `checksumState` (#8): notApplicable 0, valid 1, overridden 2.
 - `Decimal` text is written without an exponent and without trailing fraction zeros (`"150.5"`, `"200"`); readers accept any plain decimal text (`"150.50"`).
 - Unknown-field preservation applies to the three top-level maps. A barcode map and the kind-details map do not keep unknown fields, so adding a field inside them requires a new `schema_v`.
-- **Until the first release, schema version 1 is not frozen.** No stored data exists yet, so fields added before then (header #19, loyalty details #1 and #3, all of 2026-12-23) are part of version 1. From the first build that stores real data, the rule above applies without exception.
+- **Until the first release, schema version 1 is not frozen.** No stored data exists yet, so fields added before then (header #19, #20, #21, loyalty details #1 and #3, boarding pass #18, all of 2026-12-23) are part of version 1. From the first build that stores real data, the rule above applies without exception.
 - Implementation notes for the v1 codec:
   - #4 `colorRGBA`, #8 `pinnedRank`, #9 `customRank` and #18 are written only when set; an absent colour means the default derived from the organization.
   - #16 `numberSuffix` is the last **4** characters of the normalized primary number and is written only when that number has at least 8 characters. It is recomputed on every write and ignored on read.
@@ -317,6 +319,7 @@ No column contains S1–S3 plaintext. `rev` is local and never exported.
       "favorite": true,
       "notes": "…",
       "expiresOn": "2027-01-31",
+      "reminderDaysBefore": 14,
       "createdAt": "…", "updatedAt": "…", "lastUsedAt": null,
       "details": { "balance": "250.00", "currency": "UAH", "pin": null }
     }

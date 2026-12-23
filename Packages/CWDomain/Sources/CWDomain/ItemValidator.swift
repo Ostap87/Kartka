@@ -19,6 +19,8 @@ public enum ValidationIssue: Equatable, Sendable {
     case tooManyTags(limit: Int)
     case duplicateTags
     case updatedBeforeCreated
+    /// The card's own reminder asks for a number of days outside 0…365.
+    case reminderDaysOutOfRange
     /// A time before 1970 or absurdly far in the future: the record cannot hold it.
     case timeOutOfRange(field: String)
     case expiresBeforePurchase
@@ -144,6 +146,7 @@ public enum ItemValidator {
         if item.attachmentIDs.count > Limits.attachments { issues.append(.tooManyAttachments(limit: Limits.attachments)) }
         if Set(item.attachmentIDs).count != item.attachmentIDs.count { issues.append(.duplicateAttachments) }
         limit(item.customRank, "customRank", Limits.customRank)
+        if !item.reminder.isValid { issues.append(.reminderDaysOutOfRange) }
 
         // Kind-specific rules
         switch item.details {

@@ -34,6 +34,42 @@ public struct PassBarcode: Equatable, Sendable {
     }
 }
 
+/// What a pass barcode holds once its `messageEncoding` is applied: the bytes
+/// a scanner will read. Plain ASCII is kept as text; anything else is bytes,
+/// because the same text gives different bytes in different encodings.
+public enum PassPayload: Equatable, Sendable {
+    case text(String)
+    case bytes(Data)
+}
+
+extension PassBarcode {
+    /// Nil when the declared encoding is not one this code can apply exactly,
+    /// or cannot represent the message. Nothing is guessed: such a barcode is
+    /// not imported, and the import screen says so.
+    ///
+    /// Supported: ISO-8859-1 (the default when the pass names none), UTF-8,
+    /// US-ASCII, and for ASCII-only messages also Windows-1252 and the other
+    /// ISO-8859 parts, where ASCII text has the same bytes.
+    public var payload: PassPayload? {
+        let name = String((messageEncoding ?? "iso-8859-1").lowercased().unicodeScalars
+            .filter { ($0.value >= 0x61 && $0.value <= 0x7A) || ($0.value >= 0x30 && $0.value <= 0x39) })
+        let isASCII = message.utf8.allSatisfy { $0 < 0x80 }
+        let latin1 = ["iso88591", "latin1", "l1", "cp819", "ibm819", "isoir100"].contains(name)
+        let utf8 = name == "utf8"
+        let asciiCompatible = latin1 || utf8 || ["usascii", "ascii", "windows1252", "cp1252"].contains(name)
+            || (name.hasPrefix("iso8859") && name.count <= 9)
+        if isASCII { return asciiCompatible ? .text(message) : nil }
+        if utf8 { return .bytes(Data(message.utf8)) }
+        guard latin1 else { return nil }
+        var bytes: [UInt8] = []
+        for scalar in message.unicodeScalars {
+            guard scalar.value <= 0xFF else { return nil }
+            bytes.append(UInt8(scalar.value))
+        }
+        return .bytes(Data(bytes))
+    }
+}
+
 public struct PassField: Equatable, Sendable {
     /// headerFields, primaryFields, secondaryFields, auxiliaryFields or backFields.
     public var section: String
@@ -161,6 +197,13 @@ public enum PKPassFile {
 }
 
 extension ParsedPass {
+    /// Positions in `barcodes` that cannot become a barcode of the item: an
+    /// unknown format, or a message its encoding cannot be applied to. The
+    /// import screen must show these instead of dropping them silently.
+    public var unconvertedBarcodeIndexes: [Int] {
+        barcodes.indices.filter { barcodes[$0].symbology == nil || barcodes[$0].payload == nil }
+    }
+
     /// A boarding pass as a wallet item, for the import preview. Other pass
     /// styles are not converted yet (SPEC FR-034 covers boarding passes).
     /// Dates are not copied: a pass's dates carry time zones and must not be
@@ -169,13 +212,20 @@ extension ParsedPass {
         guard style == .boardingPass, !organizationName.isEmpty else { return nil }
         var itemBarcodes: [Barcode] = []
         for barcode in barcodes {
-            guard let symbology = barcode.symbology else { continue }
-            itemBarcodes.append(Barcode(id: makeID(), symbology: symbology, payloadString: barcode.message,
-                                        isPrimary: itemBarcodes.isEmpty, label: barcode.altText))
+            guard let symbology = barcode.symbology, let payload = barcode.payload else { continue }
+            switch payload {
+            case .text(let text):
+                itemBarcodes.append(Barcode(id: makeID(), symbology: symbology, payloadString: text,
+                                            isPrimary: itemBarcodes.isEmpty, label: barcode.altText))
+            case .bytes(let bytes):
+                itemBarcodes.append(Barcode(id: makeID(), symbology: symbology, payloadBytes: bytes,
+                                            isPrimary: itemBarcodes.isEmpty, label: barcode.altText))
+            }
         }
         return WalletItem(
             id: makeID(), organization: organizationName, displayName: passDescription, barcodes: itemBarcodes,
-            details: .boardingPass(BoardingPassIdentity(passTypeIdentifier: passTypeIdentifier, serialNumber: serialNumber)),
+            details: .boardingPass(BoardingPassIdentity(passTypeIdentifier: passTypeIdentifier, serialNumber: serialNumber,
+                                                         voided: voided)),
             source: .pkpass, createdAt: now, updatedAt: now)
     }
 }

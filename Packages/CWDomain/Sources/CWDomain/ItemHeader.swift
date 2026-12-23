@@ -31,12 +31,15 @@ public struct ItemHeader: Equatable, Sendable, Identifiable {
     /// every other kind. Copied from the coupon details on every write so the
     /// "used / unused" filter (FR-006) works without opening bodies.
     public var usedAt: Date?
+    /// This card's own choice for its expiration reminder.
+    public var reminder: ItemReminder
 
     public init(id: UUID, kind: ItemKind, organization: String, displayName: String? = nil, colorRGBA: UInt32? = nil,
                 categoryID: UUID? = nil, tagIDs: [UUID] = [], isFavorite: Bool = false, pinnedRank: UInt16? = nil,
                 customRank: String? = nil, expiresOn: LocalDate? = nil, createdAt: Date, updatedAt: Date,
                 lastUsedAt: Date? = nil, archivedAt: Date? = nil, deletedAt: Date? = nil,
-                numberSuffix: String? = nil, thumbnailAttachmentID: UUID? = nil, usedAt: Date? = nil) {
+                numberSuffix: String? = nil, thumbnailAttachmentID: UUID? = nil, usedAt: Date? = nil,
+                reminder: ItemReminder = .standard) {
         self.id = id
         self.kind = kind
         self.organization = organization
@@ -56,6 +59,7 @@ public struct ItemHeader: Equatable, Sendable, Identifiable {
         self.numberSuffix = numberSuffix
         self.thumbnailAttachmentID = thumbnailAttachmentID
         self.usedAt = usedAt
+        self.reminder = reminder
     }
 
     /// The "used" time a header carries for an item: only coupons have one.
@@ -73,7 +77,7 @@ public struct ItemHeader: Equatable, Sendable, Identifiable {
                   expiresOn: item.expiresOn, createdAt: item.createdAt, updatedAt: item.updatedAt,
                   lastUsedAt: item.lastUsedAt, archivedAt: item.archivedAt, deletedAt: item.deletedAt,
                   numberSuffix: Normalization.numberSuffix(of: item),
-                  thumbnailAttachmentID: item.thumbnailAttachmentID, usedAt: ItemHeader.usedAt(of: item))
+                  thumbnailAttachmentID: item.thumbnailAttachmentID, usedAt: ItemHeader.usedAt(of: item), reminder: item.reminder)
     }
 }
 
