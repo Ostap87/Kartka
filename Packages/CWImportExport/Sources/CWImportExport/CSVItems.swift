@@ -95,7 +95,7 @@ public enum CSVItems {
             case .membership(let details):
                 set(.memberName, details.memberName)
                 if let membershipID = details.membershipID { cells[.membershipID] = .exact(membershipID) }
-            case .loyalty, .boardingPass:
+            case .loyaltyCard, .boardingPass:
                 break
             }
             rows.append(CSVColumn.allCases.map { cells[$0] ?? CSVField("") })

@@ -118,8 +118,12 @@ public enum ItemRecordCodec {
     private static func encodeDetails(_ details: KindDetails) throws -> CBORValue {
         var writer = Writer(part: .details)
         switch details {
-        case .loyalty:
-            break
+        case .loyaltyCard(let value):
+            // #2 is reserved for a tier name and is not used.
+            writer.put(1, try value.pointsBalance.map { try decimalValue($0, .details, 1) })
+            if !value.pointsHistory.isEmpty {
+                writer.put(3, .array(try value.pointsHistory.map(encodeBalanceEntry)))
+            }
         case .membership(let value):
             writer.put(1, value.memberName.map(CBORValue.text))
             writer.put(2, value.membershipID.map(CBORValue.text))
@@ -291,7 +295,12 @@ public enum ItemRecordCodec {
         var reader = try Reader(value, part: .details)
         switch kind {
         case .loyalty:
-            return .loyalty
+            var history: [BalanceEntry] = []
+            if let list = reader.take(3) {
+                guard case .array(let values) = list else { throw RecordError.wrongType(.details, field: 3) }
+                history = try values.map(decodeBalanceEntry)
+            }
+            return .loyaltyCard(LoyaltyDetails(pointsBalance: try reader.decimal(1), pointsHistory: history))
         case .membership:
             return .membership(MembershipDetails(
                 memberName: try reader.text(1), membershipID: try reader.text(2), level: try reader.text(3),

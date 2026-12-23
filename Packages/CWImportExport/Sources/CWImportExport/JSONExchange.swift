@@ -108,8 +108,8 @@ public enum JSONExchange {
 
         var details: [String: Any] = [:]
         switch item.details {
-        case .loyalty:
-            break
+        case .loyaltyCard(let value):
+            details["pointsBalance"] = value.pointsBalance.map(DecimalText.format)
         case .membership(let value):
             details["memberName"] = value.memberName
             details["membershipID"] = value.membershipID
@@ -232,7 +232,7 @@ public enum JSONExchange {
         let details: KindDetails
         switch kind {
         case .loyalty:
-            details = .loyalty
+            details = .loyaltyCard(LoyaltyDetails(pointsBalance: try decimal(detailsObject, "pointsBalance")))
         case .membership:
             details = .membership(MembershipDetails(
                 memberName: try string(detailsObject, "memberName"), membershipID: try string(detailsObject, "membershipID"),

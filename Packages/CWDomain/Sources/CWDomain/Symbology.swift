@@ -49,6 +49,43 @@ extension Symbology {
     static let code39Set = Set(code39Alphabet)
 
     /// Nil if `payload` can be encoded exactly as given.
+    /// The check character that belongs after `body` (the payload without its
+    /// last character), for the symbologies whose check character this code
+    /// verifies; nil for the others and for a body that is not valid.
+    ///
+    /// Used for the manual-entry hint (SPEC FR-047). It only reports: nothing
+    /// the user typed is ever changed by it.
+    public func checkCharacter(forBody body: String) -> Character? {
+        switch self {
+        case .ean13: return Symbology.gs1CheckDigit(body, bodyLength: 12)
+        case .ean8: return Symbology.gs1CheckDigit(body, bodyLength: 7)
+        case .itf14: return Symbology.gs1CheckDigit(body, bodyLength: 13)
+        case .code39Mod43:
+            guard !body.isEmpty, body.allSatisfy({ Symbology.isExactly($0, in: Symbology.code39Set) }) else { return nil }
+            var sum = 0
+            for character in body { sum += Symbology.code39Alphabet.firstIndex(of: character) ?? 0 }
+            return Symbology.code39Alphabet[sum % 43]
+        default:
+            return nil
+        }
+    }
+
+    /// When `payload` is exactly one character short and everything typed is
+    /// valid, the complete payload with its check character; otherwise nil.
+    /// A person copying a number from a card often leaves out the last,
+    /// smaller-printed digit.
+    public func completedPayload(_ payload: String) -> String? {
+        let expectedBodyLength: Int
+        switch self {
+        case .ean13: expectedBodyLength = 12
+        case .ean8: expectedBodyLength = 7
+        case .itf14: expectedBodyLength = 13
+        default: return nil
+        }
+        guard payload.count == expectedBodyLength, let check = checkCharacter(forBody: payload) else { return nil }
+        return payload + String(check)
+    }
+
     public func validate(_ payload: String) -> PayloadIssue? {
         guard !payload.isEmpty else { return .empty }
         guard payload.count <= Symbology.maximumPayloadLength else {
@@ -111,19 +148,25 @@ extension Symbology {
         })
     }
 
+    /// The GS1 mod-10 check digit of a body of exactly `bodyLength` ASCII digits.
+    static func gs1CheckDigit(_ body: String, bodyLength: Int) -> Character? {
+        guard firstNonDigit(body) == nil, body.count == bodyLength else { return nil }
+        let digits = body.compactMap { $0.asciiValue.map { Int($0) - 48 } }
+        var sum = 0
+        for (offset, digit) in digits.reversed().enumerated() {
+            sum += digit * (offset % 2 == 0 ? 3 : 1)
+        }
+        return Character(String((10 - sum % 10) % 10))
+    }
+
     /// Digits only, exact length, valid GS1 mod-10 check digit.
     static func gs1(_ payload: String, length: Int) -> PayloadIssue? {
         if let bad = firstNonDigit(payload) { return .invalidCharacter(bad) }
         guard payload.count == length else { return .invalidLength(actual: payload.count) }
-        let digits = payload.compactMap { $0.asciiValue.map { Int($0) - 48 } }
-        var sum = 0
-        for (offset, digit) in digits.dropLast().reversed().enumerated() {
-            sum += digit * (offset % 2 == 0 ? 3 : 1)
+        guard let expected = gs1CheckDigit(String(payload.dropLast()), bodyLength: length - 1) else {
+            return .invalidLength(actual: payload.count)
         }
-        let expected = (10 - sum % 10) % 10
-        guard digits[digits.count - 1] == expected else {
-            return .wrongCheckCharacter(expected: Character(String(expected)))
-        }
+        guard payload.last == expected else { return .wrongCheckCharacter(expected: expected) }
         return nil
     }
 }

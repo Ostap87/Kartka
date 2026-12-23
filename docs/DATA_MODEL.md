@@ -146,7 +146,13 @@ Coupon must have at least one of `promoCode`, a barcode, or `descriptionText`.
 Barcodes from pass.json `barcodes[]` (or legacy `barcode`) map to §3.2 (`PKBarcodeFormatQR/PDF417/Aztec/Code128`), `messageEncoding` honored (default iso-8859-1 → stored as decoded text plus bytes).
 
 ### 3.7 Loyalty details
-No extra fields in v1 (empty map) — reserved: `#1 pointsBalance Decimal?`, `#2 tier Text?` (F).
+| # | Field | Type | Null | Validation |
+|---|---|---|---|---|
+| 1 | `pointsBalance` | Decimal | yes | ≥ 0, ≤ 10⁹, at most 3 fraction digits; a plain number, no currency (SPEC FR-039) |
+| 2 | — | — | — | reserved: `tier` Text (F) |
+| 3 | `pointsHistory` | [BalanceEntry] ≤ 500 (oldest pruned) | no | written when not empty |
+
+A card with no points is an empty map, as before. JSON export writes `details.pointsBalance` (not the history, as for gift cards); CSV has no points column.
 
 ## 4. Categories, tags, attachments
 
@@ -204,7 +210,7 @@ A receipt is its own record type, not a `WalletItem` kind: it has no barcode to 
   - #4 `colorRGBA`, #8 `pinnedRank`, #9 `customRank` and #18 are written only when set; an absent colour means the default derived from the organization.
   - #16 `numberSuffix` is the last **4** characters of the normalized primary number and is written only when that number has at least 8 characters. It is recomputed on every write and ignored on read.
   - Gift card `balanceHistory` is details field #5 (written when not empty).
-  - Not yet written: #37 `conflicts` (Stage 4), the boarding pass fields other than #13 and #14 (Stage 2), and the loyalty points balance of SPEC FR-039 (loyalty details field #1 `pointsBalance` Decimal and #2 `pointsHistory`, assigned 2026-12-23).
+  - Not yet written: #37 `conflicts` (Stage 4), the boarding pass fields other than #13 and #14 (Stage 2). Loyalty points (§3.7) are written since 2026-12-23.
   - A header can be read alone (`ItemRecordCodec.decodeHeader`), and the PIN alone (`decodePIN`). Listing and search use `ItemHeader` only.
   - The encoder refuses anything the decoder would refuse: a part larger than 1 MiB, an amount that is not a number or has more than 38 digits.
   - Instants are whole milliseconds; code rounds a date (`Date.roundedToMilliseconds`) where it enters the model.

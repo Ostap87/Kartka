@@ -56,6 +56,8 @@ public enum ItemValidator {
         public static let maximumBalance = Decimal(1_000_000_000)
         /// UTF-8 bytes allowed per character of a text limit.
         public static let bytesPerCharacter = 4
+        /// Points are usually whole; some programmes show two or three decimals.
+        public static let pointsFractionDigits = 3
     }
 
     /// ISO 4217 currencies whose minor unit is not 2 decimal places.
@@ -127,8 +129,27 @@ public enum ItemValidator {
 
         // Kind-specific rules
         switch item.details {
-        case .loyalty:
-            break
+        case .loyaltyCard(let details):
+            if details.pointsHistory.count > BalanceEntry.maximumHistory {
+                issues.append(.balanceHistoryTooLong(limit: BalanceEntry.maximumHistory))
+            }
+            for (index, entry) in details.pointsHistory.enumerated() {
+                limit(entry.note, "pointsHistory[\(index)].note", Limits.balanceNote)
+            }
+            let historyPoints = details.pointsHistory.flatMap { entry -> [Decimal] in
+                if let previous = entry.previous { return [previous, entry.new] }
+                return [entry.new]
+            }
+            if ([details.pointsBalance].compactMap({ $0 }) + historyPoints).contains(where: { $0.isNaN }) {
+                issues.append(.amountInvalid)
+            }
+            if let points = details.pointsBalance, !points.isNaN {
+                if points < 0 { issues.append(.balanceNegative) }
+                if points > Limits.maximumBalance { issues.append(.balanceTooLarge) }
+                if fractionDigitCount(points) > Limits.pointsFractionDigits {
+                    issues.append(.balanceTooPrecise(maximumFractionDigits: Limits.pointsFractionDigits))
+                }
+            }
         case .membership(let details):
             limit(details.memberName, "memberName", 120)
             limit(details.membershipID, "membershipID", 128)

@@ -64,6 +64,30 @@ public struct MembershipDetails: Equatable, Sendable {
     }
 }
 
+/// What a loyalty card adds to the common fields (SPEC FR-039).
+public struct LoyaltyDetails: Equatable, Sendable {
+    /// Points as typed by the user: a plain number with no currency. Exact
+    /// decimal; never a floating-point number.
+    public var pointsBalance: Decimal?
+    /// Manual changes of the points balance, oldest first.
+    public var pointsHistory: [BalanceEntry]
+
+    public init(pointsBalance: Decimal? = nil, pointsHistory: [BalanceEntry] = []) {
+        self.pointsBalance = pointsBalance
+        self.pointsHistory = pointsHistory
+    }
+
+    /// Sets a new points balance and records the change. Nothing is fetched
+    /// from the shop: the number is always typed by the user.
+    public mutating func updatePoints(to newBalance: Decimal, at date: Date, note: String? = nil, id: UUID = UUID()) {
+        pointsHistory.append(BalanceEntry(id: id, at: date, previous: pointsBalance, new: newBalance, note: note))
+        if pointsHistory.count > BalanceEntry.maximumHistory {
+            pointsHistory.removeFirst(pointsHistory.count - BalanceEntry.maximumHistory)
+        }
+        pointsBalance = newBalance
+    }
+}
+
 public struct GiftCardDetails: Equatable, Sendable {
     /// Exact decimal; never a floating-point number.
     public var balance: Decimal?
@@ -94,7 +118,7 @@ public struct GiftCardDetails: Equatable, Sendable {
     }
 }
 
-/// One manual balance change of a gift card.
+/// One manual change of a gift card balance or of a loyalty points balance.
 public struct BalanceEntry: Equatable, Sendable {
     public static let maximumHistory = 500
 
@@ -148,15 +172,18 @@ public struct BoardingPassIdentity: Equatable, Hashable, Sendable {
 /// Kind-specific fields. The kind is derived from this value, so an item can
 /// never carry details of another kind.
 public enum KindDetails: Equatable, Sendable {
-    case loyalty
+    case loyaltyCard(LoyaltyDetails)
     case membership(MembershipDetails)
     case giftCard(GiftCardDetails)
     case coupon(CouponDetails)
     case boardingPass(BoardingPassIdentity)
 
+    /// A loyalty card with no points recorded.
+    public static let loyalty = KindDetails.loyaltyCard(LoyaltyDetails())
+
     public var kind: ItemKind {
         switch self {
-        case .loyalty: return .loyalty
+        case .loyaltyCard: return .loyalty
         case .membership: return .membership
         case .giftCard: return .giftCard
         case .coupon: return .coupon
