@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Purpose | One file that lets a person or any AI model (Claude, GPT or another) continue this project with nothing lost: what the product is, every decision and rule, what exists, what has been verified and how, and what to do next |
-| State described | Repository `main` on 2026-12-23. Last commit verified by GitHub CI: `9617354`. Written 2026-12-02; receipt archive added 2026-12-05; review, owner decisions, crypto test vectors and the new-requirement code added 2026-12-23 |
+| State described | Repository `main` on 2026-12-23. Last commit verified by GitHub CI: `83b1dc5` (run of 2026-12-23, Linux). Written 2026-12-02; receipt archive added 2026-12-05; review, owner decisions, crypto test vectors and the new-requirement code added 2026-12-23 |
 | Earlier names | "Card Wallet", "Card Wallet Pro" (working names until 2026-11-15). The product and repository are now **Kartka** |
 | Keep it current | Update §6, §9 and §10 whenever work is done. If this file and another document disagree, the other document wins (see §3) and this file must be corrected |
 
