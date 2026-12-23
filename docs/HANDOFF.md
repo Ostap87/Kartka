@@ -242,7 +242,7 @@ No app target, no UI, no encryption, no storage exists yet. What exists:
 |---|---|---|
 | Spike revisions 3.1 and 3.2 compile for the device SDK (unsigned) and the Simulator, no errors, no Swift warnings | `ci-logs` branch (macOS 26.7.2, Xcode 26.6, iOS SDK 26.5), 2026-11-15 | Not a signed device build |
 | Spike: 28/28 known-answer tests pass | `ci-logs`, `sim-app-log.txt`, iOS 26.2 Simulator | Simulator has no Secure Enclave; not device evidence |
-| Package unit tests: CWDomain 156, CWImportExport 84, CWBarcode 16, all passing, no compile errors; zbar scan check 24 of 24 | `ci-logs-packages` branch (check its commit against `main`), Ubuntu 26.04, Swift 6.4.3; also locally in Docker image `swift:6.4.2` | Linux only. The macOS job has never run (no runner was assigned on 2026-12-23) |
+| Package unit tests: CWDomain 156, CWImportExport 85, CWBarcode 16, all passing, no compile errors; zbar scan check 24 of 24 | `ci-logs-packages` branch (check its commit against `main`), Ubuntu 26.04, Swift 6.4.3; also locally in Docker image `swift:6.4.2` | Linux only. The macOS job has never run (no runner was assigned on 2026-12-23) |
 | Crypto test vectors `TestVectors/crypto-v1.json` (HKDF labels, recovery phrase, CWE1, wrapped DEK, CWS1, backup header MAC; with must-fail cases) | Written by `TestVectors/generate-crypto-v1.js` with Node.js `crypto`; the generator checks itself against RFC 5869 A.1, GCM test case 14, RFC 4231 case 2 and three BIP-39 reference vectors before writing | Independent of Swift, but **not compared with any Swift code** and not reviewed by a cryptographer. The readings it chose are listed in the file (`interpretations`, PENDING O-08) |
 | zbar decodes all 24 generated test barcodes to the exact input | `ci-logs-packages`, `zbar-decode.txt` | One software decoder; no real retail scanner |
 | DEFLATE decoder equals zlib output for stored, fixed and dynamic blocks; ZIP reader rejects 16 hostile or malformed archives, every truncation and every single-byte change of one small archive without crashing | Same CI run | Vectors made with Node.js zlib; no real airline passes, no memory measurement |
@@ -346,7 +346,7 @@ A run takes roughly 2–4 minutes for the packages. Each run replaces the previo
 Small and optional; pure logic only, tested in Linux CI:
 
 1. `CWBarcode`: UPC-E, Codabar and an in-house Code 128 encoder (with FNC1 for GS1-128); extend the zbar round-trip.
-2. Boarding pass: `boardingAt` (#8) from pass fields with a date style; storing the original .pkpass as an attachment (#16); the PassKit signature check on a device (#15).
+2. Boarding pass: storing the original .pkpass as an attachment (#16, needs `CWPersistence`, blocked by the spike gate); the PassKit signature check on a device (#15). `boardingAt` (#8) is done (2026-12-23, only from a field holding a full date-time).
 3. JSON Schema file `kartka-export-v1.schema.json` (planned for Stage 2, DATA_MODEL §9.1).
 4. Compare the ISO 4217 lists with the official table (D-01), if the table can be read from a primary source.
 5. A macOS CI job that builds and tests the three packages for Apple platforms (no signing needed).

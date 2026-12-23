@@ -238,6 +238,22 @@ extension ParsedPass {
         return nil
     }
 
+    /// The moment named by the first front-side field whose key is one of
+    /// `keys` and whose value is a full date-time (date, time and offset).
+    /// Issuers that write the boarding time as plain text ("10:30") give no
+    /// moment: that text has no date and no zone, so nothing is derived from
+    /// it and the field stays in `rawFields` only.
+    func firstInstant(keys: Set<String>) -> Date? {
+        for field in fields where field.section != "backFields" {
+            let key = String(field.key.lowercased().unicodeScalars.filter {
+                ($0.value >= 0x61 && $0.value <= 0x7A) || ($0.value >= 0x30 && $0.value <= 0x39)
+            })
+            guard keys.contains(key), let moment = InstantText.date(from: field.value) else { continue }
+            return moment.roundedToMilliseconds
+        }
+        return nil
+    }
+
     /// Positions in `barcodes` that cannot become a barcode of the item: an
     /// unknown format, or a message its encoding cannot be applied to. The
     /// import screen must show these instead of dropping them silently.
@@ -276,6 +292,7 @@ extension ParsedPass {
         // A pass date names a moment with an offset, not a time zone, so the
         // zone name stays empty and the app shows the time with its offset.
         info.departureAt = relevantDate.flatMap(InstantText.date(from:))?.roundedToMilliseconds
+        info.boardingAt = firstInstant(keys: ["boarding", "boardingtime", "boardingat", "boards", "boardtime"])
         info.expirationDate = expirationDate.flatMap(InstantText.date(from:))?.roundedToMilliseconds
         info.rawFields = storableFields
         info.importedAt = now.roundedToMilliseconds

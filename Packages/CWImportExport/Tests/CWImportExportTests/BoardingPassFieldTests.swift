@@ -112,6 +112,30 @@ final class BoardingPassFieldTests: XCTestCase {
         XCTAssertEqual(identity.info.rawFields.map(\.key), ["origin", "to", "seat"])
     }
 
+    func testBoardingTimeIsTakenOnlyWhenTheFieldNamesAMoment() throws {
+        func boardingAt(_ fields: String) throws -> Date? {
+            let source = """
+            {"passTypeIdentifier":"p","serialNumber":"s","organizationName":"Air","boardingPass":{\(fields)}}
+            """
+            let item = try XCTUnwrap(try PKPassFile.parse(passJSON: Data(source.utf8)).boardingPassItem(now: t0))
+            guard case .boardingPass(let identity) = item.details else { XCTFail("not a boarding pass"); return nil }
+            XCTAssertEqual(ItemValidator.issues(in: item, today: today), [])
+            XCTAssertEqual(try ItemRecordCodec.decode(id: item.id, try ItemRecordCodec.encode(ItemRecord(item: item))).item, item)
+            return identity.info.boardingAt
+        }
+        let moment = Date(timeIntervalSince1970: 1_804_659_600)      // 2027-03-10 08:20 at +02:00
+        XCTAssertEqual(try boardingAt(#""auxiliaryFields":[{"key":"Boarding-Time","value":"2027-03-10T08:20+02:00","timeStyle":"PKDateStyleShort"}]"#), moment)
+        XCTAssertEqual(try boardingAt(#""secondaryFields":[{"key":"boards","value":"2027-03-10T06:20:00Z"}]"#), moment)
+        // Plain text has no date and no zone: nothing is derived from it.
+        XCTAssertNil(try boardingAt(#""auxiliaryFields":[{"key":"boarding","value":"08:20"}]"#))
+        XCTAssertNil(try boardingAt(#""auxiliaryFields":[{"key":"boarding","value":"2027-03-10T08:20"}]"#))
+        // The first field that names a moment wins; text before it is skipped.
+        XCTAssertEqual(try boardingAt(#""headerFields":[{"key":"boarding","value":"08:20"}],"auxiliaryFields":[{"key":"boardingTime","value":"2027-03-10T08:20:00+02:00"}]"#), moment)
+        // Other keys and the back of the pass are not searched.
+        XCTAssertNil(try boardingAt(#""auxiliaryFields":[{"key":"departure","value":"2027-03-10T08:20+02:00"}]"#))
+        XCTAssertNil(try boardingAt(#""backFields":[{"key":"boarding","value":"2027-03-10T08:20+02:00"}]"#))
+    }
+
     func testAFieldThatIsTooLongIsLeftOutWholeAndReported() throws {
         let long = String(repeating: "x", count: 2001)
         let source = """
