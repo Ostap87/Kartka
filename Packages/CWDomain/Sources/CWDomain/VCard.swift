@@ -65,13 +65,27 @@ public enum VCard {
         var socialURLs = Set<String>()
         var plainURLs: [String] = []
 
-        for line in unfold(text) {
+        let lines = unfold(text)
+        var index = 0
+        while index < lines.count {
+            let line = lines[index]
+            index += 1
             guard let colon = line.firstIndex(of: ":") else { continue }
             let head = line[line.startIndex..<colon]
-            let value = String(line[line.index(after: colon)...])
+            var value = String(line[line.index(after: colon)...])
             var parts = head.split(separator: ";", omittingEmptySubsequences: false).map(String.init)
             guard !parts.isEmpty else { continue }
             var name = parts.removeFirst().uppercased()
+            // vCard 2.1 (older phones) writes non-ASCII text as quoted-printable
+            // bytes; a value that ends with "=" continues on the next line.
+            if isQuotedPrintable(parts) {
+                while value.hasSuffix("="), index < lines.count {
+                    value.removeLast()
+                    value += lines[index]
+                    index += 1
+                }
+                value = decodeQuotedPrintable(value) ?? value
+            }
             // Drop a group prefix such as "item1.".
             if let dot = name.lastIndex(of: ".") { name = String(name[name.index(after: dot)...]) }
 
@@ -182,6 +196,55 @@ public enum VCard {
         }
         if pending { out.append("\\") }
         return out
+    }
+
+    static func isQuotedPrintable(_ parameters: [String]) -> Bool {
+        parameters.contains { parameter in
+            let upper = parameter.uppercased()
+            return upper == "QUOTED-PRINTABLE" || upper == "ENCODING=QUOTED-PRINTABLE"
+        }
+    }
+
+    /// Decodes "=D0=9E…" to text, reading the bytes as UTF-8. Returns nil when
+    /// the value is not valid quoted-printable or not valid UTF-8; the caller
+    /// then keeps the value as it is rather than guess another charset.
+    ///
+    /// A decoded backslash, semicolon, comma or line break is returned in its
+    /// escaped form ("\\;"), so that the code that splits and unescapes values
+    /// treats it as text and not as a separator.
+    static func decodeQuotedPrintable(_ value: String) -> String? {
+        func hexDigit(_ byte: UInt8) -> UInt8? {
+            switch byte {
+            case 0x30...0x39: return byte - 0x30
+            case 0x41...0x46: return byte - 0x41 + 10
+            case 0x61...0x66: return byte - 0x61 + 10
+            default: return nil
+            }
+        }
+        let input = Array(value.utf8)
+        var bytes: [UInt8] = []
+        bytes.reserveCapacity(input.count)
+        var position = 0
+        while position < input.count {
+            let byte = input[position]
+            guard byte == 0x3D else {
+                bytes.append(byte)
+                position += 1
+                continue
+            }
+            if position == input.count - 1 { break }     // a soft line break with nothing after it
+            guard position + 2 < input.count, let high = hexDigit(input[position + 1]),
+                  let low = hexDigit(input[position + 2]) else { return nil }
+            let decoded = high << 4 | low
+            switch decoded {
+            case 0x5C, 0x3B, 0x2C: bytes += [0x5C, decoded]
+            case 0x0A: bytes += [0x5C, 0x6E]
+            case 0x0D: break
+            default: bytes.append(decoded)
+            }
+            position += 3
+        }
+        return String(bytes: bytes, encoding: .utf8)
     }
 
     /// Splits on a separator that is not preceded by a backslash.

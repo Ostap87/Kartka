@@ -152,7 +152,7 @@ Barcodes from pass.json `barcodes[]` (or legacy `barcode`) map to §3.2 (`PKBarc
 | 2 | — | — | — | reserved: `tier` Text (F) |
 | 3 | `pointsHistory` | [BalanceEntry] ≤ 500 (oldest pruned) | no | written when not empty |
 
-A card with no points is an empty map, as before. JSON export writes `details.pointsBalance` (not the history, as for gift cards); CSV has no points column.
+A card with no points is an empty map, as before. JSON export writes `details.pointsBalance` and CSV writes the `points` column (neither carries the history, as for gift cards).
 
 ## 4. Categories, tags, attachments
 
@@ -333,7 +333,9 @@ No column contains S1–S3 plaintext. `rev` is local and never exported.
 
 UTF-8 (BOM accepted on import, written on export for Excel compatibility), RFC 4180, header row required. Columns (order-insensitive on import; unknown columns offered for mapping):
 
-`kind, organization, display_name, card_number, barcode_format, barcode_value, category, tags (semicolon-separated), favorite (true/false), notes, expires_on (YYYY-MM-DD), balance, currency, pin, promo_code, coupon_title, member_name, membership_id`
+`kind, organization, display_name, card_number, barcode_format, barcode_value, category, tags (semicolon-separated), favorite (true/false), notes, expires_on (YYYY-MM-DD), balance, currency, pin, promo_code, coupon_title, member_name, membership_id, points`
+
+`points` (loyalty points balance, a plain decimal) was added on 2026-12-23 as the last column; a file without it imports as before.
 
 - Import: per-column mapping UI; `barcode_format` accepts names in §3.2 plus common aliases (`EAN13`, `EAN-13`, `UPC-A`→ean13+upcA hint, `CODE_128`, `QR_CODE`).
 - Export: values beginning with `=`, `+`, `-`, `@`, tab, CR are prefixed with `'` to prevent spreadsheet formula injection (T-15) — **except** the code columns `card_number`, `barcode_value`, `pin`, `promo_code` and `membership_id`, which are written as-is but always quoted (a leading `+`/`-`/`=`/`@` there is preserved, because changing one character makes a code useless; a warning is placed in the export notes and on the export screen).

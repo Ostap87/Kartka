@@ -113,9 +113,9 @@ final class HeaderCriteriaTests: XCTestCase {
 final class ReminderPlannerTests: XCTestCase {
     func testOnlyTheSoonestFutureRemindersAreChosen() {
         let now = t0
-        let all = (0..<100).map { PlannedReminder(id: UUID(), fireAt: now.addingTimeInterval(Double(100 - $0) * 3600)) }
-        let past = PlannedReminder(id: UUID(), fireAt: now.addingTimeInterval(-60))
-        let atNow = PlannedReminder(id: UUID(), fireAt: now)
+        let all = (0..<100).map { PlannedReminder(ownerID: UUID(), kind: .expiration, fireAt: now.addingTimeInterval(Double(100 - $0) * 3600)) }
+        let past = PlannedReminder(ownerID: UUID(), kind: .expiration, fireAt: now.addingTimeInterval(-60))
+        let atNow = PlannedReminder(ownerID: UUID(), kind: .expiration, fireAt: now)
         let chosen = ReminderPlanner.select(all + [past, atNow], now: now)
         XCTAssertEqual(chosen.count, 60)
         XCTAssertEqual(chosen.first?.fireAt, now.addingTimeInterval(3600))
@@ -129,7 +129,7 @@ final class ReminderPlannerTests: XCTestCase {
 
     func testEqualTimesHaveAStableOrder() {
         let time = t0.addingTimeInterval(60)
-        let reminders = (0..<10).map { _ in PlannedReminder(id: UUID(), fireAt: time) }
+        let reminders = (0..<10).map { _ in PlannedReminder(ownerID: UUID(), kind: .expiration, fireAt: time) }
         let first = ReminderPlanner.select(reminders, now: t0, limit: 3)
         XCTAssertEqual(ReminderPlanner.select(reminders.reversed(), now: t0, limit: 3), first)
     }

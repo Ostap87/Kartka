@@ -106,7 +106,11 @@ public enum ReceiptValidator {
     public static func issues(in receipt: Receipt, today: LocalDate) -> [ReceiptIssue] {
         var issues: [ReceiptIssue] = []
         func limit(_ text: String?, _ field: String, _ maximum: Int) {
-            if let text, text.count > maximum { issues.append(.textTooLong(field: field, limit: maximum)) }
+            // Characters and bytes, as for wallet items: one "character" can be an
+            // unbounded run of combining marks.
+            if let text, text.count > maximum || text.utf8.count > maximum * ItemValidator.Limits.bytesPerCharacter {
+                issues.append(.textTooLong(field: field, limit: maximum))
+            }
         }
 
         if receipt.pageAttachmentIDs.isEmpty { issues.append(.noPages) }

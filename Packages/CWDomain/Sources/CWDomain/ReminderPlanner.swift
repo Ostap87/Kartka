@@ -7,15 +7,46 @@
 
 import Foundation
 
-/// One reminder that could be scheduled. `id` identifies the reminder itself
-/// (an item may have several), so a rebuilt schedule can replace the old one.
+/// What a reminder is about. The numbers are part of the notification
+/// identifier and are never renumbered.
+public enum ReminderKind: Int, Sendable, CaseIterable {
+    /// A card, coupon or membership expires (FR-120).
+    case expiration = 1
+    /// The last day to return a purchase (FR-159).
+    case returnUntil = 2
+    /// The last day of a warranty (FR-159).
+    case warrantyUntil = 3
+}
+
+/// One reminder that could be scheduled.
 public struct PlannedReminder: Equatable, Sendable, Identifiable {
-    public var id: UUID
+    /// The wallet item or receipt the reminder belongs to.
+    public var ownerID: UUID
+    public var kind: ReminderKind
     public var fireAt: Date
 
-    public init(id: UUID, fireAt: Date) {
-        self.id = id
+    /// Stable for the same owner and kind, so a rebuilt schedule replaces the
+    /// old request instead of adding a second one. Contains no user data.
+    public var id: String { "\(ownerID.uuidString)/\(kind.rawValue)" }
+
+    public init(ownerID: UUID, kind: ReminderKind, fireAt: Date) {
+        self.ownerID = ownerID
+        self.kind = kind
         self.fireAt = fireAt
+    }
+}
+
+/// When a reminder fires relative to its date (FR-120: by default three days
+/// before, at 09:00 local time).
+public struct ReminderRule: Equatable, Sendable {
+    public var daysBefore: Int
+    public var hour: Int
+    public var minute: Int
+
+    public init(daysBefore: Int = 3, hour: Int = 9, minute: Int = 0) {
+        self.daysBefore = daysBefore
+        self.hour = hour
+        self.minute = minute
     }
 }
 
@@ -32,8 +63,47 @@ public enum ReminderPlanner {
         let future = candidates.filter { $0.fireAt > now }
         let ordered = future.sorted { a, b in
             if a.fireAt != b.fireAt { return a.fireAt < b.fireAt }
-            return a.id.uuidString < b.id.uuidString
+            return a.id < b.id
         }
         return Array(ordered.prefix(max(0, min(limit, systemLimit))))
+    }
+
+    /// The moment a reminder for `date` fires: `rule.daysBefore` days earlier
+    /// at the rule's local time, in the calendar's time zone. Nil if the
+    /// calendar cannot build the date.
+    public static func fireDate(for date: LocalDate, rule: ReminderRule, calendar: Calendar) -> Date? {
+        var components = DateComponents()
+        components.year = date.year
+        components.month = date.month
+        components.day = date.day
+        components.hour = rule.hour
+        components.minute = rule.minute
+        guard let onTheDay = calendar.date(from: components) else { return nil }
+        return calendar.date(byAdding: .day, value: -rule.daysBefore, to: onTheDay)
+    }
+
+    /// Every reminder the wallet could have: one per active item with an
+    /// expiration date, and up to two per active receipt. Deleted and archived
+    /// records have none. Pass the result to `select`.
+    ///
+    /// One rule applies to everything; per-item settings (FR-120) are not
+    /// modelled yet.
+    public static func candidates(items: [ItemHeader], receipts: [Receipt], rule: ReminderRule,
+                                  calendar: Calendar) -> [PlannedReminder] {
+        var out: [PlannedReminder] = []
+        func add(_ owner: UUID, _ kind: ReminderKind, _ date: LocalDate?) {
+            guard let date, let fireAt = fireDate(for: date, rule: rule, calendar: calendar) else { return }
+            out.append(PlannedReminder(ownerID: owner, kind: kind, fireAt: fireAt))
+        }
+        for item in items where item.deletedAt == nil && item.archivedAt == nil {
+            // A used coupon no longer needs a reminder.
+            if item.kind == .coupon && item.usedAt != nil { continue }
+            add(item.id, .expiration, item.expiresOn)
+        }
+        for receipt in receipts where receipt.deletedAt == nil && receipt.archivedAt == nil {
+            add(receipt.id, .returnUntil, receipt.returnUntil)
+            add(receipt.id, .warrantyUntil, receipt.warrantyUntil)
+        }
+        return out
     }
 }

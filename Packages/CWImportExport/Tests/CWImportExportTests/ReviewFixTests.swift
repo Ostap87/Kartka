@@ -41,7 +41,9 @@ final class ImportIdentityTests: XCTestCase {
         let data = try JSONExchange.export(items: [item, other, item], labels: ItemLabels(), options: options)
         let result = try JSONExchange.parse(data, now: t1, today: today)
         XCTAssertEqual(result.items.map(\.item.organization), ["A", "B"])
-        XCTAssertEqual(result.rejected, [JSONImportResult.RejectedEntry(index: 2, reason: "id repeats an earlier entry")])
+        XCTAssertEqual(result.rejected.map(\.index), [2])
+        XCTAssertEqual(result.rejected.first?.problem.code, .repeatedID)
+        XCTAssertEqual(result.rejected.first?.reason, "id repeats an earlier entry")
     }
 
     func testEntriesWithoutAnIDAreAllAccepted() throws {
@@ -105,7 +107,7 @@ final class CSVExactnessTests: XCTestCase {
         let item = WalletItem(organization: "A", createdAt: t0, updatedAt: t0)
         let imported = ImportedItem(item: item, tagNames: [], issues: [])
         XCTAssertNil(imported.originalID)
-        XCTAssertEqual(CSVImportRow(rowNumber: 2, item: imported, problems: []).rowNumber, 2)
+        XCTAssertEqual(CSVImportRow(rowNumber: 2, item: imported, details: []).rowNumber, 2)
         XCTAssertEqual(JSONImportResult(items: [imported], rejected: []).items.count, 1)
         let pass = ParsedPass(passTypeIdentifier: "p", serialNumber: "1", organizationName: "Air",
                               barcodes: [PassBarcode(symbology: .qr, formatName: "PKBarcodeFormatQR", message: "m")],

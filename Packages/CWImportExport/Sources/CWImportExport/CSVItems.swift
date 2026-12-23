@@ -20,6 +20,8 @@ public enum CSVColumn: String, CaseIterable, Sendable {
     case couponTitle = "coupon_title"
     case memberName = "member_name"
     case membershipID = "membership_id"
+    /// Points balance of a loyalty card (added 2026-12-23; last, so older files keep their column order).
+    case points
 
     /// Matches a header cell: case-insensitive, spaces and hyphens count as underscores.
     public static func matching(header: String) -> CSVColumn? {
@@ -34,13 +36,15 @@ public struct CSVImportRow: Equatable, Sendable {
     public var rowNumber: Int
     /// Nil when the row could not become an item at all.
     public var item: ImportedItem?
-    /// Plain-language notes for the review screen (unknown format, bad date …).
-    public var problems: [String]
+    /// Notes for the review screen (unknown format, bad date …), as codes the app can translate.
+    public var details: [ImportProblem]
+    /// English text of the notes, for logs and tests.
+    public var problems: [String] { details.map(\.message) }
 
-    public init(rowNumber: Int, item: ImportedItem? = nil, problems: [String]) {
+    public init(rowNumber: Int, item: ImportedItem? = nil, details: [ImportProblem]) {
         self.rowNumber = rowNumber
         self.item = item
-        self.problems = problems
+        self.details = details
     }
 }
 
@@ -95,7 +99,9 @@ public enum CSVItems {
             case .membership(let details):
                 set(.memberName, details.memberName)
                 if let membershipID = details.membershipID { cells[.membershipID] = .exact(membershipID) }
-            case .loyaltyCard, .boardingPass:
+            case .loyaltyCard(let details):
+                set(.points, details.pointsBalance.map(DecimalText.format))
+            case .boardingPass:
                 break
             }
             rows.append(CSVColumn.allCases.map { cells[$0] ?? CSVField("") })
@@ -143,9 +149,10 @@ public enum CSVItems {
     }
 
     static func importRow(_ values: [CSVColumn: String], rowNumber: Int, now: Date, today: LocalDate, makeID: () -> UUID) -> CSVImportRow {
-        var problems: [String] = []
+        var problems: [ImportProblem] = []
         guard let organization = values[.organization] else {
-            return CSVImportRow(rowNumber: rowNumber, item: nil, problems: ["organization is empty"])
+            return CSVImportRow(rowNumber: rowNumber, item: nil, details: [
+                ImportProblem(.organizationMissing, field: "organization", message: "organization is empty")])
         }
 
         var kind = ItemKind.loyalty
@@ -153,7 +160,8 @@ public enum CSVItems {
             if let parsed = ExchangeNames.kind(named: name), parsed != .boardingPass {
                 kind = parsed
             } else {
-                problems.append("unknown kind \"\(name)\"; imported as a loyalty card")
+                problems.append(ImportProblem(.kindUnknown, field: "kind", value: name,
+                                              message: "unknown kind \"\(name)\"; imported as a loyalty card"))
             }
         }
 
@@ -163,17 +171,22 @@ public enum CSVItems {
                 if let barcode = ExchangeNames.barcode(formatName: format, value: value, id: makeID()) {
                     barcodes = [barcode]
                 } else {
-                    problems.append("unknown barcode format \"\(format)\"; the barcode was not imported")
+                    problems.append(ImportProblem(.symbologyUnknown, field: "barcode_format", value: format,
+                                                  message: "unknown barcode format \"\(format)\"; the barcode was not imported"))
                 }
             } else {
-                problems.append("barcode_value has no barcode_format; the barcode was not imported")
+                problems.append(ImportProblem(.barcodeFormatMissing, field: "barcode_format",
+                                              message: "barcode_value has no barcode_format; the barcode was not imported"))
             }
         }
 
         var expiresOn: LocalDate?
         if let text = values[.expiresOn] {
             expiresOn = LocalDate(iso: text)
-            if expiresOn == nil { problems.append("expires_on is not a date (YYYY-MM-DD); left empty") }
+            if expiresOn == nil {
+                problems.append(ImportProblem(.notDate, field: "expires_on", value: text,
+                                              message: "expires_on is not a date (YYYY-MM-DD); left empty"))
+            }
         }
 
         let details: KindDetails
@@ -182,7 +195,10 @@ public enum CSVItems {
             var balance: Decimal?
             if let text = values[.balance] {
                 balance = DecimalText.parse(text)
-                if balance == nil { problems.append("balance is not a plain decimal number; left empty") }
+                if balance == nil {
+                    problems.append(ImportProblem(.notDecimal, field: "balance", value: text,
+                                                  message: "balance is not a plain decimal number; left empty"))
+                }
             }
             details = .giftCard(GiftCardDetails(balance: balance, currency: values[.currency]))
         case .coupon:
@@ -191,7 +207,15 @@ public enum CSVItems {
         case .membership:
             details = .membership(MembershipDetails(memberName: values[.memberName], membershipID: values[.membershipID]))
         case .loyalty, .boardingPass:
-            details = .loyalty
+            var points: Decimal?
+            if let text = values[.points] {
+                points = DecimalText.parse(text)
+                if points == nil {
+                    problems.append(ImportProblem(.notDecimal, field: "points", value: text,
+                                                  message: "points is not a plain decimal number; left empty"))
+                }
+            }
+            details = .loyaltyCard(LoyaltyDetails(pointsBalance: points))
         }
 
         let tagNames = (values[.tags] ?? "").split(separator: ";")
@@ -202,6 +226,6 @@ public enum CSVItems {
             pin: values[.pin], isFavorite: (values[.favorite] ?? "").lowercased() == "true", createdAt: now, updatedAt: now)
         let imported = ImportedItem(item: item, categoryName: values[.category], tagNames: tagNames,
                                     issues: ItemValidator.issues(in: item, today: today))
-        return CSVImportRow(rowNumber: rowNumber, item: imported, problems: problems)
+        return CSVImportRow(rowNumber: rowNumber, item: imported, details: problems)
     }
 }

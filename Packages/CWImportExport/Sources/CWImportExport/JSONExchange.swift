@@ -37,11 +37,14 @@ public struct JSONImportResult: Equatable, Sendable {
 
     public struct RejectedEntry: Equatable, Sendable {
         public var index: Int
-        public var reason: String
+        /// What is wrong, as a code the app can translate.
+        public var problem: ImportProblem
+        /// English text of the problem, for logs and tests.
+        public var reason: String { problem.message }
 
-        public init(index: Int, reason: String) {
+        public init(index: Int, problem: ImportProblem) {
             self.index = index
-            self.reason = reason
+            self.problem = problem
         }
     }
 
@@ -163,51 +166,55 @@ public enum JSONExchange {
         var seenIDs = Set<UUID>()
         for (index, entry) in entries.enumerated() {
             guard let object = entry as? [String: Any] else {
-                result.rejected.append(.init(index: index, reason: "not an object"))
+                result.rejected.append(.init(index: index, problem: ImportProblem(.notAnObject, message: "not an object")))
                 continue
             }
             do {
                 let imported = try item(from: object, now: now, today: today, makeID: makeID)
                 if let original = imported.originalID, !seenIDs.insert(original).inserted {
-                    result.rejected.append(.init(index: index, reason: "id repeats an earlier entry"))
+                    result.rejected.append(.init(index: index, problem: ImportProblem(.repeatedID, field: "id", message: "id repeats an earlier entry")))
                     continue
                 }
                 result.items.append(imported)
             } catch let problem as FieldProblem {
-                result.rejected.append(.init(index: index, reason: problem.reason))
+                result.rejected.append(.init(index: index, problem: problem.problem))
             } catch {
-                result.rejected.append(.init(index: index, reason: "\(error)"))
+                result.rejected.append(.init(index: index, problem: ImportProblem(.unreadable, message: "\(error)")))
             }
         }
         return result
     }
 
     struct FieldProblem: Error {
-        let reason: String
+        let problem: ImportProblem
+
+        init(_ code: ImportProblem.Code, field: String, _ message: String) {
+            problem = ImportProblem(code, field: field, message: message)
+        }
     }
 
     /// A string field: absent or null gives nil; any other type is a problem.
     static func string(_ object: [String: Any], _ key: String) throws -> String? {
         guard let value = object[key], !(value is NSNull) else { return nil }
-        guard let text = value as? String else { throw FieldProblem(reason: "\(key) must be a string") }
+        guard let text = value as? String else { throw FieldProblem(.notText, field: key, "\(key) must be a string") }
         return text
     }
 
     static func flag(_ object: [String: Any], _ key: String) throws -> Bool {
         guard let value = object[key], !(value is NSNull) else { return false }
-        guard let flag = value as? Bool else { throw FieldProblem(reason: "\(key) must be true or false") }
+        guard let flag = value as? Bool else { throw FieldProblem(.notBoolean, field: key, "\(key) must be true or false") }
         return flag
     }
 
     static func date(_ object: [String: Any], _ key: String) throws -> LocalDate? {
         guard let text = try string(object, key) else { return nil }
-        guard let date = LocalDate(iso: text) else { throw FieldProblem(reason: "\(key) is not a date (YYYY-MM-DD)") }
+        guard let date = LocalDate(iso: text) else { throw FieldProblem(.notDate, field: key, "\(key) is not a date (YYYY-MM-DD)") }
         return date
     }
 
     static func instant(_ object: [String: Any], _ key: String) throws -> Date? {
         guard let text = try string(object, key) else { return nil }
-        guard let date = ExchangeNames.instant(from: text) else { throw FieldProblem(reason: "\(key) is not an ISO 8601 time") }
+        guard let date = ExchangeNames.instant(from: text) else { throw FieldProblem(.notInstant, field: key, "\(key) is not an ISO 8601 time") }
         return date
     }
 
@@ -215,17 +222,17 @@ public enum JSONExchange {
         guard let value = object[key], !(value is NSNull) else { return nil }
         // Money must be a string; a JSON number may already have lost precision.
         guard let text = value as? String, let number = DecimalText.parse(text) else {
-            throw FieldProblem(reason: "\(key) must be a decimal string such as \"12.50\"")
+            throw FieldProblem(.notDecimal, field: key, "\(key) must be a decimal string such as \"12.50\"")
         }
         return number
     }
 
     static func item(from object: [String: Any], now: Date, today: LocalDate, makeID: () -> UUID) throws -> ImportedItem {
         guard let kindName = try string(object, "kind"), let kind = ExchangeNames.kind(named: kindName) else {
-            throw FieldProblem(reason: "kind is missing or unknown")
+            throw FieldProblem(.kindUnknown, field: "kind", "kind is missing or unknown")
         }
         guard let organization = try string(object, "organization") else {
-            throw FieldProblem(reason: "organization is missing")
+            throw FieldProblem(.organizationMissing, field: "organization", "organization is missing")
         }
         let detailsObject = (object["details"] as? [String: Any]) ?? [:]
 
@@ -256,18 +263,18 @@ public enum JSONExchange {
 
         var barcodes: [Barcode] = []
         if let list = object["barcodes"], !(list is NSNull) {
-            guard let entries = list as? [[String: Any]] else { throw FieldProblem(reason: "barcodes must be a list of objects") }
+            guard let entries = list as? [[String: Any]] else { throw FieldProblem(.barcodesMalformed, field: "barcodes", "barcodes must be a list of objects") }
             for entry in entries {
                 guard let name = try string(entry, "symbology"), let symbology = Symbology(rawValue: name) else {
-                    throw FieldProblem(reason: "barcode symbology is missing or unknown")
+                    throw FieldProblem(.symbologyUnknown, field: "symbology", "barcode symbology is missing or unknown")
                 }
                 var bytes: Data?
                 if let encoded = try string(entry, "payloadBase64") {
-                    guard let decoded = Data(base64Encoded: encoded) else { throw FieldProblem(reason: "payloadBase64 is not base64") }
+                    guard let decoded = Data(base64Encoded: encoded) else { throw FieldProblem(.notBase64, field: "payloadBase64", "payloadBase64 is not base64") }
                     bytes = decoded
                 }
                 let hintName = try string(entry, "displayHint") ?? "none"
-                guard let hint = ExchangeNames.hint(named: hintName) else { throw FieldProblem(reason: "displayHint is unknown") }
+                guard let hint = ExchangeNames.hint(named: hintName) else { throw FieldProblem(.displayHintUnknown, field: "displayHint", "displayHint is unknown") }
                 barcodes.append(Barcode(id: makeID(), symbology: symbology, payloadString: try string(entry, "payload"),
                                         payloadBytes: bytes, displayHint: hint, isPrimary: try flag(entry, "primary"),
                                         label: try string(entry, "label")))
@@ -276,12 +283,12 @@ public enum JSONExchange {
 
         var color: UInt32?
         if let text = try string(object, "color") {
-            guard let parsed = ExchangeNames.color(from: text) else { throw FieldProblem(reason: "color must look like #RRGGBBAA") }
+            guard let parsed = ExchangeNames.color(from: text) else { throw FieldProblem(.colorInvalid, field: "color", "color must look like #RRGGBBAA") }
             color = parsed
         }
         var tagNames: [String] = []
         if let list = object["tags"], !(list is NSNull) {
-            guard let names = list as? [String] else { throw FieldProblem(reason: "tags must be a list of strings") }
+            guard let names = list as? [String] else { throw FieldProblem(.tagsMalformed, field: "tags", "tags must be a list of strings") }
             tagNames = names
         }
 
