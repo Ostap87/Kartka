@@ -109,6 +109,7 @@ offset size  field
 | Category / tag | `"cw/v1/cat"` or `"cw/v1/tag"` ‖ walletID ‖ id ‖ schema_v |
 | Wrapped DEK (sealed with `KEK_dek`) | `"cw/v1/dek"` ‖ walletID ‖ key_id(of wrapped DEK) ‖ purpose(1) ‖ key_version(u32 BE) ‖ root_id(16) ‖ root_generation(u32 BE) |
 | Attachment metadata | `"cw/v1/att-meta"` ‖ walletID ‖ attachmentID |
+| Attachment content (CWS1 stream, §4.3) | `"cw/v1/att"` ‖ walletID ‖ attachmentID — added 2026-12-23: the table had no context for the content stream; this is the value used in `TestVectors/crypto-v1.json` |
 
 Effect: moving a ciphertext to another row, item, part, wallet, or presenting it as a different schema version fails authentication.
 
@@ -150,6 +151,8 @@ K_f = HKDF-SHA256(ikm = DEK or backup key, salt = salt, info = "cw/v1/file-key")
 - **Never** derive a nonce from time, row IDs or counters under a long-lived key.
 
 ### 4.5 Test vectors
+
+**Status 2026-12-23:** `TestVectors/crypto-v1.json` exists. It is written by `TestVectors/generate-crypto-v1.js`, an implementation of §3.1, §4.1, §4.3, §5.3, §6.2 and §7.1 in Node.js built-in `crypto`, independent of any Swift code (owner authorization of 2026-12-23). The generator first checks itself against RFC 5869 A.1, GCM test case 14, RFC 4231 case 2 and three BIP-39 reference vectors, and refuses to write if one fails. The file lists the reading of the specification it had to choose where the text was not exact (`interpretations`); those must be confirmed or corrected before `CWCrypto` is written. Not covered: the `WrappedKey` CBOR structure of §4.2 (its `kdf_params` keys are not specified precisely enough) and the full backup payload. No Swift code has been compared with the file yet.
 
 Stage 1 delivers `TestVectors/crypto-v1.json`: for each format (CWE1, CWS1, wrapped DEK under `KEK_dek`, recovery: WRK ↔ 24 words → `root_id`, `KEK_dek`, backup header + MAC, wrong-phrase and wrong-generation cases), inputs (keys, nonces via injected RNG, plaintext, context) and expected bytes. The Swift test suite and (Stage 6) the TypeScript suite must both pass the same file. Plus RFC 5869 HKDF vectors, NIST GCM vectors (CAVP), and BIP-39 reference vectors (entropy ↔ mnemonic only).
 
@@ -358,6 +361,16 @@ SecAccessControlCreateWithFlags(
 - **Alternative (OQ-19):** `.biometryCurrentSet` OR passcode — invalidates biometric path when fingerprints/faces change (protects against an attacker who enrols their own face after learning the passcode). Because the passcode already grants enrolment, the security gain is small; usability cost is real.
 - No passcode on device ⇒ SE key with this ACL cannot be created ⇒ onboarding explains and stops (SEC-011). If the passcode is later removed, iOS discards the class keys of `…WhenPasscodeSetThisDeviceOnly` items [ARCH F-22], so `WRK⟨device⟩` becomes useless. The wallet then follows recovery path R-2 (§6.5): set a passcode, enter the phrase, re-enrol a new SE key. Onboarding text explains this. **[U]** That the database file stays readable after passcode removal is unverified and is a Stage 1 device check (F-24).
 
+### 8.1a "Protected by the iPhone lock only" mode (FR-118, ADR-009)
+
+Off by default. When the user turns it on (after device authentication and a warning):
+
+- `WRK⟨device⟩` is re-wrapped to a second Secure Enclave key created with `[.privateKeyUsage]` only (no `.userPresence`), still `kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly`. The first key and its wrap are deleted. Turning the mode off does the reverse.
+- The root key therefore still never leaves the device, is still unusable when the device is locked, on another device, in a backup, or after the passcode is removed. What changes: while the iPhone is unlocked, opening the app needs no further proof of presence.
+- Sensitive operations (FR-118 list) still call `LAContext.evaluatePolicy(.deviceOwnerAuthentication)`. **In this mode that check is a decision made by the app, not a property of the key**: code running as the app while the device is unlocked could skip it. In the default mode the key itself enforces presence.
+- Nothing is weakened for users who leave the mode off.
+- **[U]** That a Secure Enclave key without `.userPresence` and with this accessibility class behaves as described (usable only while unlocked, lost on passcode removal, never restored to another device) is taken from Apple's documentation of the accessibility classes and has not been run on a device (PENDING V-18). The mode must not ship before that check, and the spike gets a new case for it in its next revision.
+
 ### 8.2 Failure handling
 
 | Situation | Behavior |
@@ -451,4 +464,6 @@ Procedures: §6.6 (normative for the root and phrase) and ARCHITECTURE §10. Sec
 8. Memory zeroization in Swift is best effort.
 9. The future web app inherits the web's code-delivery trust problem (ARCHITECTURE §16).
 10. Imported boarding passes may be outdated; signature validity says nothing about current flight status.
-11. Password-protected exports are only as strong as the chosen password (PBKDF2, not memory-hard).
+11. Password-protected exports are only as strong as the chosen password (PBKDF2, not memory-hard). (Deferred to R3, SPEC FR-096.)
+12. **With "Protected by the iPhone lock only" turned on (FR-118), anyone holding the unlocked iPhone can open the wallet** and see card numbers and barcodes, as with Photos or Notes. PINs, the recovery phrase and exports still ask for Face ID or the passcode (RR-12).
+13. A card given to someone with "Share card" (FR-128), and a printed recovery sheet (FR-119), are outside the app's protection from that moment.

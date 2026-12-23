@@ -10,5 +10,6 @@
 | [ADR-006](ADR-006-minimum-ios-version.md) | Minimum iOS version: iOS 18.0 | Accepted |
 | [ADR-007](ADR-007-third-party-dependencies.md) | Third-party dependencies: zero by default; admission policy | Accepted |
 | [ADR-008](ADR-008-recovery-model.md) | Recovery model: the phrase encodes the root key (partly supersedes ADR-003) | Accepted (2026-11-07, with amendments a–c) |
+| [ADR-009](ADR-009-device-lock-only-mode.md) | Optional "protected by the iPhone lock only" mode (amends the access-control part of ADR-003/ADR-008) | Accepted as a product decision (2026-12-23); implementation gated by a device check |
 
 Format: Context · Problem · Alternatives · Decision · Rationale · Consequences. Status values: Proposed → Accepted (owner approval) → Amended/Superseded/Deprecated. ADRs are immutable once accepted. A change creates a new ADR that either supersedes the old one or amends it (adds to it without replacing it); the old ADR's status line links to the new one.

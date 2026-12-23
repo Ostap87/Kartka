@@ -17,8 +17,8 @@
 | `UUID` | RFC 9562 v4, random | bstr(16) |
 | `Instant` | UTC point in time, ms precision | uint (ms since Unix epoch) |
 | `LocalDate` | Calendar date without time zone | tstr `YYYY-MM-DD` |
-| `Text` | Unicode string, NFC-normalized on input, ≤ limit | tstr |
-| `Decimal` | Exact decimal | tstr canonical (`"12.50"`), never float |
+| `Text` | Unicode string, ≤ limit (characters, and 4 × limit UTF-8 bytes). Names, labels and notes are NFC-normalized on input. **Codes are never normalized or changed in any way:** `cardNumber`, barcode `payloadString`, `promoCode`, `pin`, `membershipID` and a receipt's `qrText` are stored byte for byte as entered or decoded (FR-042) | tstr |
+| `Decimal` | Exact decimal, at most 38 digits | tstr canonical: no exponent, no trailing fraction zeros (`"12.5"`, `"200"`); never float. Readers accept `"12.50"` |
 | `Currency` | ISO 4217 alpha code | tstr(3) |
 | `RGBA` | sRGB color | uint32 |
 | `Bytes` | Raw binary | bstr |
@@ -55,16 +55,16 @@ Field numbers (`#`) are the CBOR map keys; they are **never reused**. Removing a
 | 4 | `colorRGBA` | RGBA | no | H | S1 | default derived from organization hash |
 | 5 | `categoryID` | UUID | yes | H | S1 | must reference existing category, else nil |
 | 6 | `tagIDs` | [UUID] ≤ 20 | no (empty) | H | S1 | unique |
-| 7 | `isFavorite` | Bool | no | H | S1 | |
+| 7 | `isFavorite` | Bool | no | H | S1 | **Reserved.** Favorites were withdrawn (SPEC FR-004); always written `false`, ignored on read |
 | 8 | `pinnedRank` | uint16 | yes | H | S1 | nil = not pinned; ≤ 8 pinned |
-| 9 | `customRank` | Text (fractional index, base-62) | no | H | S1 | lexicographic order; insert-between without renumbering |
+| 9 | `customRank` | Text (fractional index, base-62) | yes | H | S1 | lexicographic order; insert-between without renumbering; absent until the user reorders |
 | 10 | `expiresOn` | LocalDate | yes | H | S1 | ≥ `purchasedOn` if both |
 | 11 | `createdAt` | Instant | no | H | S1 | |
 | 12 | `updatedAt` | Instant | no | H | S1 | ≥ createdAt |
 | 13 | `lastUsedAt` | Instant | yes | H | S1 | set on Checkout Mode open |
 | 14 | `archivedAt` | Instant | yes | H | S1 | |
 | 15 | `deletedAt` | Instant | yes | H | S1 | Recently Deleted; purge after 30 days |
-| 16 | `numberSuffix` | Text ≤ 6 | yes | H | **S1 (deliberate)** | last 4–6 chars of normalized primary number; enables search without body decryption. Documented leakage into header |
+| 16 | `numberSuffix` | Text = 4 | yes | H | **S1 (deliberate)** | last 4 characters of the normalized primary number, only when that number has at least 8 characters; enables search without body decryption. Documented leakage into header |
 | 17 | `searchTokens` | — | — | — | — | **not stored**; computed in memory |
 | 18 | `thumbnailAttachmentID` | UUID | yes | H | S1 | |
 | 30 | `cardNumber` | Text ≤ 128 | yes | B | S2 | stored exactly as entered/decoded |
@@ -203,7 +203,10 @@ A receipt is its own record type, not a `WalletItem` kind: it has no barcode to 
   - #4 `colorRGBA`, #8 `pinnedRank`, #9 `customRank` and #18 are written only when set; an absent colour means the default derived from the organization.
   - #16 `numberSuffix` is the last **4** characters of the normalized primary number and is written only when that number has at least 8 characters. It is recomputed on every write and ignored on read.
   - Gift card `balanceHistory` is details field #5 (written when not empty).
-  - Not yet written: #37 `conflicts` (Stage 4) and the boarding pass fields other than #13 and #14 (Stage 2).
+  - Not yet written: #37 `conflicts` (Stage 4), the boarding pass fields other than #13 and #14 (Stage 2), and the loyalty points balance of SPEC FR-039 (loyalty details field #1 `pointsBalance` Decimal and #2 `pointsHistory`, assigned 2026-12-23).
+  - A header can be read alone (`ItemRecordCodec.decodeHeader`), and the PIN alone (`decodePIN`). Listing and search use `ItemHeader` only.
+  - The encoder refuses anything the decoder would refuse: a part larger than 1 MiB, an amount that is not a number or has more than 38 digits.
+  - Instants are whole milliseconds; code rounds a date (`Date.roundedToMilliseconds`) where it enters the model.
 
 ## 8. SQLite schema (v1)
 
@@ -319,7 +322,8 @@ UTF-8 (BOM accepted on import, written on export for Excel compatibility), RFC 4
 `kind, organization, display_name, card_number, barcode_format, barcode_value, category, tags (semicolon-separated), favorite (true/false), notes, expires_on (YYYY-MM-DD), balance, currency, pin, promo_code, coupon_title, member_name, membership_id`
 
 - Import: per-column mapping UI; `barcode_format` accepts names in §3.2 plus common aliases (`EAN13`, `EAN-13`, `UPC-A`→ean13+upcA hint, `CODE_128`, `QR_CODE`).
-- Export: values beginning with `=`, `+`, `-`, `@`, tab, CR are prefixed with `'` to prevent spreadsheet formula injection (T-15) — **except** `card_number`/`barcode_value`, which are written as-is but always quoted (a leading `+`/`-` there is preserved; a warning is placed in the export notes).
+- Export: values beginning with `=`, `+`, `-`, `@`, tab, CR are prefixed with `'` to prevent spreadsheet formula injection (T-15) — **except** the code columns `card_number`, `barcode_value`, `pin`, `promo_code` and `membership_id`, which are written as-is but always quoted (a leading `+`/`-`/`=`/`@` there is preserved, because changing one character makes a code useless; a warning is placed in the export notes and on the export screen).
+- Import, JSON and CSV: every imported item gets a **new** `itemID`. The `id` in a JSON file is kept only as `originalID` for the review screen; an entry that repeats an `id` already seen in the same file is rejected. An import therefore can never overwrite an existing item, and the duplicate check (FR-083) always runs.
 
 ### 9.3 Encrypted formats
 

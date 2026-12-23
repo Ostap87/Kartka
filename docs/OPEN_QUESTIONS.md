@@ -19,7 +19,7 @@ Summary (by priority):
 | OQ-15 | GRDB vs thin SQLite wrapper | P1 (Stage 1) | Thin wrapper | No (engineering) |
 | OQ-16 | Data Matrix rendering approach | P1 (Stage 1 spike) | Core Image test first, else zxing-cpp | Yes if dependency |
 | OQ-19 | Strict biometrics option | P1 (Stage 1) | `.userPresence` default, no strict mode in 1.0 | Yes |
-| OQ-21 | Allow disabling app lock | P1 (Stage 1) | No | Yes |
+| OQ-21 | Allow disabling app lock | P1 (Stage 1) | **Decided 2026-12-23:** yes, as an opt-in "Protected by the iPhone lock only" mode, off by default (FR-118, ADR-009, RR-12); gated by PENDING V-18 | Yes |
 | OQ-20 | Wipe after N failed unlocks | P1 (Stage 1) | No | Yes |
 | OQ-06 | Include ciphertext wallet in device backups | P1 (Stage 1) | Include | Yes |
 | OQ-09 | Bundled brand logos | P1 (Stage 1) | No | Yes |
@@ -150,7 +150,8 @@ Summary (by priority):
 - **Recommended:** No — iOS already throttles passcode attempts; app-level wipe enables malicious data destruction (T-24). **Approval:** Yes.
 
 ### OQ-21 — Allow users to turn off the app lock
-- **Recommended:** No in 1.0 (keys must be SE-unwrapped anyway; "no lock" would require storing WRK without user presence, weakening T-01/T-03). Offer longest timeout 15 min. **Approval:** Yes.
+- **Earlier recommendation:** No in 1.0 (keys must be SE-unwrapped anyway; "no lock" would require storing WRK without user presence, weakening T-01/T-03). Offer longest timeout 15 min.
+- **Decision (owner, 2026-12-23, REVIEW R-10):** allow it as an explicit opt-in, off by default. The root key stays device-bound and passcode-bound; only the extra presence check on opening the app is dropped. PIN reveal, the phrase, exports and destructive actions keep device authentication. Design in ADR-009 and SECURITY §8.1a; residual risk RR-12; platform behaviour unverified until PENDING V-18, and the mode does not ship before that.
 
 ### OQ-22 — Open source / source-available
 - **Why:** strongest mitigation for "trust us" (T-26) and a differentiator for P3 users; affects licensing of all code from the first commit.

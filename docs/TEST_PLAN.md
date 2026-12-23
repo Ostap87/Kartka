@@ -78,7 +78,7 @@ Launch arguments enable a test mode: in-memory software key store (no SE), seede
 | UI-06 | Edit card | All fields; undo; updatedAt changes |
 | UI-07 | Display barcode | **Interaction count from launch ≤ 2** for pinned (AC-107); brightness controller called; number shown |
 | UI-08 | Search | uk/en queries, diacritics, number suffix; latency signpost |
-| UI-09 | Favorite & pin | Pin limit 8, ordering, persistence across relaunch |
+| UI-09 | Pin | Pin limit 8, ordering, persistence across relaunch (favorites were withdrawn, FR-004) |
 | UI-10 | Delete card | Confirmation, undo toast, Recently Deleted restore, purge |
 | UI-11 | Import cards | CSV with mapping, duplicates (merge/skip/keep both), error summary |
 | UI-12 | Export backup | Backup created, file present, last-backup timestamp shown |

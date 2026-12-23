@@ -11,7 +11,8 @@
 | Path | What it is |
 |---|---|
 | [`docs/HANDOFF.md`](docs/HANDOFF.md) | **Start here to continue the project**: full state, decisions, rules, evidence and next steps, with a prompt for a new AI session |
-| [`docs/REVIEW-2026-12-23.md`](docs/REVIEW-2026-12-23.md) | Product, architecture and code review of 2026-12-23: what to change, add, remove and prepare (recommendations awaiting the owner) |
+| [`docs/REVIEW-2026-12-23.md`](docs/REVIEW-2026-12-23.md) | Product, architecture and code review of 2026-12-23, with the owner's decisions and what was done (§0) |
+| [`TestVectors/`](TestVectors/) | Crypto test vectors for the formats of `docs/SECURITY.md` and their generator (Node.js, independent of the Swift code). Test values only |
 | [`CLAUDE.md`](CLAUDE.md) | Engineering rules, current stage, approval gates |
 | [`docs/SPEC.md`](docs/SPEC.md) | Requirements, user journeys, acceptance criteria |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Modules, persistence, barcodes, crypto, sync, verified platform facts |

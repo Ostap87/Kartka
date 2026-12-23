@@ -2,7 +2,9 @@
 
 Everything that has been built or decided but **not yet verified**, grouped by what is needed to verify it. Update this file whenever something is added, verified or dropped. When an item is verified, move it to the bottom table with the evidence.
 
-Last updated: 2026-12-05.
+Last updated: 2026-12-23.
+
+> **CI is not running (2026-12-23).** GitHub refused the "Packages test" run for commit `cfdd92c` with: "The job was not started because recent account payments have failed or your spending limit needs to be increased." Only the account owner can fix this (GitHub → Settings → Billing & plans). Until a run succeeds, **the code-review fixes C-01…C-13 (commit `cfdd92c`) are not compiled and not tested**; the last verified commit is `852d9b7`.
 
 ## 1. Needs a Mac with Xcode (or a paid developer account with TestFlight) and iPhones
 
@@ -25,6 +27,11 @@ Last updated: 2026-12-05.
 | V-15 | A `.pkpass` signature is checked with PassKit (`PKPass(data:)`) and the result is shown to the user. `PKPassFile` reads `pass.json` only and does not check `manifest.json` or `signature` | Valid and tampered pass fixtures on a device or Simulator (TEST_PLAN pkpass row) | FR-034 import of boarding passes, T-16 |
 | V-16 | The in-memory ZIP reader with real passes from airlines and with the malicious-file corpus under a memory limit (AC-202). CI covers hand-made hostile archives and single-byte damage of one small archive only | Device or Simulator run with Instruments | T-15 |
 | V-17 | Receipt archive: on-device text recognition of dates and totals on real Ukrainian thermal receipts (faded, crumpled, long); the image size per page needed to read the smallest print; capture of long receipts in parts | Device test with a set of real receipts | FR-151, FR-155, OQ-30. `ReceiptTextScanner` is tested with synthetic text only |
+| V-18 | "Protected by the iPhone lock only" mode (FR-118, ADR-009): a Secure Enclave key created with `[.privateKeyUsage]` and no `.userPresence`, accessibility `WhenPasscodeSetThisDeviceOnly`, is usable only while the device is unlocked, is lost when the passcode is removed, and is not restored to another device | New spike case in the next PasscodeProbe revision, on a device | FR-118 must not ship before this |
+| V-19 | What `String.folding(options: .diacriticInsensitive, locale: uk)` does to й, ї, є, ґ on iOS (the specification no longer relies on it, FR-007) | A unit test on an Apple platform | L10N-004 |
+| V-20 | Which local notification requests iOS keeps when more than 64 are added (sources disagree), and that rebuilding the schedule on launch is enough | Device test | FR-127 |
+| V-21 | iOS 18 Control Center / Action Button controls and App Intents that open the app on a chosen card without storing card data outside the app | Device test | FR-123 |
+| V-22 | Whether iOS or the printer keeps a copy of a printed page (print preview cache, AirPrint) | Document check and device test | FR-119, RR-14 |
 
 Available now: one iPhone 13 Pro Max (personal device). With it and a Mac or TestFlight, everything above except V-03's second-device part and the old-device timing in V-13 can be done. S-2…S-5 turn the passcode off (Apple Pay cards are removed) and S-8 erases the phone.
 
@@ -49,6 +56,7 @@ Available now: one iPhone 13 Pro Max (personal device). With it and a Mac or Tes
 | D-06 | License choice (OQ-22) | Until chosen, all rights are reserved |
 | D-07 | Whether a photo or copy of a receipt is accepted for returns, exchanges and warranty claims (Ukraine first, then the EU) | Not checked against the law or shop practice; the app must not promise it (FR-163) |
 | D-08 | Format and content of QR codes printed on fiscal receipts | Not checked against a primary source; FR-158 only stores the text |
+| D-09 | Using shop names (word marks, no logos) in a built-in list to identify the shop of a card (FR-029) | Not checked with a lawyer or against App Review 5.2; the list ships only after the check |
 
 ## 4. Needs an owner decision
 
@@ -56,9 +64,12 @@ Available now: one iPhone 13 Pro Max (personal device). With it and a Mac or Tes
 |---|---|
 | O-01 | Accept residual risk RR-10 (a displayed contact QR can be photographed) |
 | O-02 | Acceptance review of spike revision 3.2 (revision 3.1 was the last one formally accepted) |
-| O-03 | P1 open questions for Stage 1 in `docs/OPEN_QUESTIONS.md` (for example OQ-06, OQ-19, OQ-20, OQ-21) |
+| O-03 | P1 open questions for Stage 1 in `docs/OPEN_QUESTIONS.md` (for example OQ-06, OQ-19, OQ-20). OQ-21 was decided on 2026-12-23 |
 | O-04 | DEFLATE for `.pkpass` is decoded by in-house pure-Swift code (`Inflate.swift`, about 200 lines, compared with zlib output in CI). ADR-007 named the reader as in-house and noted that Apple `Compression` can decode raw DEFLATE. Decide: keep the pure-Swift decoder (runs in Linux CI, one code path), or switch to `Compression` on device and keep the Swift decoder for tests only |
 | O-05 | Receipt archive (OQ-30; stage decided: Stage 2): own section or mixed with cards, handling of the receipt QR code, residual risk RR-11 |
+| O-06 | Database layout before `CWPersistence` is written: one `records` table for items, receipts and contact cards, and attachments that are not tied to `items` by a foreign key (REVIEW A-03) |
+| O-07 | Add a macOS job that runs the package tests on an Apple platform (REVIEW A-09). It uses paid macOS minutes on a private repository |
+| O-08 | Confirm or correct the readings of SECURITY.md listed under `interpretations` in `TestVectors/crypto-v1.json` |
 
 ## 5. Verified so far (with evidence)
 

@@ -53,22 +53,50 @@ Non-goals for 1.0: payment cards, NFC, Apple Pay, retailer integrations, any ser
 
 ## 5. Functional requirements
 
+### 5.0 Scope decisions of 2026-12-23
+
+The owner accepted the product recommendations of [REVIEW-2026-12-23.md](REVIEW-2026-12-23.md) §1. The rows below are changed accordingly; a withdrawn requirement keeps its number, which is never reused.
+
+| Decision | Effect in this document |
+|---|---|
+| R-01 Stage 1 is delivered in two slices, the second about one day after the first | **Slice 1a:** loyalty card only; camera scan and manual entry; EAN-13/UPC-A, EAN-8, Code 128, Code 39, QR; Checkout Mode; list, search, pinned, recent; app lock, encryption, recovery phrase; uk + en. **Slice 1b:** every other R1 requirement. Nothing is removed; the acceptance criteria are split the same way |
+| R-02 Favorites dropped | FR-004 withdrawn, FR-006 |
+| R-03 Categories only in 1.0 | FR-026 (tags stay in the data model, no tag screens until R3) |
+| R-04 One layout in 1.0 | FR-001 (list; the grid is R3) |
+| R-05 Undo instead of a confirmation dialog | FR-022 |
+| R-06 `.cwexport` deferred | FR-096 |
+| R-07 Auto-archive off by default | FR-012 |
+| R-08 One alternate barcode in the 1.0 screens | FR-027 |
+| R-09 Recovery phrase after the first card | FR-110 |
+| R-10 Optional "protected by the iPhone lock only" mode | FR-118, ADR-009, THREAT_MODEL RR-12 |
+| R-11 Open a card from outside the app | FR-123 moved to R1 |
+| R-12 Search folding that is safe for Ukrainian | FR-007, L10N-004 |
+| R-13 Limit on scheduled reminders | FR-127 |
+| R-17 Dependencies | NFR-041 |
+| R-18 Check-digit hint on manual entry | FR-047 |
+| R-20 Share one card | FR-128 |
+| R-21 Printable recovery sheet | FR-119 |
+| R-22 Built-in list of shop names, no logos | FR-029 |
+| R-23 Points balance on a loyalty card | FR-039 |
+| R-24 Backup health screen | FR-129 |
+| R-25 Contact card and receipt archive do not block 1.0 | §5.12a and §5.12b stay in Stage 2; if Stage 2 runs long, 1.0 ships without them and they follow in 1.1 |
+
 ### 5.1 Wallet and home screen
 
 | ID | Requirement | Rel |
 |---|---|---|
-| FR-001 | The home screen MUST show all non-archived wallet items in a grid view and a list view; the choice persists. | R1 |
+| FR-001 | The home screen MUST show all non-archived wallet items in a list of coloured tiles. A grid view is added in R3 (decision R-04); the data and the tile design MUST NOT prevent it. | R1 |
 | FR-002 | The home screen MUST show a "Pinned" section (max 8 items, user-ordered) above all other content when any item is pinned. | R1 |
 | FR-003 | The home screen MUST provide a "Recent" section showing the last 6 items opened in Checkout Mode, togglable in Settings. | R1 |
-| FR-004 | Users MUST be able to mark/unmark an item as favorite; a "Favorites" filter MUST exist. | R1 |
+| FR-004 | **Withdrawn 2026-12-23 (decision R-02).** There is no separate "favorite" mark: Pinned (FR-002) and Recent (FR-003) cover it. Record field #7 `isFavorite` stays reserved and is written as `false`. | — |
 | FR-005 | Sort options MUST include: recently used, recently added, alphabetical (locale-aware collation), expiration date (soonest first, no-expiry last), custom order. | R1 |
-| FR-006 | Filters MUST include: item type, category, tag, favorites, expired/active, used/unused coupons. Filters combine with AND. | R1 |
-| FR-007 | Search MUST match store/organization name, card name, tags, category, notes (opt-in), and card-number suffix (last 4+ digits), case- and diacritic-insensitive, including Ukrainian Cyrillic. | R1 |
+| FR-006 | Filters MUST include: item type, category, expired/active, used/unused coupons. Filters combine with AND. A tag filter is added with the tag screens (R3, FR-026). | R1 |
+| FR-007 | Search MUST match store/organization name, card name, category, tags (when present), notes (opt-in), and card-number suffix (last 4+ digits). Matching ignores case. It ignores diacritics **for Latin letters only** (é = e). It MUST NOT fold Cyrillic letters: in Ukrainian **й**, **ї**, **є**, **ґ** are letters of their own, and removing "diacritics" would make ї equal і and й equal и. The apostrophe forms `'`, `’` and `ʼ` are treated as the same character. The exact behaviour of the platform folding with a Ukrainian locale is unverified (PENDING V-19), so the rule is implemented and tested in `CWDomain`, not delegated to the platform. | R1 |
 | FR-008 | Search results MUST update as the user types with latency per NFR-013. | R1 |
 | FR-009 | The add action MUST be reachable from the home screen in one tap and offer: Scan, From Photo, Enter Manually, Import File. | R1 |
 | FR-010 | The home screen MUST remain responsive with 5,000 items (scale target; see NFR-015). | R1 |
 | FR-011 | Custom ordering MUST be editable by drag-and-drop in list view; order persists. | R1 |
-| FR-012 | Expired items and used coupons MUST be visually distinguished and MAY be auto-moved to an "Archive" view (setting, default on). | R1 |
+| FR-012 | Expired items and used coupons MUST be visually distinguished (an "Expired" / "Used" badge) and are listed after the active ones. They MAY be moved automatically to an "Archive" view; this setting is **off by default** (decision R-07), because a card that leaves the list by itself looks like lost data and many "expired" loyalty cards still work. | R1 |
 
 ### 5.2 Card management
 
@@ -76,13 +104,14 @@ Non-goals for 1.0: payment cards, NFC, Apple Pay, retailer integrations, any ser
 |---|---|---|
 | FR-020 | Users MUST be able to create every item type manually. | R1 |
 | FR-021 | Users MUST be able to edit every user-editable field of every item type. | R1 |
-| FR-022 | Deleting an item MUST require confirmation and MUST move it to "Recently Deleted" for 30 days, with Restore and Delete Now. | R1 |
+| FR-022 | Deleting one item MUST NOT ask for confirmation: it moves the item to "Recently Deleted" for 30 days and offers Undo (FR-023). "Recently Deleted" offers Restore and Delete Now. Delete Now and every deletion of several items at once MUST require confirmation. (Decision R-05.) | R1 |
 | FR-023 | Undo MUST be offered for 5 s after delete, archive, mark-as-used (snackbar/toast), in addition to Recently Deleted. | R1 |
 | FR-024 | Users MUST be able to duplicate an item; the duplicate gets a new identifier and the suffix " (copy)" in its display name. | R1 |
 | FR-025 | Users MUST be able to set item color (palette of 16 + custom), and a front image and optional back image. | R1 |
-| FR-026 | Users MUST be able to assign one category and any number of tags per item. Categories are user-manageable; a default set is provided (Groceries, Fashion, Pharmacy, Fuel, Electronics, Restaurants, Travel, Entertainment, Other). | R1 |
-| FR-027 | An item MAY hold up to 5 barcode records; exactly one is primary and is shown first in Checkout Mode; users can swipe between barcodes. | R1 |
+| FR-026 | Users MUST be able to assign one category per item. Categories are user-manageable; a default set is provided (Groceries, Fashion, Pharmacy, Fuel, Electronics, Restaurants, Travel, Entertainment, Other). Tags stay in the data model (`tagIDs`) and in import/export, but there are no tag screens in 1.0 (decision R-03); they are R3. | R1 |
+| FR-027 | An item MAY hold up to 5 barcode records in the data model; exactly one is primary and is shown first in Checkout Mode. The 1.0 screens let the user add and show the primary barcode and **one** alternate (decision R-08); more are kept if they arrive by import and are shown as a plain list in Details. | R1 |
 | FR-028 | The store logo MUST be user-provided (photo/crop) or a generated monogram. **⚠ Challenge:** no bundled third-party brand logos in R1 — trademark risk under App Review 5.2 and install-size impact (RISK-08, OQ-09). | R1 |
+| FR-029 | The add screen MAY offer a short built-in list of common shop names with a tile colour and the barcode type the shop usually prints, so a card can be added with fewer taps. Names only: no logos, no claim of partnership (FR-028). **⚠ Not legally checked:** a shop name is a trademark used here only to identify the shop; the list ships only after the check in PENDING D-09. The list is a small data file, updated with the app, never fetched. (Decision R-22.) | R1 (1b) |
 
 ### 5.3 Item types and fields
 
@@ -104,6 +133,7 @@ Common fields: id, type, organization, display name, notes, color, images, categ
 | FR-036 | Gift card balance updates MUST be manual; each update is recorded in a local balance history (date, old, new, note). | R1 |
 | FR-037 | Coupons MUST support "Mark as used"; single-use coupons marked used move to Archive. | R1 |
 | FR-038 | Boarding pass detail MUST show a persistent notice: "Information may be outdated — check with the airline." Times are shown in the departure airport's time zone when it is present in the pass. | R1 |
+| FR-039 | A loyalty card MAY carry a points balance typed by the user (a plain decimal number, no currency), with the same manual history as a gift card balance (FR-036). Nothing is fetched from the shop. (Decision R-23.) | R1 (1b) |
 
 ### 5.4 Barcode scanning
 
@@ -116,7 +146,7 @@ Common fields: id, type, organization, display name, notes, color, images, categ
 | FR-044 | The user MUST be able to correct a recognized value and change its symbology before saving. | R1 |
 | FR-045 | When a frame contains several barcodes the scanner MUST let the user pick one (tap highlight). | R1 |
 | FR-046 | Unsupported symbologies MUST produce a clear message naming the detected format (if known) and offer manual entry. | R1 |
-| FR-047 | A manual-entry path MUST exist for every supported symbology with live format validation. | R1 |
+| FR-047 | A manual-entry path MUST exist for every supported symbology with live format validation. When only the check digit is wrong, the screen SHOULD say which last digit the other digits call for ("the last digit should be 7 if the rest is right"), without changing what the user typed (decision R-18). | R1 |
 | FR-048 | If the device does not support the primary scanner (see ARCHITECTURE §6.2), the app MUST fall back to the AVFoundation scanner transparently. | R1 |
 | FR-049 | Scanning MUST NOT require network access and MUST NOT request location. | R1 |
 
@@ -173,7 +203,7 @@ Common fields: id, type, organization, display name, notes, color, images, categ
 | FR-093 | Import of competitor exports ONLY where a real export format is verified (OQ-08). No reverse-engineering of private databases. | R1 if available |
 | FR-094 | Every import MUST show a preview with field mapping (CSV), per-row validation status, and duplicate status before committing. | R1 |
 | FR-095 | Import MUST be transactional: either all accepted rows commit or none; rows the user excluded or that failed validation are reported in an import summary. | R1 |
-| FR-096 | Export: single item, selection, full wallet — formats: encrypted backup (`.cwbackup`), password-protected export (`.cwexport`), plaintext JSON, plaintext CSV. | R1 (Stage 2) |
+| FR-096 | Export: single item, selection, full wallet — formats: encrypted backup (`.cwbackup`), plaintext JSON, plaintext CSV. The password-protected export (`.cwexport`) is deferred to R3 (decision R-06): it would add a second encrypted format and a weak-password risk for little benefit in 1.0. | R1 (Stage 2) |
 | FR-097 | Plaintext exports MUST require device authentication and an explicit warning confirmation; PINs are excluded unless the user ticks "Include PINs". | R1 |
 | FR-098 | Import size limits: file ≤ 50 MB, ≤ 10,000 rows, pkpass ≤ 10 MB uncompressed total with per-entry limits (malicious-file defense, see THREAT_MODEL T-15). | R1 |
 
@@ -193,26 +223,31 @@ Common fields: id, type, organization, display name, notes, color, images, categ
 
 | ID | Requirement | Rel |
 |---|---|---|
-| FR-110 | First launch MUST run onboarding: value proposition → create wallet (generates keys) → **recovery phrase display and confirmation** → enable Face ID/Touch ID → storage choice (R1: "On this iPhone" only; others shown as "coming later" or hidden — OQ-05). | R1 |
+| FR-110 | First launch MUST run onboarding: value proposition → create wallet (generates keys, no ceremony) → enable Face ID/Touch ID → add the first card. **The recovery phrase is shown after the first card is saved** ("You now have something to lose"), not before (decision R-09): the root key exists from the first second either way, and a person with nothing stored yet has no reason to write 24 words down. The rules of FR-111 apply from that moment. Storage choice in R1 is "On this iPhone" only (OQ-05). | R1 |
 | FR-111 | **⚠ Challenge:** recovery-phrase confirmation MAY be deferred ("Remind me later") but the app MUST then show a persistent, dismissible-per-session banner and block creating backups until confirmed (because the phrase is the only key to a backup file). Rationale: forcing a 24-word ceremony before first use harms activation; decision OQ-03. | R1 |
-| FR-112 | App lock with timeouts: Immediately, 30 s, 1 min, 5 min, 15 min (default: 1 min). | R1 |
+| FR-112 | App lock with timeouts: Immediately, 30 s, 1 min, 5 min, 15 min (default: 1 min). The lock is on by default; FR-118 describes the one way to relax it. | R1 |
 | FR-113 | Unlock via Face ID / Touch ID with device passcode fallback; if biometrics and passcode are unavailable, the app MUST explain that a device passcode is required (see SEC-011). | R1 |
 | FR-114 | Restore wallet from recovery phrase + backup on a clean install ("I already have a wallet"). | R1 |
 | FR-115 | Settings → Data: delete selected items, clear a category, Delete All Data (re-auth + typed confirmation), Reset App (deletes data, keys, caches, settings, Spotlight entries). | R1 |
 | FR-116 | Settings → Security: show recovery phrase again (requires device auth; reconstructed from the root key, never read from storage), replace recovery phrase (creates a new root key and phrase, requires confirmation before it takes effect, re-encrypts data in the background; the old phrase stops opening this wallet but **older backup files and iPhone device backups** still open with it). Before confirmation the screen MUST state: new backups use the new phrase; existing `.cwbackup` files may still require the previous phrase; existing iPhone device backups may also contain data protected by the previous key; the user should create a new backup; the app cannot guarantee that earlier device backups no longer hold recoverable old key material (exact wording: SECURITY §6.6). After commit it MUST offer "Create backup now". The UI MUST NOT imply that replacement revokes old backups. | R1 |
 | FR-117 | When the device key is unavailable (passcode removed, device erased/restored, migration), the app MUST offer phrase recovery of the local database (SECURITY §6.5 R-2/R-3) and require a device passcode before opening the wallet. | R1 |
+| FR-118 | Settings → Security MAY offer **"Protected by the iPhone lock only"** (off by default; decision R-10, [ADR-009](ADR/ADR-009-device-lock-only-mode.md)). When it is on, the app opens without its own Face ID / passcode step. Turning it on requires device authentication and a warning that anyone holding the unlocked iPhone can open the wallet. Still requiring device authentication every time, in either mode: revealing a PIN (FR-035), showing or replacing the recovery phrase (FR-116), the printable sheet (FR-119), plaintext export and share (FR-097, FR-128, FR-160), Delete All Data and Reset (FR-115), and turning this mode on or off. Data at rest stays encrypted and tied to this device and its passcode in both modes. Whether the platform behaves as ADR-009 assumes is unverified (PENDING V-18); the mode MUST NOT ship before that check. | R1 (1b) |
+| FR-119 | Settings → Security MAY produce a printable recovery sheet: the 24 words, the date and the wallet name, for the system print dialog only. It requires device authentication and a warning that the printed page opens the wallet together with any copy of its data (RR-9). The sheet is never saved as a file by the app and is not offered to the share sheet. (Decision R-21, THREAT_MODEL RR-14.) | R1 (Stage 2) |
 
 ### 5.12 Reminders and integrations
 
 | ID | Requirement | Rel |
 |---|---|---|
-| FR-120 | Local notifications for coupon/gift card/membership expiration: default 3 days before at 09:00 local, configurable per item and globally; no server. Notification body MUST NOT contain card numbers or PINs. | R1 |
+| FR-120 | Local notifications for coupon/gift card/membership expiration: default 3 days before at 09:00 local, configurable per item and globally; no server. Notification body MUST NOT contain card numbers or PINs. Scheduling follows FR-127. | R1 |
 | FR-121 | Boarding pass departure reminder (default 3 h before) where departure time is known. | R1 (Stage 2) |
 | FR-122 | Spotlight indexing of display name, organization and category only; off-switch in Settings removes all indexed entries. | R3 |
-| FR-123 | App Intents / Siri "Show my [organization] card" — opens the app, requires unlock, then Checkout Mode. | R3 |
+| FR-123 | App Intents / Shortcuts "Show my [organization] card" and a Control Center / Action Button control that opens a chosen card: both only launch the app, which unlocks as usual and then shows Checkout Mode. No card data is stored outside the app for them; the list of names offered to the system is the same data Spotlight may see (FR-122) and has the same off-switch. Moved from R3 to R1 (decision R-11), because it gives most of the speed of a widget without decrypted data outside the app. Details of iOS 18 controls are unverified (PENDING V-21). | R1 (1b) |
 | FR-124 | Nearby store suggestions (opt-in, user-defined locations, on-device, region monitoring limits). | F |
 | FR-125 | AirDrop / QR encrypted transfer. | R3 |
 | FR-126 | Apple Wallet export of user-created cards (server-side signing). | F (Stage 5, gated by OQ-10) |
+| FR-127 | iOS keeps at most 64 pending local notification requests per app, and gives no error for the rest. The app MUST therefore schedule only the soonest reminders (at most 60, across cards and receipts) and MUST rebuild the schedule on every launch and after every change that affects a reminder. Which reminders are chosen is pure logic in `CWDomain`, tested without a device. (Decision R-13.) | R1 |
+| FR-128 | The user MAY give one loyalty or membership card to another person: as a QR code on screen that another copy of Kartka scans, or as a `kartka-export` JSON file through the share sheet. It is a one-time **plaintext** copy, so it requires device authentication and a warning (as FR-097). PINs are never included. Gift cards and coupons carry value, so sharing one needs a second, explicit confirmation. The receiver sees the preview and duplicate check of any import (FR-094). This is not group sharing (FR-134) and not the encrypted transfer of FR-125. (Decision R-20, THREAT_MODEL RR-13.) | R1 (Stage 2) |
+| FR-129 | Settings → Backup MUST show the state of the user's safety net in one place: whether the recovery phrase is confirmed, the date of the last `.cwbackup`, whether the iPhone's own backup includes the wallet (OQ-06), and a "Check a backup" action that runs the whole validation of SECURITY §7.2 on a chosen file **without** restoring it. (Decision R-24; extends FR-104.) | R1 (Stage 2) |
 
 ### 5.12a My contact card (owner idea, 2026-11-23; scheduled for Stage 2)
 
@@ -312,7 +347,7 @@ Measured on the **reference low-end device** (oldest iPhone supported by the min
 | ID | Requirement |
 |---|---|
 | NFR-040 | Business logic MUST live in Swift packages with no SwiftUI import (testable on macOS host). |
-| NFR-041 | Third-party dependencies require an ADR (see ADR-007). R1 target: ≤ 2. |
+| NFR-041 | Third-party dependencies: **zero**, except what an accepted ADR admits (ADR-007). |
 | NFR-042 | Unit test line coverage: Domain, Crypto, Persistence, ImportExport ≥ 85%; overall ≥ 70%. Coverage is a floor, not a goal. |
 | NFR-043 | Swift 6 language mode with strict concurrency checking enabled; zero warnings policy in CI. |
 
@@ -397,7 +432,7 @@ Single `NavigationStack` root; Add, Edit, Import, Restore are sheets; Checkout M
 | L10N-001 | Languages at R1: Ukrainian (uk) and English (en). Base development language: English. |
 | L10N-002 | All user-facing strings in String Catalogs (`.xcstrings`), including plurals (Ukrainian one/few/many/other). Lint rule rejects string literals in `Text(...)` that are not `LocalizedStringKey`/`LocalizedStringResource`. |
 | L10N-003 | Dates, numbers, currencies via `FormatStyle` with the user's locale; currency per item uses ISO 4217 code. |
-| L10N-004 | Search uses locale-aware, case- and diacritic-insensitive folding (`String.folding(options: [.caseInsensitive, .diacriticInsensitive], locale:)`). |
+| L10N-004 | Search folding follows FR-007: case-insensitive for every script, diacritic-insensitive for Latin letters only, never for Cyrillic. The platform call `String.folding(options: [.caseInsensitive, .diacriticInsensitive], locale:)` MUST NOT be applied to Cyrillic text. |
 | L10N-005 | Pseudo-localization (double-length) run in UI tests to catch truncation. |
 | L10N-006 | Privacy policy and App Store metadata in both languages. |
 

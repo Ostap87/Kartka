@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Purpose | One file that lets a person or any AI model (Claude, GPT or another) continue this project with nothing lost: what the product is, every decision and rule, what exists, what has been verified and how, and what to do next |
-| State described | Code: repository `main` at commit `852d9b7` (2026-12-05). Written 2026-12-02; receipt archive added 2026-12-05 |
+| State described | Repository `main` on 2026-12-23. **Last commit verified by CI: `852d9b7`.** Later code (`cfdd92c`, review fixes) is not compiled or tested because CI did not run (§9). Written 2026-12-02; receipt archive added 2026-12-05; review, owner decisions and crypto test vectors added 2026-12-23 |
 | Earlier names | "Card Wallet", "Card Wallet Pro" (working names until 2026-11-15). The product and repository are now **Kartka** |
 | Keep it current | Update §6, §9 and §10 whenever work is done. If this file and another document disagree, the other document wins (see §3) and this file must be corrected |
 
@@ -242,7 +242,8 @@ No app target, no UI, no encryption, no storage exists yet. What exists:
 |---|---|---|
 | Spike revisions 3.1 and 3.2 compile for the device SDK (unsigned) and the Simulator, no errors, no Swift warnings | `ci-logs` branch (macOS 26.7.2, Xcode 26.6, iOS SDK 26.5), 2026-11-15 | Not a signed device build |
 | Spike: 28/28 known-answer tests pass | `ci-logs`, `sim-app-log.txt`, iOS 26.2 Simulator | Simulator has no Secure Enclave; not device evidence |
-| Package unit tests: CWDomain 91, CWImportExport 43, CWBarcode 15, all passing, no compile errors | `ci-logs-packages` branch, commit `852d9b7`, Ubuntu 26.04, Swift 6.4.2 | Linux only; Apple platforms not yet built for the packages |
+| Package unit tests: CWDomain 91, CWImportExport 43, CWBarcode 15, all passing, no compile errors | `ci-logs-packages` branch, commit `852d9b7`, Ubuntu 26.04, Swift 6.4.2 | Linux only; Apple platforms not yet built for the packages. **Does not cover commit `cfdd92c`** (review fixes and their new tests): that commit has never been compiled |
+| Crypto test vectors `TestVectors/crypto-v1.json` (HKDF labels, recovery phrase, CWE1, wrapped DEK, CWS1, backup header MAC; with must-fail cases) | Written by `TestVectors/generate-crypto-v1.js` with Node.js `crypto`; the generator checks itself against RFC 5869 A.1, GCM test case 14, RFC 4231 case 2 and three BIP-39 reference vectors before writing | Independent of Swift, but **not compared with any Swift code** and not reviewed by a cryptographer. The readings it chose are listed in the file (`interpretations`, PENDING O-08) |
 | zbar decodes all 24 generated test barcodes to the exact input | `ci-logs-packages`, `zbar-decode.txt` | One software decoder; no real retail scanner |
 | DEFLATE decoder equals zlib output for stored, fixed and dynamic blocks; ZIP reader rejects 16 hostile or malformed archives, every truncation and every single-byte change of one small archive without crashing | Same CI run | Vectors made with Node.js zlib; no real airline passes, no memory measurement |
 
@@ -322,6 +323,7 @@ A run takes roughly 2–4 minutes for the packages. Each run replaces the previo
 
 | Blocked work | Needs |
 |---|---|
+| **Any compile or test run** (since 2026-12-23): GitHub did not start the "Packages test" run for `cfdd92c` — "recent account payments have failed or your spending limit needs to be increased" | The account owner: GitHub → Settings → Billing & plans. Then re-run the workflow (`gh workflow run "Packages test"`) and read `ci-logs-packages`. Alternative, not used without the owner's consent: Docker is installed on the owner's PC and the official `swift` image could compile the packages locally |
 | Spike milestone and device cases (PENDING V-01…V-08) | A Mac with Xcode **or** the Apple Developer Program with TestFlight and signing in CI; iPhones (two for S-7) |
 | `CWCrypto`, `CWSecurity`, `CWPersistence`, recovery, backup format code, any storage of real data | SPIKE-01 device results recorded, F-22…F-24 updated, owner review |
 | App target, UI, scanner, Checkout Mode, Face ID, pixel rendering | A Mac or macOS CI with signing; device tests V-09…V-14 |
@@ -335,7 +337,11 @@ A run takes roughly 2–4 minutes for the packages. Each run replaces the previo
 
 ### 10.1 Possible now (no Mac, no account, no gate)
 
-> **Read first:** [`REVIEW-2026-12-23.md`](REVIEW-2026-12-23.md) — product review (R-01…R-25), architecture preparation (A-01…A-17) and code-review findings (C-01…C-13) with a suggested order of work. They are recommendations: scope changes (R-…) and A-03, A-15, A-16 need the owner's decision; the code defects C-01…C-13 are not fixed yet.
+> **Read first:** [`REVIEW-2026-12-23.md`](REVIEW-2026-12-23.md) §0 — what the owner decided on 2026-12-23 and what was done. In short: all product recommendations accepted (SPEC §5.0 lists every changed requirement, ADR-009 adds the optional lock mode); the code-review fixes are in commit `cfdd92c` but **have never been compiled** (CI blocked, §9); crypto test vectors exist in `TestVectors/`.
+>
+> **First thing to do when CI works again:** run the package tests for the current `main`, read the three logs, and fix whatever `cfdd92c` broke. Expect compile errors: that commit changed 17 source files without a compiler. Do not build anything on top of it before it is green.
+>
+> Then, still pure logic: the Latin-only search fold and apostrophe rule of FR-007; the remaining filters and the expiry sort (REVIEW A-02); reminder selection (FR-127); loyalty points (FR-039) in the model and codec; a Swift test that reads `TestVectors/crypto-v1.json` belongs to `CWCrypto`, which is still blocked by the spike gate.
 
 Small and optional; pure logic only, tested in Linux CI:
 
@@ -352,9 +358,13 @@ Small and optional; pure logic only, tested in Linux CI:
 |---|---|
 | O-01 | Accept residual risk RR-10 (a shown contact QR can be photographed) |
 | O-02 | Acceptance review of spike revision 3.2 |
-| O-03 | P1 questions for Stage 1: OQ-06, OQ-19, OQ-20, OQ-21 (and OQ-09, OQ-13, OQ-15, OQ-16, OQ-22, OQ-24) |
+| O-03 | P1 questions for Stage 1: OQ-06, OQ-19, OQ-20 (and OQ-09, OQ-13, OQ-15, OQ-16, OQ-22, OQ-24). OQ-21 decided 2026-12-23 (ADR-009) |
 | O-04 | Keep the pure-Swift DEFLATE decoder, or use Apple `Compression` on device and keep the Swift one for tests |
 | O-05 | Receipt archive (OQ-30, Stage 2 decided): own section or mixed with cards, receipt QR handling, residual risk RR-11 |
+| O-06 | One `records` table and attachments not tied to `items` (REVIEW A-03), before `CWPersistence` |
+| O-07 | macOS CI job for the packages (paid minutes) |
+| O-08 | Confirm the readings of SECURITY.md listed in `TestVectors/crypto-v1.json` |
+| — | Restore GitHub Actions (billing), or allow compiling locally in Docker |
 | OQ-25 | Organization or Individual developer account; bundle ID; EU trader status |
 | OQ-22 | License (until chosen, all rights reserved) |
 
