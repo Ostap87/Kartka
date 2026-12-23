@@ -77,7 +77,7 @@ Local Swift packages in one Xcode workspace. Module boundaries are enforced by p
 | `CWBarcode` | Symbology encoders (rendering to bit matrices), quiet-zone layout, decode adapters (Vision/AVFoundation) behind protocols | CWDomain, (Vision, CoreImage) | No |
 | `CWCapture` | Camera scanner (DataScanner / AVFoundation), OCR pipeline, Photos picker processing | CWBarcode, CWDomain, VisionKit, AVFoundation | UIKit bridge only |
 | `CWImportExport` | pkpass reader, CSV/JSON codecs, import preview/mapping, export writers, backup writer/reader | CWDomain, CWCrypto, CWPersistence (protocols) | No |
-| `CWPlatform` | Notifications, brightness/idle-timer controller, Spotlight (R3), App Intents (R3), file coordination | CWDomain | No |
+| `CWPlatform` | Notifications, brightness/idle-timer controller, Spotlight (R3), App Intents and controls (R1, SPEC FR-123), file coordination | CWDomain | No |
 | `CWSync` (R2) | Sync engine, CRDT merge, transports (CloudKit), outbox | CWDomain, CWCrypto, CWPersistence | No |
 | `CWUI` | Screens, components, view models, navigation, design system | all above via protocols | Yes |
 | `Kartka` (app target) | Composition root, app lifecycle, scene handling, entitlements | everything | Yes |
@@ -215,12 +215,12 @@ Full ADR: [ADR-001](ADR/ADR-001-database-technology.md). Summary:
 |---|---|---|
 | `meta` | key, value (schema version, wallet ID, app version, format version) | — |
 | `key_registry` | key_id, purpose, version, state, created_at, wrapped_by | wrapped_key (AEAD under root key) |
-| `items` | item_id, schema_v, key_id, rev (local monotonic), size_bucket | header_ct, body_ct, secrets_ct (nullable) |
-| `attachments` | attachment_id, item_id, key_id, byte_len | file content in `.cwa`; metadata_ct (mime, dims) |
+| `records` (wallet items, receipts, contact cards; DATA_MODEL §8, decision of 2026-12-23) | record_id, record_type, schema_v, key_id, rev (local monotonic) | header_ct, body_ct, secrets_ct (nullable) |
+| `attachments` | attachment_id, owner_id (any record), key_id, byte_len | file content in `.cwa`; metadata_ct (mime, dims) |
 | `aux_records` | record_id, record_type (category / tag / settings / device / backup log), schema_v, key_id, rev | payload_ct |
-| `outbox` (R2) | seq, record_id, enqueued_at | — (points to items) |
+| `outbox` (R2) | seq, record_id, enqueued_at | — (points to records) |
 
-Item kind, timestamps, favorite/pinned flags, and organization are **inside** `header_ct`, not in clear columns.
+Item kind, timestamps, the pinned rank and organization are **inside** `header_ct`, not in clear columns. Only the record type (item / receipt / contact card) is in the clear.
 
 ### 5.3 In-memory index and search
 
@@ -233,7 +233,7 @@ sequenceDiagram
     L->>K: unlock(context)
     K-->>L: RootKey (in memory)
     L->>S: openSession(keys)
-    S->>S: SELECT item_id, header_ct FROM items
+    S->>S: SELECT record_id, header_ct FROM records WHERE record_type = 1
     S->>I: decrypt headers (parallel, TaskGroup) → build index
     I-->>L: ready (≤ NFR-011)
     Note over I: Search = folded-token prefix match over<br/>organization, name, tags, category, number suffix
@@ -499,7 +499,7 @@ Backup destinations and sync transports are **separate** abstractions: a backup 
 - The **manifest** (first encrypted segment) lists record IDs, counts, schema versions and a SHA-256 over each record's plaintext; validation decrypts everything and checks the manifest before *any* write to the live wallet (AC-207).
 - No plaintext card data, no recovery phrase, no device key in the file.
 - Restorable without the original provider: it's a single self-contained file.
-- Optional password-protected exports (`.cwexport`) use the same payload format with an `export_wrap` (`pbkdf2-sha256`) instead of the root fields, and *no* WRK — they contain only a random export key, so sharing an export never reveals the wallet root key.
+- (Deferred to R3, SPEC FR-096.) Optional password-protected exports (`.cwexport`) use the same payload format with an `export_wrap` (`pbkdf2-sha256`) instead of the root fields, and *no* WRK — they contain only a random export key, so sharing an export never reveals the wallet root key.
 
 ### 11.3 Backup modes and scheduling (R2)
 
@@ -546,7 +546,7 @@ Concurrent survivors are then handled by the field's **conflict policy**:
 
 | Policy | Fields | Behavior |
 |---|---|---|
-| `autoLWW` | color, favorite, pinned rank, custom rank, lastUsedAt, view prefs | Present the max-HLC value; discard the others on next local write (low-value, no user prompt) |
+| `autoLWW` | color, pinned rank, custom rank, lastUsedAt, view prefs | Present the max-HLC value; discard the others on next local write (low-value, no user prompt) |
 | `preserve` | card number, barcodes, PIN, balance, notes, expiry, organization, display name, member fields | Present max-HLC value; keep others; item shows "Conflicting edits" badge; user picks or merges |
 | `setUnion` | tags, attachment IDs | Add-wins observed-remove set (OR-Set) |
 | `counter` | none in R2 (balances are user-entered absolute values → `preserve`) | — |
@@ -694,7 +694,7 @@ Imported third-party passes (boarding passes) are **not** re-signed: the origina
 - Unlock path: SE ECIES unwrap (single prompt) → open DB → decrypt headers in parallel (`TaskGroup`, chunked) → index. Budget NFR-011.
 - Rendering: barcode `CGImage` cached per (item, barcode, size class) in memory only; cleared on lock.
 - Images: thumbnails generated at import (≤ 512 px longest side, HEIC) and stored encrypted; full images decrypted on demand.
-- Home list: `LazyVGrid`/`List` with stable IDs; header models are small structs; no per-cell decryption.
+- Home list: `List` with stable IDs (a grid is R3, SPEC FR-001); header models are small structs; no per-cell decryption.
 - Install size: no bundled fonts or logo catalogs; SF Symbols; asset catalog thinning; BIP-39 wordlist (≈ 13 KB). Target < 20 MB.
 - Launch: no work before first frame except reading `meta` from `UserDefaults` (lock settings); DB is opened after unlock.
 

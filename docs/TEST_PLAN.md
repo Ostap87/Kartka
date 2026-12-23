@@ -71,19 +71,24 @@ Launch arguments enable a test mode: in-memory software key store (no SE), seede
 | # | Journey | Key assertions |
 |---|---|---|
 | UI-01 | First launch | Onboarding screens, wallet created, privacy text present (uk + en runs) |
-| UI-02 | Initial security setup | Recovery phrase shown, confirmation (pick words) succeeds/fails correctly; deferral banner (FR-111) |
+| UI-02 | Initial security setup | No phrase screen before the first card; after the first card is saved the phrase is offered (FR-110); confirmation (pick words) succeeds/fails correctly; deferral banner and blocked backup (FR-111, AC-123) |
 | UI-03 | Add card manually | Each kind; validation errors; save; appears on home |
 | UI-04 | Scan card | Injected frame source → detection → review → save |
 | UI-05 | Add from image | Picker fixture → suggestions marked "Suggested" → no record before Save (AC-106) |
 | UI-06 | Edit card | All fields; undo; updatedAt changes |
 | UI-07 | Display barcode | **Interaction count from launch ≤ 2** for pinned (AC-107); brightness controller called; number shown |
-| UI-08 | Search | uk/en queries, diacritics, number suffix; latency signpost |
+| UI-08 | Search | uk/en queries; Latin accents ignored ("cafe" finds "Café"); "миика" does not find "Мийка", "іжак" does not find "Їжак"; all apostrophe forms find "Комп'ютер"; number suffix; latency signpost (AC-117) |
 | UI-09 | Pin | Pin limit 8, ordering, persistence across relaunch (favorites were withdrawn, FR-004) |
-| UI-10 | Delete card | Confirmation, undo toast, Recently Deleted restore, purge |
+| UI-10 | Delete card | One item: no confirmation, undo toast, Recently Deleted restore; Delete Now and bulk delete: confirmation; purge (AC-121) |
 | UI-11 | Import cards | CSV with mapping, duplicates (merge/skip/keep both), error summary |
 | UI-12 | Export backup | Backup created, file present, last-backup timestamp shown |
 | UI-13 | Restore backup | Replace and merge modes; wrong phrase error; tampered file error |
 | UI-14 | Authentication failure | Simulated cancel/failure/lockout via test key store; lock screen states; step-up prompts for sensitive ops |
+| UI-15 | Lock-only mode (FR-118) | Off by default; step-up to turn on, warning shown; app opens without prompt; PIN, phrase, export, Delete All still prompt; step-up to turn off (AC-119; the key behaviour itself is a device test, V-18) |
+| UI-16 | Open a card from the system (FR-123) | Intent with a card name launches the app locked; after unlock Checkout Mode shows that card; with the off-switch no names are offered (AC-120) |
+| UI-17 | Share one card (FR-128) | Step-up; preview has no PIN; second confirmation for a gift card; file opens as an import preview in a second install (AC-210) |
+| UI-18 | Backup health (FR-129) | States for: phrase unconfirmed, no backup yet, backup today; "Check a backup" on valid, damaged and foreign files (AC-211) |
+| UI-19 | Loyalty points (FR-039) | Enter, change, history list, negative value refused (AC-122) |
 
 Each journey also runs: Dark Mode, Dynamic Type `accessibility3`, pseudo-localization, `XCUIApplication().performAccessibilityAudit()`.
 
@@ -191,8 +196,8 @@ Baselines stored in the Xcode test plan; regressions > 10% fail the nightly job.
 
 | Stage | AC IDs (SPEC §18) | Primary tests |
 |---|---|---|
-| 1 | AC-101…AC-116 | §2, §3, UI-01…UI-10, UI-14, §5.6–5.7, §6, §8 |
-| 2 | AC-201…AC-209 | §3 pkpass/import, UI-11…UI-13, §5.4, §9 |
+| 1 | AC-101…AC-123 (slices 1a and 1b, SPEC §18) | §2, §3, UI-01…UI-10, UI-14…UI-16, UI-19, §5.6–5.7, §6, §8 |
+| 2 | AC-201…AC-213 | §3 pkpass/import, UI-11…UI-13, UI-17, UI-18, §5.4, §9 |
 | 3 | AC-301…AC-310 | Full suites, §5.5, §5.13–5.14, §6.3, RELEASE.md checklist |
 | 4+ | Defined at stage start | §2 sync merge, §3 cloud adapters |
 

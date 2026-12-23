@@ -88,7 +88,7 @@ The owner accepted the product recommendations of [REVIEW-2026-12-23.md](REVIEW-
 | FR-001 | The home screen MUST show all non-archived wallet items in a list of coloured tiles. A grid view is added in R3 (decision R-04); the data and the tile design MUST NOT prevent it. | R1 |
 | FR-002 | The home screen MUST show a "Pinned" section (max 8 items, user-ordered) above all other content when any item is pinned. | R1 |
 | FR-003 | The home screen MUST provide a "Recent" section showing the last 6 items opened in Checkout Mode, togglable in Settings. | R1 |
-| FR-004 | **Withdrawn 2026-12-23 (decision R-02).** There is no separate "favorite" mark: Pinned (FR-002) and Recent (FR-003) cover it. Record field #7 `isFavorite` stays reserved and is written as `false`. | — |
+| FR-004 | **Withdrawn 2026-12-23 (decision R-02).** There is no separate "favorite" mark: Pinned (FR-002) and Recent (FR-003) cover it. Record field #7 `isFavorite` stays in the format: no screen sets or shows it, and a value that arrives by import is kept and exported unchanged (DATA_MODEL §3.1). | — |
 | FR-005 | Sort options MUST include: recently used, recently added, alphabetical (locale-aware collation), expiration date (soonest first, no-expiry last), custom order. | R1 |
 | FR-006 | Filters MUST include: item type, category, expired/active, used/unused coupons. Filters combine with AND. A tag filter is added with the tag screens (R3, FR-026). | R1 |
 | FR-007 | Search MUST match store/organization name, card name, category, tags (when present), notes (opt-in), and card-number suffix (last 4+ digits). Matching ignores case. It ignores diacritics **for Latin letters only** (é = e). It MUST NOT fold Cyrillic letters: in Ukrainian **й**, **ї**, **є**, **ґ** are letters of their own, and removing "diacritics" would make ї equal і and й equal и. The apostrophe forms `'`, `’` and `ʼ` are treated as the same character. The exact behaviour of the platform folding with a Ukrainian locale is unverified (PENDING V-19), so the rule is implemented and tested in `CWDomain`, not delegated to the platform. | R1 |
@@ -125,7 +125,7 @@ Field-level definitions, types, nullability and sensitivity are normative in [DA
 | FR-033 | Coupon | + title, description, discount text, promo code, optional barcode, expiration, single-use flag, used state + used date | R1 |
 | FR-034 | Boarding pass | imported from `.pkpass` only in R1; extracted fields + original package retained | R1 (Stage 2) |
 
-Common fields: id, type, organization, display name, notes, color, images, category, tags, favorite, pinned, custom order, created, updated, last used, archived, deleted-at.
+Common fields: id, type, organization, display name, notes, color, images, category, tags (no tag screens in 1.0, FR-026), pinned, custom order, created, updated, last used, archived, deleted-at.
 
 | ID | Requirement | Rel |
 |---|---|---|
@@ -408,7 +408,7 @@ Single `NavigationStack` root; Add, Edit, Import, Restore are sheets; Checkout M
 | UX-003 | Every screen defines loading, empty, error and success states (documented in the Stage 1 UI spec). Empty home shows one primary action: "Add your first card". |
 | UX-004 | Haptics: success on save/scan lock-on, warning on validation failure, selection on reorder. Respect system haptics setting. |
 | UX-005 | Animations use system springs; all respect Reduce Motion (cross-fade substitutes). |
-| UX-006 | Destructive actions use `.destructive` role and confirmation dialogs; undo per FR-023. |
+| UX-006 | Destructive actions use the `.destructive` role. Deleting one item needs no confirmation and offers Undo (FR-022, FR-023); Delete Now, bulk deletion, Delete All Data and Reset use confirmation dialogs. |
 | UX-007 | Lock screen shows only app branding; no item content behind blur. |
 | UX-008 | The app switcher snapshot MUST show a privacy cover whenever the app has any wallet content on screen (SEC-020). |
 | UX-009 | Error messages: plain language, what happened + what to do; never expose internal error codes alone (code shown as secondary text for support). |
@@ -419,7 +419,7 @@ Single `NavigationStack` root; Add, Edit, Import, Restore are sheets; Checkout M
 | ID | Requirement |
 |---|---|
 | A11Y-001 | All controls have accessibility labels; card tiles read "Organization, type, [expires date]"; card numbers are read digit-by-digit only on explicit request (rotor action "Read number"). |
-| A11Y-002 | Full Dynamic Type support up to AX5 on every screen; layouts reflow (grid → list at accessibility sizes). |
+| A11Y-002 | Full Dynamic Type support up to AX5 on every screen; layouts reflow (tiles become full-width rows at accessibility sizes). |
 | A11Y-003 | Barcode image is labelled "Barcode for [organization]" and is not scaled by Dynamic Type (readability requirement), while surrounding text is. |
 | A11Y-004 | Contrast ≥ WCAG 2.2 AA; verified with Xcode Accessibility Inspector audit (`XCUIApplication.performAccessibilityAudit()` in UI tests, available iOS 17+). |
 | A11Y-005 | Reduce Motion, Reduce Transparency, Bold Text, Increase Contrast, Smart Invert (barcode excluded via `accessibilityIgnoresInvertColors`). |
@@ -485,6 +485,15 @@ Each AC is verifiable by an automated test (T), manual test script (M), or inspe
 
 ### Stage 1 — Core Wallet MVP
 
+Stage 1 is delivered in two slices about one day apart (§5.0, decision R-01). A criterion marked **1a** must pass for the first slice; **1b** for the second. Where a criterion covers several kinds or symbologies, slice 1a checks it for what 1a contains (loyalty card; EAN-13/UPC-A, EAN-8, Code 128, Code 39, QR) and slice 1b for everything.
+
+| Slice | Criteria |
+|---|---|
+| 1a | AC-101, AC-102, AC-103, AC-104, AC-105 (each within the 1a scope), AC-107, AC-108, AC-109, AC-110, AC-111, AC-113, AC-115, AC-116, AC-117, AC-121, AC-123 |
+| 1b | AC-101…AC-105 in full, AC-106, AC-112, AC-114, AC-118, AC-119, AC-120, AC-122, and every 1a criterion again on the 1b build |
+
+Accessibility (AC-112) and the performance budgets (AC-114) are measured once, on the 1b build, because the slices are one day apart; a slice-1a build is not released to anyone outside the test group before they pass.
+
 | ID | Criterion | Method |
 |---|---|---|
 | AC-101 | Create, edit, duplicate, delete, restore-from-Recently-Deleted for each of the 4 manual item types | T (UI) |
@@ -503,6 +512,13 @@ Each AC is verifiable by an automated test (T), manual test script (M), or inspe
 | AC-114 | Performance budgets NFR-010…017 met on reference devices | T (perf) |
 | AC-115 | Kill-during-write test: 1,000 randomized kills, zero corrupted databases | T |
 | AC-116 | Recovery phrase generated, confirmed, never present in logs/DB/container dumps | T + I |
+| AC-117 | Search and name comparison (FR-007): Latin accents ignored; й, ї, є, ґ never equal to и, і, е, г; apostrophe forms equal. Unit tests in `CWDomain`, plus the same cases on an Apple platform | T |
+| AC-118 | Reminders (FR-127): with 200 items that have reminders, at most 60 requests are pending, they are the soonest ones, and the schedule is rebuilt after relaunch and after an edit | T + M |
+| AC-119 | "Protected by the iPhone lock only" (FR-118): off by default; turning it on or off asks for device authentication; with it on, the app opens without a prompt but PIN reveal, the phrase, export and Delete All still ask; after device lock the key is unusable. **Gated by PENDING V-18**: if the platform check fails, the feature is withdrawn and this criterion with it | M (physical) |
+| AC-120 | Opening a card from the system (FR-123): the intent and the control only launch the app; the barcode appears only after the normal unlock; nothing but names is given to the system, and the off-switch removes them. App group container and extension storage hold no card data | M + I |
+| AC-121 | Deleting one item asks nothing, shows Undo, and the item is in Recently Deleted; Delete Now and bulk deletion ask for confirmation (FR-022) | T (UI) |
+| AC-122 | Points balance on a loyalty card (FR-039): typed, changed, history kept, survives relaunch and JSON export/import | T |
+| AC-123 | The recovery phrase is offered after the first card is saved, not before (FR-110); until it is confirmed the banner stays and `.cwbackup` creation is refused (FR-111) | T (UI) |
 
 ### Stage 2 — Import, Export, Backup
 
@@ -517,6 +533,10 @@ Each AC is verifiable by an automated test (T), manual test script (M), or inspe
 | AC-207 | Any single-bit flip in a backup file is detected and restore aborts before applying any record | T (fuzz) |
 | AC-208 | Wrong phrase / wrong password produce a distinct, non-leaky error; no partial restore | T |
 | AC-209 | Schema migration v1→v2 test with snapshot and rollback on injected failure | T |
+| AC-210 | Share one card (FR-128): asks for device authentication; the shared data has no PIN; a gift card or coupon asks a second time; the receiving app shows the import preview and the duplicate check | T + M |
+| AC-211 | Backup health (FR-129): shows phrase state and last backup date; "Check a backup" reports valid / damaged / wrong phrase for the fixtures of AC-207 and AC-208 and leaves the wallet unchanged (database bytes compared before and after) | T |
+| AC-212 | Printable recovery sheet (FR-119): asks for device authentication; no file with the words is left in the container, caches or the share sheet (container dump after printing) | T + I |
+| AC-213 | Receipt storage budget (REVIEW R-19): size per page, total size, backup time and restore memory are set as numbers after the legibility test (PENDING V-17) and then met with 2,000 receipt pages. **No numbers exist yet**; this criterion cannot pass until they do | T (perf) |
 
 ### Stage 3 — App Store 1.0
 

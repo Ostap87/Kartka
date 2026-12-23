@@ -55,7 +55,7 @@ Field numbers (`#`) are the CBOR map keys; they are **never reused**. Removing a
 | 4 | `colorRGBA` | RGBA | no | H | S1 | default derived from organization hash |
 | 5 | `categoryID` | UUID | yes | H | S1 | must reference existing category, else nil |
 | 6 | `tagIDs` | [UUID] ≤ 20 | no (empty) | H | S1 | unique |
-| 7 | `isFavorite` | Bool | no | H | S1 | **Reserved.** Favorites were withdrawn (SPEC FR-004); always written `false`, ignored on read |
+| 7 | `isFavorite` | Bool | no | H | S1 | **Unused since 2026-12-23** (favorites withdrawn, SPEC FR-004): no screen sets or shows it. The field stays in the format and in JSON/CSV; a value that arrives by import is stored and exported unchanged |
 | 8 | `pinnedRank` | uint16 | yes | H | S1 | nil = not pinned; ≤ 8 pinned |
 | 9 | `customRank` | Text (fractional index, base-62) | yes | H | S1 | lexicographic order; insert-between without renumbering; absent until the user reorders |
 | 10 | `expiresOn` | LocalDate | yes | H | S1 | ≥ `purchasedOn` if both |

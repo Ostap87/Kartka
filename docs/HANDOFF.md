@@ -381,7 +381,7 @@ Small and optional; pure logic only, tested in Linux CI:
 
 ### 10.5 Later stages
 
-- Stage 2: import/export screens (CSV mapping, JSON), `.cwbackup` and `.cwexport`, pkpass import with PassKit signature status, share extension (OQ-14), contact card screens (FR-140…148), receipt archive (FR-150…163: capture, record codec, viewer, reminders, storage budget). Criteria AC-201…209; criteria for the contact card and the receipt archive are still to be written.
+- Stage 2: import/export screens (CSV mapping, JSON), `.cwbackup` (`.cwexport` is deferred to R3), pkpass import with PassKit signature status, share extension (OQ-14), contact card screens (FR-140…148), receipt archive (FR-150…163: capture, record codec, viewer, reminders, storage budget). Criteria AC-201…209; criteria for the contact card and the receipt archive are still to be written.
 - Stage 3: release work in `docs/RELEASE.md`; criteria AC-301…310.
 - Stages 4–9: designs are in ARCHITECTURE §11–§19; acceptance criteria are drafted at the start of each stage.
 

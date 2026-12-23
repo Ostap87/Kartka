@@ -76,7 +76,7 @@ flowchart LR
 |---|---|---|
 | EP-1 App UI (locked/unlocked) | User → app | R1 |
 | EP-2 Camera frames / still images (scanner, OCR, Photos picker) | World → app | R1 |
-| EP-3 Document import: `.pkpass`, `.csv`, `.json`, `.cwbackup`, `.cwexport` (document picker, "Open in", Share extension) | Files/other apps → app | R1 (Stage 2) |
+| EP-3 Document import: `.pkpass`, `.csv`, `.json`, `.cwbackup`, `.cwexport` (R3) (document picker, "Open in", Share extension) | Files/other apps → app | R1 (Stage 2) |
 | EP-4 Pasteboard (copy out; paste into fields) | App ↔ OS | R1 |
 | EP-5 Notifications, app switcher snapshot | App → OS | R1 |
 | EP-6 On-disk container & Keychain | App ↔ storage | R1 |
@@ -118,7 +118,7 @@ flowchart LR
 | T-24 | **Malicious deletion** by person with unlocked phone (D) | A-2 | EP-1 | Recently Deleted (30 days), Delete All requires step-up + typed confirm, auto pre-delete snapshot | 2 | 3 | 6 Med | AUTH-3 |
 | T-25 | **Supply-chain compromise** of a dependency (E/I) | A-12 | build | Zero/near-zero deps, exact pins, review diffs on update, no binary deps | 1 | 5 | 5 Low | CODE-3 |
 | T-26 | **Malicious update by developer** (exfiltration) (I) | A-13 | EP-13 | Not technically preventable; transparency: privacy label, published network policy ("R1 makes no network requests"), optional open-source release (OQ-22) | 1 | 5 | 5 Low | — |
-| T-27 | **Spotlight/Siri exposure** of card info (I) — R3 | A-2 | EP-9 | Index only S1 names; never numbers; intents require auth to display barcode | 2 | 2 | 4 Low | STORAGE-2 |
+| T-27 | **Spotlight/Siri exposure** of card info (I) — Spotlight R3; App Intents and controls R1 (FR-123): they only launch the app, which unlocks as usual | A-2 | EP-9 | Index only S1 names; never numbers; intents require auth to display barcode | 2 | 2 | 4 Low | STORAGE-2 |
 | T-28 | **Unauthorized group access** (removed member keeps reading new data; forged invites) — F | A-11 | EP-11 | Epoch-based GK rotation on removal; single-use hashed invites w/ TTL; owner-signed membership; revocation limits documented | 2 | 3 | 6 Med | AUTH-1 |
 | T-29 | **Relay compromise** (metadata harvest, ciphertext deletion, replay of old states) — F | A-11 | EP-11 | E2E, signed objects with epoch & monotonic version (replay detection), minimal metadata, client-held source of truth | 2 | 3 | 6 Med | NETWORK-1 |
 | T-30 | **Signing service abuse** (blind signing oracle issues phishing passes) — F | A-9 | EP-11 | App Attest, rate limits, own Pass Type ID, kill switch; OQ-10 | 3 | 3 | 9 Med | AUTH-1 |
