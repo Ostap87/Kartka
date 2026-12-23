@@ -48,9 +48,15 @@ public struct JSONImportResult: Equatable, Sendable {
         }
     }
 
-    public init(items: [ImportedItem], rejected: [RejectedEntry]) {
+    /// Receipts listed in the file. They are not imported: a receipt is its
+    /// photo (SPEC FR-154), and this format carries no images. The import
+    /// screen says how many were left out and that a backup restores them.
+    public var receiptsNotImported: Int
+
+    public init(items: [ImportedItem], rejected: [RejectedEntry], receiptsNotImported: Int = 0) {
         self.items = items
         self.rejected = rejected
+        self.receiptsNotImported = receiptsNotImported
     }
 }
 
@@ -66,16 +72,48 @@ public enum JSONExchange {
 
     /// Items in Recently Deleted are not exported. Output keys are sorted, so
     /// the same input always gives the same file.
-    public static func export(items: [WalletItem], labels: ItemLabels, options: JSONExportOptions) throws -> Data {
+    ///
+    /// Receipts are written as their typed fields only (no images), under
+    /// `receipts`; the key is left out when there are none. They are a record
+    /// for the user's own use: `parse` does not turn them back into receipts.
+    public static func export(items: [WalletItem], receipts: [Receipt] = [], labels: ItemLabels,
+                              options: JSONExportOptions) throws -> Data {
         let exported = items.filter { $0.deletedAt == nil }.map { object(for: $0, labels: labels, includePIN: options.includePIN) }
-        let root: [String: Any] = [
+        let exportedReceipts = receipts.filter { $0.deletedAt == nil }.map { object(for: $0, labels: labels) }
+        var root: [String: Any] = [
             "format": formatName,
             "version": formatVersion,
             "exportedAt": ExchangeNames.instantText(options.exportedAt),
             "app": ["name": "Kartka", "version": options.appVersion],
             "items": exported
         ]
+        if !exportedReceipts.isEmpty { root["receipts"] = exportedReceipts }
         return try JSONSerialization.data(withJSONObject: root, options: [.prettyPrinted, .sortedKeys])
+    }
+
+    static func object(for receipt: Receipt, labels: ItemLabels) -> [String: Any] {
+        var out: [String: Any] = [
+            "id": receipt.id.uuidString.lowercased(),
+            "purchasedOn": receipt.purchasedOn.description,
+            "pages": receipt.pageAttachmentIDs.count,
+            "attachments": "omitted",
+            "createdAt": ExchangeNames.instantText(receipt.createdAt),
+            "updatedAt": ExchangeNames.instantText(receipt.updatedAt)
+        ]
+        out["merchant"] = receipt.merchant
+        out["title"] = receipt.title
+        out["total"] = receipt.total.map(DecimalText.format)
+        out["currency"] = receipt.currency
+        out["notes"] = receipt.notes
+        out["category"] = receipt.categoryID.flatMap { labels.categoryNames[$0] }
+        out["tags"] = receipt.tagIDs.compactMap { labels.tagNames[$0] }
+        // The `id` of the card in `items` this purchase belongs to.
+        out["linkedItemID"] = receipt.linkedItemID.map { $0.uuidString.lowercased() }
+        out["returnUntil"] = receipt.returnUntil?.description
+        out["warrantyUntil"] = receipt.warrantyUntil?.description
+        out["qrText"] = receipt.qrText
+        out["archivedAt"] = receipt.archivedAt.map(ExchangeNames.instantText)
+        return out
     }
 
     static func object(for item: WalletItem, labels: ItemLabels, includePIN: Bool) -> [String: Any] {
@@ -191,6 +229,7 @@ public enum JSONExchange {
         guard entries.count <= maximumItems else { throw JSONExchangeError.tooManyItems(limit: maximumItems) }
 
         var result = JSONImportResult(items: [], rejected: [])
+        result.receiptsNotImported = (root["receipts"] as? [Any])?.count ?? 0
         var seenIDs = Set<UUID>()
         for (index, entry) in entries.enumerated() {
             guard let object = entry as? [String: Any] else {

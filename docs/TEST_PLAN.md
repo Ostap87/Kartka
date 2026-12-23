@@ -89,6 +89,8 @@ Launch arguments enable a test mode: in-memory software key store (no SE), seede
 | UI-17 | Share one card (FR-128) | Step-up; preview has no PIN; second confirmation for a gift card; file opens as an import preview in a second install (AC-210) |
 | UI-18 | Backup health (FR-129) | States for: phrase unconfirmed, no backup yet, backup today; "Check a backup" on valid, damaged and foreign files (AC-211) |
 | UI-19 | Loyalty points (FR-039) | Enter, change, history list, negative value refused (AC-122) |
+| UI-20 | Contact card (FR-140…148) | Create two cards; switch fields off for one share; size warning and refusal; "not encrypted" notice before the first share; scan a contact code: preview, save in Kartka, add to Contacts, discard; link opens only on Open (AC-214, AC-217…219) |
+| UI-21 | Receipt archive (FR-150…163) | Add by camera (two pages), PhotosPicker and document picker; confirm and correct suggestions; type everything by hand; list order, date filter, search; full-screen view with zoom; share with step-up; delete and restore; first-use text (AC-221…230) |
 
 Each journey also runs: Dark Mode, Dynamic Type `accessibility3`, pseudo-localization, `XCUIApplication().performAccessibilityAudit()`.
 
@@ -197,7 +199,7 @@ Baselines stored in the Xcode test plan; regressions > 10% fail the nightly job.
 | Stage | AC IDs (SPEC §18) | Primary tests |
 |---|---|---|
 | 1 | AC-101…AC-123 (slices 1a and 1b, SPEC §18) | §2, §3, UI-01…UI-10, UI-14…UI-16, UI-19, §5.6–5.7, §6, §8 |
-| 2 | AC-201…AC-213 | §3 pkpass/import, UI-11…UI-13, UI-17, UI-18, §5.4, §9 |
+| 2 | AC-201…AC-231 | §3 pkpass/import, UI-11…UI-13, UI-17, UI-18, UI-20, UI-21, §5.4, §9 |
 | 3 | AC-301…AC-310 | Full suites, §5.5, §5.13–5.14, §6.3, RELEASE.md checklist |
 | 4+ | Defined at stage start | §2 sync merge, §3 cloud adapters |
 

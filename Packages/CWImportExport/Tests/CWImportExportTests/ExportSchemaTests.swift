@@ -41,9 +41,22 @@ final class ExportSchemaTests: XCTestCase {
         return (items, ItemLabels(categoryNames: [category: "Groceries"], tagNames: [tag: "family"]))
     }
 
+    private func receipts(linkedTo item: WalletItem, labels: ItemLabels) -> [Receipt] {
+        let day = LocalDate(year: 2026, month: 12, day: 5)!
+        let full = Receipt(purchasedOn: day, merchant: "Епіцентр", title: "Дриль", total: Decimal(string: "2499.90"),
+                           currency: "UAH", notes: "n", categoryID: labels.categoryNames.keys.first,
+                           tagIDs: Array(labels.tagNames.keys), linkedItemID: item.id,
+                           returnUntil: LocalDate(year: 2026, month: 12, day: 19)!,
+                           warrantyUntil: LocalDate(year: 2028, month: 12, day: 5)!, qrText: "https://example.invalid/r?id=0012",
+                           pageAttachmentIDs: [UUID(), UUID()], createdAt: t0, updatedAt: t0, archivedAt: t0)
+        let bare = Receipt(purchasedOn: day, pageAttachmentIDs: [UUID()], createdAt: t0, updatedAt: t0)
+        let deleted = Receipt(purchasedOn: day, merchant: "Gone", pageAttachmentIDs: [UUID()], createdAt: t0, updatedAt: t0, deletedAt: t0)
+        return [full, bare, deleted]
+    }
+
     private func sample() throws -> Data {
         let (items, labels) = everyKind()
-        return try JSONExchange.export(items: items, labels: labels,
+        return try JSONExchange.export(items: items, receipts: receipts(linkedTo: items[0], labels: labels), labels: labels,
                                        options: JSONExportOptions(includePIN: true, appVersion: "test", exportedAt: t0))
     }
 
@@ -82,6 +95,28 @@ final class ExportSchemaTests: XCTestCase {
         XCTAssertEqual(itemKeys.subtracting(seenItem), [])
         XCTAssertEqual(barcodeKeys.subtracting(seenBarcode), [])
         XCTAssertEqual(detailKeys.subtracting(seenDetail), [])
+
+        let receiptKeys = try declared("receipt")
+        let receipts = try XCTUnwrap(export["receipts"] as? [[String: Any]])
+        XCTAssertEqual(receipts.count, 2)                                  // the deleted one is not exported
+        var seenReceipt = Set<String>()
+        for receipt in receipts { seenReceipt.formUnion(receipt.keys) }
+        XCTAssertEqual(seenReceipt.subtracting(receiptKeys), [])
+        XCTAssertEqual(receiptKeys.subtracting(seenReceipt), [])
+        XCTAssertEqual(receipts[0]["total"] as? String, "2499.9")
+        XCTAssertEqual(receipts[0]["pages"] as? Int, 2)
+        XCTAssertEqual(receipts[0]["linkedItemID"] as? String, (items[0]["id"] as? String))
+        XCTAssertEqual(Set(receipts[1].keys), ["id", "purchasedOn", "pages", "attachments", "createdAt", "updatedAt", "tags"])
+    }
+
+    func testReceiptsAreWrittenButNotImported() throws {
+        let (items, labels) = everyKind()
+        let without = try JSONExchange.export(items: items, labels: labels, options: JSONExportOptions(appVersion: "test", exportedAt: t0))
+        XCTAssertNil((try JSONSerialization.jsonObject(with: without) as? [String: Any])?["receipts"])
+        XCTAssertEqual(try JSONExchange.parse(without, now: t0, today: LocalDate(year: 2026, month: 12, day: 23)!).receiptsNotImported, 0)
+        let result = try JSONExchange.parse(try sample(), now: t0, today: LocalDate(year: 2026, month: 12, day: 23)!)
+        XCTAssertEqual(result.receiptsNotImported, 2)
+        XCTAssertEqual(result.items.count, 5)
     }
 
     /// Writes the sample for the independent validator when CI asks for it.

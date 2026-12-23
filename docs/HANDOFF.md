@@ -217,7 +217,8 @@ No app target, no UI, no encryption, no storage exists yet. What exists:
 - `cwbarcode-dump`: writes test barcodes as PBM images plus a manifest, so an independent decoder (zbar) can read them back in CI.
 - `Code128`: ASCII 0–127 with the shortest choice of code sets A, B and C; `encodeGS1` puts FNC1 after the start character and draws each ASCII GS (0x1D) as the FNC1 separator. `UPCE` (8 digits, number systems 0 and 1, check digit verified against the expanded UPC-A). `Codabar` (the start and stop letters A–D are part of the value).
 - The dump tool's samples are decoded in CI by two independent readers, zbar and ZXing. zbar cannot read UPC-E of number system 1, so those ten samples are checked by ZXing alone.
-- Not yet written: the pixel renderer, 2D codes (Core Image on device), Code 39 Full ASCII and mod 43 drawing, GS1 DataBar.
+- `Code39.encodeFullASCII` (pairs per ISO/IEC 16388; ZXing reads every pair back) and `mod43CheckCharacter`; a mod-43 value already holds its check character and is drawn with `Code39.encode`.
+- Not yet written: the pixel renderer, 2D codes (Core Image on device), GS1 DataBar.
 
 **`Packages/CWDomain`** — the domain model (imports Foundation only).
 - `WalletItem` with `KindDetails` (`loyalty`, `membership`, `giftCard`, `coupon`, `boardingPass`); the kind is derived from the details, so an item cannot carry details of another kind. Fields include colour, pin rank, custom rank, attachments, archive and delete dates.
@@ -244,7 +245,7 @@ No app target, no UI, no encryption, no storage exists yet. What exists:
 |---|---|---|
 | Spike revisions 3.1 and 3.2 compile for the device SDK (unsigned) and the Simulator, no errors, no Swift warnings | `ci-logs` branch (macOS 26.7.2, Xcode 26.6, iOS SDK 26.5), 2026-11-15 | Not a signed device build |
 | Spike: 28/28 known-answer tests pass | `ci-logs`, `sim-app-log.txt`, iOS 26.2 Simulator | Simulator has no Secure Enclave; not device evidence |
-| Package unit tests: CWDomain 162, CWImportExport 92, CWBarcode 29, all passing, no compile errors; zbar scan check 57 of 57 and ZXing 66 of 66 (67 samples) | `ci-logs-packages` branch (check its commit against `main`), Ubuntu 26.04, Swift 6.4.3; also locally in Docker image `swift:6.4.2` | Linux only. The macOS job has never run (no runner was assigned on 2026-12-23) |
+| Package unit tests: CWDomain 162, CWImportExport 93, CWBarcode 33, all passing, no compile errors; zbar scan check 66 of 66 and ZXing 75 of 75 (76 samples) | `ci-logs-packages` branch (check its commit against `main`), Ubuntu 26.04, Swift 6.4.3; also locally in Docker image `swift:6.4.2` | Linux only. The macOS job has never run (no runner was assigned on 2026-12-23) |
 | Crypto test vectors `TestVectors/crypto-v1.json` (HKDF labels, recovery phrase, CWE1, wrapped DEK, CWS1, backup header MAC; with must-fail cases) | Written by `TestVectors/generate-crypto-v1.js` with Node.js `crypto`; the generator checks itself against RFC 5869 A.1, GCM test case 14, RFC 4231 case 2 and three BIP-39 reference vectors before writing | Independent of Swift, but **not compared with any Swift code** and not reviewed by a cryptographer. The readings it chose are listed in the file (`interpretations`, PENDING O-08) |
 | zbar decodes all 24 generated test barcodes to the exact input | `ci-logs-packages`, `zbar-decode.txt` | One software decoder; no real retail scanner |
 | DEFLATE decoder equals zlib output for stored, fixed and dynamic blocks; ZIP reader rejects 16 hostile or malformed archives, every truncation and every single-byte change of one small archive without crashing | Same CI run | Vectors made with Node.js zlib; no real airline passes, no memory measurement |
@@ -350,7 +351,8 @@ Small and optional; pure logic only, tested in Linux CI:
 1. (Done 2026-12-23) `CWBarcode`: UPC-E, Codabar, Code 128 with GS1-128.
 2. Boarding pass: storing the original .pkpass as an attachment (#16, needs `CWPersistence`, blocked by the spike gate); the PassKit signature check on a device (#15). `boardingAt` (#8) is done (2026-12-23, only from a field holding a full date-time).
 3. (Done 2026-12-23) JSON Schema `docs/kartka-export-v1.schema.json`, checked by `tools/validate-export-schema.py`. Also done: receipt record codec; other pass styles; draft interface texts `Localization/strings-draft.json` (uk, en) checked by `tools/check-strings.js`, which fails when an issue code has no text.
-7. Still possible without a Mac: Code 39 Full ASCII and mod 43 drawing; receipts in the JSON export (needs a format decision); acceptance criteria for the contact card and the receipt archive (HANDOFF §10.5); a CSV column mapping memory; more interface texts as screens are specified.
+7. (Done 2026-12-23/24) Code 39 Full ASCII (`Code39.encodeFullASCII`) and the mod-43 check character; receipts in the JSON export (typed fields only, export-only: `JSONImportResult.receiptsNotImported` counts them, because a receipt without its photo is not saved, FR-154); acceptance criteria AC-214…231 for the contact card and the receipt archive (drafts, not reviewed by the owner).
+8. What is left without a Mac is small: more interface texts as screens are specified; fixture sets (10 passes for AC-201, receipts for AC-222) need real files from the owner.
 4. (Done 2026-12-23) ISO 4217 lists compared with the official table.
 5. A macOS CI job that builds and tests the three packages for Apple platforms (no signing needed).
 6. Keep `docs/PENDING_VERIFICATION.md` and this file current.
@@ -384,7 +386,7 @@ Small and optional; pure logic only, tested in Linux CI:
 
 ### 10.5 Later stages
 
-- Stage 2: import/export screens (CSV mapping, JSON), `.cwbackup` (`.cwexport` is deferred to R3), pkpass import with PassKit signature status, share extension (OQ-14), contact card screens (FR-140…148), receipt archive (FR-150…163: capture, record codec, viewer, reminders, storage budget). Criteria AC-201…209; criteria for the contact card and the receipt archive are still to be written.
+- Stage 2: import/export screens (CSV mapping, JSON), `.cwbackup` (`.cwexport` is deferred to R3), pkpass import with PassKit signature status, share extension (OQ-14), contact card screens (FR-140…148), receipt archive (FR-150…163: capture, record codec, viewer, reminders, storage budget). Criteria AC-201…209; criteria for the contact card and the receipt archive are AC-214…231 (drafts).
 - Stage 3: release work in `docs/RELEASE.md`; criteria AC-301…310.
 - Stages 4–9: designs are in ARCHITECTURE §11–§19; acceptance criteria are drafted at the start of each stage.
 

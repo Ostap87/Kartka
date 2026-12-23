@@ -646,6 +646,17 @@
       "key": "duplicate.action.skip",
       "en": "Do not add",
       "uk": "Не додавати"
+    },
+    {
+      "key": "import.notice.receiptsNotImported",
+      "en": "This file lists receipts ({count}), but not their photos, so they were not imported. Receipts are restored from a backup.",
+      "uk": "У цьому файлі є чеки ({count}), але без фото, тому їх не імпортовано. Чеки відновлюються з резервної копії.",
+      "note": "JSONImportResult.receiptsNotImported; FR-154."
+    },
+    {
+      "key": "export.json.receiptsNoPhotos",
+      "en": "Receipts are written without their photos. To keep the photos, make a backup.",
+      "uk": "Чеки записуються без фото. Щоб зберегти фото, створіть резервну копію."
     }
   ]
 }

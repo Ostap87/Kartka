@@ -537,6 +537,26 @@ Accessibility (AC-112) and the performance budgets (AC-114) are measured once, o
 | AC-211 | Backup health (FR-129): shows phrase state and last backup date; "Check a backup" reports valid / damaged / wrong phrase for the fixtures of AC-207 and AC-208 and leaves the wallet unchanged (database bytes compared before and after) | T |
 | AC-212 | Printable recovery sheet (FR-119): asks for device authentication; no file with the words is left in the container, caches or the share sheet (container dump after printing) | T + I |
 | AC-213 | Receipt storage budget (REVIEW R-19): size per page, total size, backup time and restore memory are set as numbers after the legibility test (PENDING V-17) and then met with 2,000 receipt pages. **No numbers exist yet**; this criterion cannot pass until they do | T (perf) |
+| AC-214 | Contact card (FR-140, FR-141): create "Personal" and "Work" cards with every field type; switching a field off removes it from the code and only from that share; the stored card is unchanged | T (UI) |
+| AC-215 | Contact code is a standard vCard 3.0 (FR-142, FR-143): the code made by the app decodes to the text `VCard.encode` gives for the switched-on fields, byte for byte; made in airplane mode with zero network requests | T + I |
+| AC-216 | Contact code is read by other phones (FR-142): the system camera of an iPhone and of an Android phone offers "Add contact" with name, phone, email and at least the web link of a social profile (PENDING V-10) | M |
+| AC-217 | Scanned contact (FR-144): preview shown; nothing is saved or opened until the user chooses; "save in Kartka", "add to Contacts" (no Contacts permission prompt) and "discard" each do only that; a link is plain text until Open is pressed; a code that is not a vCard or is over 1,500 bytes is refused with a message | T (UI) + M |
+| AC-218 | Contact code size (FR-146): the encoded size is shown; the warning appears above 600 bytes; above 1,500 bytes no code is drawn and the user is asked to switch fields off | T |
+| AC-219 | Contact code display (FR-145) and notice (FR-147): the screen follows the Checkout Mode rules and restores brightness; the "not encrypted" text is shown before the first share and cannot be skipped without acknowledging it | T (UI) |
+| AC-220 | Contact privacy (FR-148): own and received contacts are absent from a container dump in readable form, from Spotlight and from notifications | I |
+| AC-221 | Add a receipt (FR-150, FR-154): by camera (several pages), by PhotosPicker and by the document picker (image and PDF), with no Photos permission prompt; a receipt cannot be saved without an image; no readable image is left in Photos, temporary files or caches (container dump) | T (UI) + I |
+| AC-222 | Suggestions from the receipt text (FR-151, FR-152): for the receipt fixture set the proposed date equals the printed date in at least the share of cases fixed when the set is assembled (PENDING V-17 fixtures; **no number yet**); every proposal is marked "Suggested" and nothing is saved without confirmation; with recognition returning nothing every field can be typed and the date is required | T + M |
+| AC-223 | Receipt fields (FR-153): date, shop, title, total with currency, notes, category, tags, linked card, return and warranty dates survive relaunch and a backup round-trip with field-level equality; a total is never a floating-point number (the 0.1 + 0.2 case) | T |
+| AC-224 | Legibility (FR-155, FR-156): on the long-receipt fixture the smallest print is readable at full zoom on the smallest supported screen; zoom and pan work; the brightness boost is restored on leaving | M |
+| AC-225 | Receipt section (FR-157): receipts never appear among the cards; the path to a barcode is not longer than before (AC for G-1 re-run with 500 receipts present); list order, date-range filter and search by shop, title and notes match `ReceiptListing` | T (UI) |
+| AC-226 | Receipt code (FR-158): the text of a printed code is stored exactly as scanned and shown as text; nothing is opened without the Open action; the app makes no network request | T + I |
+| AC-227 | Receipt reminders (FR-159): fire before the return and warranty dates by the rules of FR-120; the notification text has no shop name, amount or title | T |
+| AC-228 | Share a receipt (FR-160): asks for device authentication and shows the "leaves encryption" warning; the shared file is the image or PDF only | T (UI) |
+| AC-229 | Receipts in backups and deletion (FR-161, FR-162): receipts and images restore from `.cwbackup`; storage used by receipts and the expected backup size are shown; a full disk during capture loses no existing data; a deleted receipt is restorable for 30 days and its images are gone after purge | T |
+| AC-230 | Wording (FR-163): the first-use text is shown once, in uk and en, and no screen, store text or notification says or implies that a shop accepts a copy | I |
+| AC-231 | Receipts in the JSON export: typed fields only, valid against `kartka-export-v1.schema.json`; the export screen says photos are not included; importing such a file creates no receipt and reports how many were left out | T |
+
+AC-214…AC-231 were drafted on 2026-12-23 from FR-140…148 and FR-150…163 and are **not yet reviewed by the owner**. AC-222 has no pass number until the receipt fixture set exists.
 
 ### Stage 3 — App Store 1.0
 
