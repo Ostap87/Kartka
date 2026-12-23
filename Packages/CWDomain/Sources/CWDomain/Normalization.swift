@@ -21,9 +21,15 @@ public enum Normalization {
     /// shorter than 8 characters get no suffix, so half of a short number is
     /// never exposed.
     public static func numberSuffix(of item: WalletItem) -> String? {
-        guard let source = item.cardNumber ?? item.primaryBarcode?.payloadString else { return nil }
-        let normalized = number(source)
-        return normalized.count >= 8 ? String(normalized.suffix(4)) : nil
+        // The card number if it is long enough, otherwise the primary barcode:
+        // a card with a short or empty printed number is still found by the
+        // end of its barcode, as it is when whole items are searched.
+        for source in [item.cardNumber, item.primaryBarcode?.payloadString] {
+            guard let source else { continue }
+            let normalized = number(source)
+            if normalized.count >= 8 { return String(normalized.suffix(4)) }
+        }
+        return nil
     }
 
     /// Apostrophe forms that people and keyboards use for the same sign
@@ -46,10 +52,22 @@ public enum Normalization {
     /// describes "й" as "и" plus a breve and "ї" as "і" plus a diaeresis, so a
     /// general accent-removing fold would make them equal to "и" and "і",
     /// which are different letters.
+    /// Latin letters that Unicode does not describe as "letter plus accent",
+    /// with what people type instead of them ("Łódź" is searched as "lodz",
+    /// "Straße" as "strasse"). Lowercase only: the input is already lowercased.
+    static let latinSpecials: [Unicode.Scalar: String] = [
+        "ł": "l", "ø": "o", "đ": "d", "ħ": "h", "ı": "i", "ß": "ss", "æ": "ae", "œ": "oe", "þ": "th", "ð": "d"
+    ]
+
     static func foldLatinDiacritics(_ value: String) -> String {
         var scalars = String.UnicodeScalarView()
         var baseIsLatin = false
         for scalar in value.decomposedStringWithCanonicalMapping.unicodeScalars {
+            if let replacement = latinSpecials[scalar] {
+                scalars.append(contentsOf: replacement.unicodeScalars)
+                baseIsLatin = true
+                continue
+            }
             if scalar.properties.generalCategory == .nonspacingMark {
                 if baseIsLatin { continue }
             } else {

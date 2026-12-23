@@ -19,6 +19,8 @@ public enum ValidationIssue: Equatable, Sendable {
     case tooManyTags(limit: Int)
     case duplicateTags
     case updatedBeforeCreated
+    /// A time before 1970 or absurdly far in the future: the record cannot hold it.
+    case timeOutOfRange(field: String)
     case expiresBeforePurchase
     /// `validFrom` is after `expiresOn` (DATA_MODEL §10).
     case expiresBeforeValidFrom
@@ -123,6 +125,22 @@ public enum ItemValidator {
         if item.tagIDs.count > Limits.tags { issues.append(.tooManyTags(limit: Limits.tags)) }
         if Set(item.tagIDs).count != item.tagIDs.count { issues.append(.duplicateTags) }
         if item.updatedAt < item.createdAt { issues.append(.updatedBeforeCreated) }
+        // The record keeps times as whole milliseconds since 1970 and refuses
+        // anything else, so the same range is reported here, before saving.
+        var moments: [(String, Date?)] = [("createdAt", item.createdAt), ("updatedAt", item.updatedAt),
+                                          ("lastUsedAt", item.lastUsedAt), ("archivedAt", item.archivedAt),
+                                          ("deletedAt", item.deletedAt)]
+        switch item.details {
+        case .coupon(let details): moments.append(("usedAt", details.usedAt))
+        case .giftCard(let details): moments += details.balanceHistory.map { ("balanceHistory.at", $0.at) }
+        case .loyaltyCard(let details): moments += details.pointsHistory.map { ("pointsHistory.at", $0.at) }
+        case .membership, .boardingPass: break
+        }
+        var reported = Set<String>()
+        for (field, date) in moments {
+            guard let date, !ItemRecordCodec.isStorable(date), reported.insert(field).inserted else { continue }
+            issues.append(.timeOutOfRange(field: field))
+        }
         if item.attachmentIDs.count > Limits.attachments { issues.append(.tooManyAttachments(limit: Limits.attachments)) }
         if Set(item.attachmentIDs).count != item.attachmentIDs.count { issues.append(.duplicateAttachments) }
         limit(item.customRank, "customRank", Limits.customRank)

@@ -83,6 +83,10 @@ extension Symbology {
         default: return nil
         }
         guard payload.count == expectedBodyLength, let check = checkCharacter(forBody: payload) else { return nil }
+        // Twelve digits with a valid check digit are a complete UPC-A number,
+        // not an EAN-13 with its last digit missing: its EAN-13 form has a
+        // leading zero (DATA_MODEL §10).
+        if self == .ean13, Symbology.gs1(payload, length: 12) == nil { return "0" + payload }
         return payload + String(check)
     }
 

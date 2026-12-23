@@ -101,8 +101,9 @@ final class NameOrderTests: XCTestCase {
     private static let alphabet = Array("абвгґдеєжзиіїйклмнопрстуфхцчшщьюя")
 
     private func ukrainian(_ x: String, _ y: String) -> ComparisonResult {
-        let a = x.map { NameOrderTests.alphabet.firstIndex(of: $0) ?? 1000 }
-        let b = y.map { NameOrderTests.alphabet.firstIndex(of: $0) ?? 1000 }
+        // Names arrive as stored, so the comparison handles case itself, as a locale comparison does.
+        let a = x.lowercased().map { NameOrderTests.alphabet.firstIndex(of: $0) ?? 1000 }
+        let b = y.lowercased().map { NameOrderTests.alphabet.firstIndex(of: $0) ?? 1000 }
         if a == b { return .orderedSame }
         return a.lexicographicallyPrecedes(b) ? .orderedAscending : .orderedDescending
     }

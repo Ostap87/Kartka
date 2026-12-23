@@ -103,7 +103,7 @@ public extension Date {
     /// The value a record stores: whole milliseconds (DATA_MODEL §1, `Instant`).
     /// Round dates with this where they enter the model, so that an item read
     /// back from storage is equal to the item that was written.
-    var roundedToMilliseconds: Date {
+    public var roundedToMilliseconds: Date {
         Date(timeIntervalSince1970: (timeIntervalSince1970 * 1000).rounded() / 1000)
     }
 }

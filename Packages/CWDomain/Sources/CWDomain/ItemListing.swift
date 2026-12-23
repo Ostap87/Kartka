@@ -100,7 +100,9 @@ public enum ItemListing {
     ///   comparison for the user's language (so that Ukrainian і, ї, є, ґ sort
     ///   where a reader expects them). Without it, names are ordered by their
     ///   Unicode code points, which is stable but not a dictionary order.
-    ///   Names are given to it already case-folded.
+    ///   Names are given to it as stored (not folded), so that a language's own
+    ///   order for accented letters applies; names it calls equal are then
+    ///   ordered by their comparison form.
     public static func sorted<Item: ListableItem>(_ items: [Item], by sort: ItemSort,
                                                   compareNames: ((String, String) -> ComparisonResult)? = nil) -> [Item] {
         // Name keys are computed once per item, not once per comparison.
@@ -108,10 +110,15 @@ public enum ItemListing {
             (item: item,
              organization: Normalization.organization(item.organization),
              name: Normalization.organization(item.displayName ?? ""),
+             rawOrganization: item.organization,
+             rawName: item.displayName ?? "",
              id: item.id.uuidString)
         }
-        func order(_ x: String, _ y: String) -> ComparisonResult {
-            if let compareNames { return compareNames(x, y) }
+        func order(_ x: String, _ y: String, raw rawX: String, _ rawY: String) -> ComparisonResult {
+            if let compareNames {
+                let result = compareNames(rawX, rawY)
+                if result != .orderedSame { return result }
+            }
             if x == y { return .orderedSame }
             return x < y ? .orderedAscending : .orderedDescending
         }
@@ -149,9 +156,9 @@ public enum ItemListing {
                 case (nil, nil): break
                 }
             }
-            let byOrganization = order(a.organization, b.organization)
+            let byOrganization = order(a.organization, b.organization, raw: a.rawOrganization, b.rawOrganization)
             if byOrganization != .orderedSame { return byOrganization == .orderedAscending }
-            let byName = order(a.name, b.name)
+            let byName = order(a.name, b.name, raw: a.rawName, b.rawName)
             if byName != .orderedSame { return byName == .orderedAscending }
             return a.id < b.id
         }

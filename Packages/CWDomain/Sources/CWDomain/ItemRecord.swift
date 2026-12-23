@@ -404,12 +404,15 @@ public enum ItemRecordCodec {
     }
 
     /// Milliseconds since the Unix epoch; dates before 1970 are not valid here.
-    static func instant(_ date: Date, _ part: RecordPart, _ field: UInt64) throws -> CBORValue {
+    /// True when a record can hold this time (whole milliseconds since 1970).
+    static func isStorable(_ date: Date) -> Bool {
         let milliseconds = (date.timeIntervalSince1970 * 1000).rounded()
-        guard milliseconds.isFinite, milliseconds >= 0, milliseconds < 9.0e15 else {
-            throw RecordError.invalidValue(part, field: field)
-        }
-        return .unsigned(UInt64(milliseconds))
+        return milliseconds.isFinite && milliseconds >= 0 && milliseconds < 9.0e15
+    }
+
+    static func instant(_ date: Date, _ part: RecordPart, _ field: UInt64) throws -> CBORValue {
+        guard isStorable(date) else { throw RecordError.invalidValue(part, field: field) }
+        return .unsigned(UInt64((date.timeIntervalSince1970 * 1000).rounded()))
     }
 
     /// Canonical decimal text: no exponent, no trailing fraction zeros ("150.5", "200").

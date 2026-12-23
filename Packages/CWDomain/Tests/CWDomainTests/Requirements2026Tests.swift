@@ -31,7 +31,9 @@ final class SearchFoldTests: XCTestCase {
         XCTAssertEqual(Normalization.organization("ЇЖАК"), "їжак")
         XCTAssertEqual(Array(Normalization.organization("Київ").utf8), Array("київ".utf8))
         // Decomposed й (и + breve) is the same letter as precomposed й.
-        XCTAssertEqual(Normalization.organization("Ки\u{457}в"), Normalization.organization("Київ"))
+        XCTAssertEqual(Normalization.organization("Ки\u{456}\u{308}в"), Normalization.organization("Київ"))   // і + diaeresis
+        XCTAssertNotEqual(Normalization.organization("Ки\u{456}\u{308}в"), Normalization.organization("Кив"))
+        XCTAssertNotEqual(Normalization.organization("Єва"), Normalization.organization("Ева"))
         XCTAssertEqual(Normalization.organization("Мии\u{306}ка"), Normalization.organization("Мийка"))
     }
 

@@ -17,6 +17,10 @@ final class LoyaltyPointsTests: XCTestCase {
         // Nothing is added to the stored record of a card without points.
         let encoded = try ItemRecordCodec.encode(ItemRecord(item: plain))
         XCTAssertEqual(try ItemRecordCodec.decode(id: plain.id, encoded).item, plain)
+        let withPoints = try ItemRecordCodec.encode(ItemRecord(item: WalletItem(
+            id: plain.id, organization: "АТБ", details: .loyaltyCard(LoyaltyDetails(pointsBalance: 7)), createdAt: t0, updatedAt: t0)))
+        XCTAssertLessThan(encoded.body.count, withPoints.body.count)
+        XCTAssertEqual(encoded.header, withPoints.header)
     }
 
     func testPointsAndHistoryRoundTrip() throws {

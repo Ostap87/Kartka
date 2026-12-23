@@ -88,14 +88,24 @@ public enum ReminderPlanner {
     ///
     /// One rule applies to everything; per-item settings (FR-120) are not
     /// modelled yet.
+    ///
+    /// When the usual moment has already passed (something added two days
+    /// before it expires), the reminder moves to the rule's time on the date
+    /// itself, so a late addition still gets one reminder if any time is left.
     public static func candidates(items: [ItemHeader], receipts: [Receipt], rule: ReminderRule,
-                                  calendar: Calendar) -> [PlannedReminder] {
+                                  calendar: Calendar, now: Date) -> [PlannedReminder] {
         var out: [PlannedReminder] = []
         func add(_ owner: UUID, _ kind: ReminderKind, _ date: LocalDate?) {
-            guard let date, let fireAt = fireDate(for: date, rule: rule, calendar: calendar) else { return }
+            guard let date, var fireAt = fireDate(for: date, rule: rule, calendar: calendar) else { return }
+            if fireAt <= now, let onTheDay = fireDate(for: date, rule: ReminderRule(daysBefore: 0, hour: rule.hour, minute: rule.minute),
+                                                      calendar: calendar) {
+                fireAt = onTheDay
+            }
             out.append(PlannedReminder(ownerID: owner, kind: kind, fireAt: fireAt))
         }
         for item in items where item.deletedAt == nil && item.archivedAt == nil {
+            // FR-120 names coupons, gift cards and memberships.
+            guard item.kind == .coupon || item.kind == .giftCard || item.kind == .membership else { continue }
             // A used coupon no longer needs a reminder.
             if item.kind == .coupon && item.usedAt != nil { continue }
             add(item.id, .expiration, item.expiresOn)

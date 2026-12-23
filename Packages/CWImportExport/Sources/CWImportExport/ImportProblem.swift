@@ -14,7 +14,7 @@ public struct ImportProblem: Equatable, Sendable {
         case notText, notBoolean, notDate, notInstant, notDecimal
         case kindUnknown, organizationMissing
         case barcodesMalformed, symbologyUnknown, barcodeFormatMissing, notBase64, displayHintUnknown
-        case colorInvalid, tagsMalformed
+        case colorInvalid, tagsMalformed, detailsMalformed
         /// Anything else that stopped the entry from being read.
         case unreadable
     }

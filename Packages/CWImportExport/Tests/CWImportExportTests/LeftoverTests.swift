@@ -83,3 +83,35 @@ final class CSVPointsTests: XCTestCase {
         XCTAssertEqual(rows[0].item?.item.details, .loyalty)
     }
 }
+
+final class SecondReviewImportTests: XCTestCase {
+    func testDetailsOfTheWrongTypeIsRejectedNotIgnored() throws {
+        let json = """
+        {"format":"kartka-export","version":1,"items":[
+          {"kind":"loyalty","organization":"X","details":[{"pointsBalance":"5"}]},
+          {"kind":"loyalty","organization":"X","details":"x"},
+          {"kind":"loyalty","organization":"X","details":null},
+          {"kind":"loyalty","organization":"X","createdAt":"1969-12-31T00:00:00Z"}
+        ]}
+        """
+        let result = try JSONExchange.parse(Data(json.utf8), now: t0, today: today)
+        XCTAssertEqual(result.rejected.map(\.index), [0, 1])
+        XCTAssertEqual(result.rejected.map(\.problem.code), [.detailsMalformed, .detailsMalformed])
+        XCTAssertEqual(result.items.count, 2)
+        XCTAssertEqual(result.items[0].issues, [])
+        // A time the record cannot hold is reported on the review screen, before saving.
+        XCTAssertTrue(result.items[1].issues.contains(.timeOutOfRange(field: "createdAt")))
+    }
+
+    func testImportedTimesAreWholeMilliseconds() throws {
+        let json = """
+        {"format":"kartka-export","version":1,"items":[
+          {"kind":"loyalty","organization":"X","createdAt":"2026-12-23T10:00:00.123Z","updatedAt":"2026-12-23T10:00:00.457Z"}
+        ]}
+        """
+        let item = try XCTUnwrap(try JSONExchange.parse(Data(json.utf8), now: t0, today: today).items.first?.item)
+        XCTAssertEqual(item.createdAt, item.createdAt.roundedToMilliseconds)
+        let encoded = try ItemRecordCodec.encode(ItemRecord(item: item))
+        XCTAssertEqual(try ItemRecordCodec.decode(id: item.id, encoded).item, item)
+    }
+}

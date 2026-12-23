@@ -64,7 +64,7 @@ Field numbers (`#`) are the CBOR map keys; they are **never reused**. Removing a
 | 13 | `lastUsedAt` | Instant | yes | H | S1 | set on Checkout Mode open |
 | 14 | `archivedAt` | Instant | yes | H | S1 | |
 | 15 | `deletedAt` | Instant | yes | H | S1 | Recently Deleted; purge after 30 days |
-| 16 | `numberSuffix` | Text = 4 | yes | H | **S1 (deliberate)** | last 4 characters of the normalized primary number, only when that number has at least 8 characters; enables search without body decryption. Documented leakage into header |
+| 16 | `numberSuffix` | Text = 4 | yes | H | **S1 (deliberate)** | last 4 characters of the normalized card number when it has at least 8 characters; otherwise of the primary barcode payload under the same condition; otherwise absent; enables search without body decryption. Documented leakage into header |
 | 17 | `searchTokens` | — | — | — | — | **not stored**; computed in memory |
 | 18 | `thumbnailAttachmentID` | UUID | yes | H | S1 | |
 | 19 | `usedAt` | Instant | yes | H | S1 | **derived**, like #16: a copy of the coupon's `usedAt`, written on every save so the used/unused filter (FR-006) needs no body. Absent for other kinds. On a whole-item read the value in the coupon details wins |
@@ -206,6 +206,7 @@ A receipt is its own record type, not a `WalletItem` kind: it has no barcode to 
   - Barcode `checksumState` (#8): notApplicable 0, valid 1, overridden 2.
 - `Decimal` text is written without an exponent and without trailing fraction zeros (`"150.5"`, `"200"`); readers accept any plain decimal text (`"150.50"`).
 - Unknown-field preservation applies to the three top-level maps. A barcode map and the kind-details map do not keep unknown fields, so adding a field inside them requires a new `schema_v`.
+- **Until the first release, schema version 1 is not frozen.** No stored data exists yet, so fields added before then (header #19, loyalty details #1 and #3, all of 2026-12-23) are part of version 1. From the first build that stores real data, the rule above applies without exception.
 - Implementation notes for the v1 codec:
   - #4 `colorRGBA`, #8 `pinnedRank`, #9 `customRank` and #18 are written only when set; an absent colour means the default derived from the organization.
   - #16 `numberSuffix` is the last **4** characters of the normalized primary number and is written only when that number has at least 8 characters. It is recomputed on every write and ignored on read.

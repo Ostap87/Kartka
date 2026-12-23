@@ -215,7 +215,8 @@ public enum JSONExchange {
     static func instant(_ object: [String: Any], _ key: String) throws -> Date? {
         guard let text = try string(object, key) else { return nil }
         guard let date = ExchangeNames.instant(from: text) else { throw FieldProblem(.notInstant, field: key, "\(key) is not an ISO 8601 time") }
-        return date
+        // Whole milliseconds, as the record stores them (DATA_MODEL §7).
+        return date.roundedToMilliseconds
     }
 
     static func decimal(_ object: [String: Any], _ key: String) throws -> Decimal? {
@@ -234,7 +235,13 @@ public enum JSONExchange {
         guard let organization = try string(object, "organization") else {
             throw FieldProblem(.organizationMissing, field: "organization", "organization is missing")
         }
-        let detailsObject = (object["details"] as? [String: Any]) ?? [:]
+        var detailsObject: [String: Any] = [:]
+        if let raw = object["details"], !(raw is NSNull) {
+            guard let map = raw as? [String: Any] else {
+                throw FieldProblem(.detailsMalformed, field: "details", "details must be an object")
+            }
+            detailsObject = map
+        }
 
         let details: KindDetails
         switch kind {

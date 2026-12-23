@@ -56,7 +56,7 @@ final class ItemListingTests: XCTestCase {
     func testSortDoesNotDependOnInputOrder() {
         // Same names and dates: only the ID can decide, and it must always decide the same way.
         let items = (0..<8).map { _ in item("Same", created: 5, used: 5, pinned: 2, rank: "x") }
-        for sort in [ItemSort.recentlyUsed, .name, .created, .custom] {
+        for sort in [ItemSort.recentlyUsed, .name, .created, .custom, .expiration] {
             let forward = ItemListing.sorted(items, by: sort).map(\.id)
             let backward = ItemListing.sorted(items.reversed(), by: sort).map(\.id)
             XCTAssertEqual(forward, backward)

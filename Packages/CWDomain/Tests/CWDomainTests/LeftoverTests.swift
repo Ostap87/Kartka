@@ -97,13 +97,13 @@ final class ReminderCandidateTests: XCTestCase {
                               createdAt: t0, updatedAt: t0, deletedAt: t0)
 
         let all = ReminderPlanner.candidates(items: items, receipts: [both, none, deleted], rule: ReminderRule(),
-                                             calendar: kyivWinter)
+                                             calendar: kyivWinter, now: t0)
         XCTAssertEqual(all.map(\.ownerID), [active.id, both.id, both.id])
         XCTAssertEqual(all.map(\.kind), [.expiration, .returnUntil, .warrantyUntil])
         XCTAssertEqual(Set(all.map(\.id)).count, 3)
         XCTAssertEqual(all[1].id, "\(both.id.uuidString)/2")
         // A rebuilt schedule gives the same identifiers.
-        XCTAssertEqual(ReminderPlanner.candidates(items: items, receipts: [both], rule: ReminderRule(), calendar: kyivWinter).map(\.id),
+        XCTAssertEqual(ReminderPlanner.candidates(items: items, receipts: [both], rule: ReminderRule(), calendar: kyivWinter, now: t0).map(\.id),
                        all.map(\.id))
     }
 }
