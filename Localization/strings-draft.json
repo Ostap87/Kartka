@@ -1,0 +1,651 @@
+{
+  "comment": "Kartka interface texts, draft 1 (2026-12-23). Source for the String Catalog that is created with the app target. Placeholders are {name}. Not yet seen on a screen and not yet reviewed by an editor; Ukrainian plural forms are handled when the catalog is built, so texts with numbers are worded to need none. Checked by tools/check-strings.js.",
+  "sourceLanguage": "en",
+  "languages": [
+    "en",
+    "uk"
+  ],
+  "strings": [
+    {
+      "key": "kind.loyalty",
+      "en": "Loyalty card",
+      "uk": "Картка лояльності"
+    },
+    {
+      "key": "kind.membership",
+      "en": "Membership card",
+      "uk": "Членська картка"
+    },
+    {
+      "key": "kind.giftCard",
+      "en": "Gift card",
+      "uk": "Подарункова картка"
+    },
+    {
+      "key": "kind.coupon",
+      "en": "Coupon",
+      "uk": "Купон"
+    },
+    {
+      "key": "kind.boardingPass",
+      "en": "Boarding pass",
+      "uk": "Посадковий талон"
+    },
+    {
+      "key": "item.issue.organizationEmpty",
+      "en": "Enter the name of the shop or organization.",
+      "uk": "Вкажіть назву магазину чи організації."
+    },
+    {
+      "key": "item.issue.textTooLong",
+      "en": "{field} is too long. The limit is {limit} characters.",
+      "uk": "Поле «{field}» задовге. Ліміт символів: {limit}."
+    },
+    {
+      "key": "item.issue.tooManyBarcodes",
+      "en": "A card can hold at most {limit} barcodes.",
+      "uk": "Картка може мати не більше кодів, ніж {limit}."
+    },
+    {
+      "key": "item.issue.primaryBarcodeCount",
+      "en": "Choose exactly one main barcode.",
+      "uk": "Виберіть рівно один основний код."
+    },
+    {
+      "key": "item.issue.barcodePayloadMissing",
+      "en": "Barcode {index} has no value.",
+      "uk": "Код {index} не має значення."
+    },
+    {
+      "key": "item.issue.barcodePayloadAmbiguous",
+      "en": "Barcode {index} has both text and binary data. Keep one.",
+      "uk": "Код {index} має і текст, і двійкові дані. Залиште щось одне."
+    },
+    {
+      "key": "item.issue.barcodeBytesTooLong",
+      "en": "Barcode {index} holds too much data. The limit is {limit} bytes.",
+      "uk": "Код {index} містить забагато даних. Ліміт байтів: {limit}."
+    },
+    {
+      "key": "item.issue.barcodePayload",
+      "en": "Barcode {index}: {issue}",
+      "uk": "Код {index}: {issue}",
+      "note": "{issue} is one of the payload.issue.* texts."
+    },
+    {
+      "key": "item.issue.upcAHintNotAllowed",
+      "en": "Barcode {index} cannot be shown as UPC-A: its number does not start with 0.",
+      "uk": "Код {index} не можна показати як UPC-A: його номер не починається з 0."
+    },
+    {
+      "key": "item.issue.tooManyTags",
+      "en": "A card can have at most {limit} tags.",
+      "uk": "Картка може мати не більше міток, ніж {limit}."
+    },
+    {
+      "key": "item.issue.duplicateTags",
+      "en": "The same tag is added twice.",
+      "uk": "Одну мітку додано двічі."
+    },
+    {
+      "key": "item.issue.updatedBeforeCreated",
+      "en": "The change date is earlier than the creation date.",
+      "uk": "Дата зміни раніша за дату створення."
+    },
+    {
+      "key": "item.issue.tooManyPassFields",
+      "en": "The pass has too many fields. The limit is {limit}.",
+      "uk": "У талоні забагато полів. Ліміт: {limit}."
+    },
+    {
+      "key": "item.issue.reminderDaysOutOfRange",
+      "en": "A reminder can be set from 0 to 365 days before the date.",
+      "uk": "Нагадування можна встановити від 0 до 365 днів до дати."
+    },
+    {
+      "key": "item.issue.timeOutOfRange",
+      "en": "The date in {field} cannot be saved.",
+      "uk": "Дату в полі «{field}» неможливо зберегти."
+    },
+    {
+      "key": "item.issue.expiresBeforePurchase",
+      "en": "The expiry date is earlier than the purchase date.",
+      "uk": "Термін дії закінчується раніше за дату покупки."
+    },
+    {
+      "key": "item.issue.expiresBeforeValidFrom",
+      "en": "The expiry date is earlier than the start date.",
+      "uk": "Термін дії закінчується раніше за дату початку."
+    },
+    {
+      "key": "item.issue.amountInvalid",
+      "en": "The amount is not a number.",
+      "uk": "Сума не є числом."
+    },
+    {
+      "key": "item.issue.purchaseInFuture",
+      "en": "The purchase date is in the future.",
+      "uk": "Дата покупки в майбутньому."
+    },
+    {
+      "key": "item.issue.balanceNegative",
+      "en": "The balance cannot be below zero.",
+      "uk": "Баланс не може бути від’ємним."
+    },
+    {
+      "key": "item.issue.balanceTooLarge",
+      "en": "The balance is too large.",
+      "uk": "Баланс завеликий."
+    },
+    {
+      "key": "item.issue.balanceTooPrecise",
+      "en": "This currency allows at most {maximumFractionDigits} digits after the decimal point.",
+      "uk": "Для цієї валюти після коми допускається цифр не більше, ніж {maximumFractionDigits}."
+    },
+    {
+      "key": "item.issue.currencyMissing",
+      "en": "Choose a currency for the amount.",
+      "uk": "Виберіть валюту для суми."
+    },
+    {
+      "key": "item.issue.currencyInvalid",
+      "en": "The currency code must be three capital letters, for example UAH.",
+      "uk": "Код валюти — три великі літери, наприклад UAH."
+    },
+    {
+      "key": "item.issue.couponTitleEmpty",
+      "en": "Enter a name for the coupon.",
+      "uk": "Вкажіть назву купона."
+    },
+    {
+      "key": "item.issue.couponHasNoContent",
+      "en": "A coupon needs a promo code, a barcode or a description.",
+      "uk": "Купон повинен мати промокод, штрихкод або опис."
+    },
+    {
+      "key": "item.issue.boardingPassIdentityMissing",
+      "en": "The pass has no identifier and cannot be saved.",
+      "uk": "Талон не має ідентифікатора, тому зберегти його неможливо."
+    },
+    {
+      "key": "item.issue.tooManyAttachments",
+      "en": "A card can have at most {limit} images.",
+      "uk": "Картка може мати не більше зображень, ніж {limit}."
+    },
+    {
+      "key": "item.issue.duplicateAttachments",
+      "en": "The same image is attached twice.",
+      "uk": "Одне зображення додано двічі."
+    },
+    {
+      "key": "item.issue.balanceHistoryTooLong",
+      "en": "The balance history is full. The limit is {limit} entries.",
+      "uk": "Історія балансу заповнена. Ліміт записів: {limit}."
+    },
+    {
+      "key": "payload.issue.empty",
+      "en": "Enter the code.",
+      "uk": "Введіть код."
+    },
+    {
+      "key": "payload.issue.tooLong",
+      "en": "The code is too long. The limit is {limit} characters.",
+      "uk": "Код задовгий. Ліміт символів: {limit}."
+    },
+    {
+      "key": "payload.issue.invalidLength",
+      "en": "This barcode type does not allow a code of {actual} characters.",
+      "uk": "Цей тип коду не допускає код завдовжки {actual} символів."
+    },
+    {
+      "key": "payload.issue.invalidCharacter",
+      "en": "This barcode type cannot hold the character “{character}”.",
+      "uk": "Цей тип коду не може містити символ «{character}»."
+    },
+    {
+      "key": "payload.issue.wrongCheckCharacter",
+      "en": "The last character does not match the check character. Expected “{expected}”. Check the number on the card.",
+      "uk": "Останній символ не збігається з контрольним. Очікується «{expected}». Звірте номер із карткою."
+    },
+    {
+      "key": "payload.hint.completed",
+      "en": "The last digit seems to be missing. Full number: {payload}",
+      "uk": "Схоже, бракує останньої цифри. Повний номер: {payload}",
+      "note": "FR-047. Offered, never applied automatically."
+    },
+    {
+      "key": "payload.action.saveAnyway",
+      "en": "Save anyway",
+      "uk": "Усе одно зберегти",
+      "note": "Shown only for wrongCheckCharacter."
+    },
+    {
+      "key": "receipt.issue.noPages",
+      "en": "Add a photo of the receipt.",
+      "uk": "Додайте фото чека."
+    },
+    {
+      "key": "receipt.issue.tooManyPages",
+      "en": "A receipt can have at most {limit} photos.",
+      "uk": "Чек може мати не більше фото, ніж {limit}."
+    },
+    {
+      "key": "receipt.issue.duplicatePages",
+      "en": "The same photo is added twice.",
+      "uk": "Одне фото додано двічі."
+    },
+    {
+      "key": "receipt.issue.textTooLong",
+      "en": "{field} is too long. The limit is {limit} characters.",
+      "uk": "Поле «{field}» задовге. Ліміт символів: {limit}."
+    },
+    {
+      "key": "receipt.issue.purchaseInFuture",
+      "en": "The purchase date is in the future.",
+      "uk": "Дата покупки в майбутньому."
+    },
+    {
+      "key": "receipt.issue.totalNegative",
+      "en": "The total cannot be below zero.",
+      "uk": "Сума не може бути від’ємною."
+    },
+    {
+      "key": "receipt.issue.totalTooLarge",
+      "en": "The total is too large.",
+      "uk": "Сума завелика."
+    },
+    {
+      "key": "receipt.issue.totalTooPrecise",
+      "en": "This currency allows at most {maximumFractionDigits} digits after the decimal point.",
+      "uk": "Для цієї валюти після коми допускається цифр не більше, ніж {maximumFractionDigits}."
+    },
+    {
+      "key": "receipt.issue.currencyMissing",
+      "en": "Choose a currency for the total.",
+      "uk": "Виберіть валюту для суми."
+    },
+    {
+      "key": "receipt.issue.currencyInvalid",
+      "en": "The currency code must be three capital letters, for example UAH.",
+      "uk": "Код валюти — три великі літери, наприклад UAH."
+    },
+    {
+      "key": "receipt.issue.returnBeforePurchase",
+      "en": "The return date is earlier than the purchase date.",
+      "uk": "Дата повернення раніша за дату покупки."
+    },
+    {
+      "key": "receipt.issue.warrantyBeforePurchase",
+      "en": "The warranty date is earlier than the purchase date.",
+      "uk": "Дата гарантії раніша за дату покупки."
+    },
+    {
+      "key": "receipt.issue.tooManyTags",
+      "en": "A receipt can have at most {limit} tags.",
+      "uk": "Чек може мати не більше міток, ніж {limit}."
+    },
+    {
+      "key": "receipt.issue.duplicateTags",
+      "en": "The same tag is added twice.",
+      "uk": "Одну мітку додано двічі."
+    },
+    {
+      "key": "receipt.issue.updatedBeforeCreated",
+      "en": "The change date is earlier than the creation date.",
+      "uk": "Дата зміни раніша за дату створення."
+    },
+    {
+      "key": "receipt.notice.firstUse",
+      "en": "Kartka keeps a copy of your receipt. Whether a shop accepts a copy depends on the shop and on local law. For an expensive purchase, keep the paper receipt too.",
+      "uk": "Kartka зберігає копію вашого чека. Чи прийме магазин копію — залежить від магазину та місцевого законодавства. Для дорогої покупки збережіть і паперовий чек.",
+      "note": "FR-163. Must not promise acceptance."
+    },
+    {
+      "key": "receipt.scan.suggestion",
+      "en": "Found on the receipt. Check it before saving.",
+      "uk": "Знайдено на чеку. Перевірте перед збереженням.",
+      "note": "Recognized date and total are suggestions (FR-152)."
+    },
+    {
+      "key": "receipt.scan.dateAmbiguous",
+      "en": "The date can be read two ways. Choose the right one.",
+      "uk": "Дату можна прочитати двома способами. Виберіть правильний."
+    },
+    {
+      "key": "receipt.qr.open",
+      "en": "Open link",
+      "uk": "Відкрити посилання",
+      "note": "FR-158. Explicit action; hands the link to the browser."
+    },
+    {
+      "key": "receipt.qr.notice",
+      "en": "This text comes from the code on the receipt. Kartka does not open it by itself.",
+      "uk": "Цей текст узято з коду на чеку. Kartka не відкриває його самостійно."
+    },
+    {
+      "key": "import.problem.notAnObject",
+      "en": "Entry {index} is not a card record.",
+      "uk": "Запис {index} не є записом картки."
+    },
+    {
+      "key": "import.problem.repeatedID",
+      "en": "Entry {index} repeats an earlier entry of this file.",
+      "uk": "Запис {index} повторює попередній запис цього файлу."
+    },
+    {
+      "key": "import.problem.notText",
+      "en": "Entry {index}: {field} must be text.",
+      "uk": "Запис {index}: поле «{field}» має бути текстом."
+    },
+    {
+      "key": "import.problem.notBoolean",
+      "en": "Entry {index}: {field} must be true or false.",
+      "uk": "Запис {index}: поле «{field}» має бути true або false."
+    },
+    {
+      "key": "import.problem.notNumber",
+      "en": "Entry {index}: {field} must be a whole number.",
+      "uk": "Запис {index}: поле «{field}» має бути цілим числом."
+    },
+    {
+      "key": "import.problem.notDate",
+      "en": "Entry {index}: {field} must be a date such as 2027-01-31.",
+      "uk": "Запис {index}: поле «{field}» має бути датою на кшталт 2027-01-31."
+    },
+    {
+      "key": "import.problem.notInstant",
+      "en": "Entry {index}: {field} must be a date and time with a time zone.",
+      "uk": "Запис {index}: поле «{field}» має бути датою й часом із часовим поясом."
+    },
+    {
+      "key": "import.problem.notDecimal",
+      "en": "Entry {index}: {field} must be a number such as 12.50.",
+      "uk": "Запис {index}: поле «{field}» має бути числом на кшталт 12.50."
+    },
+    {
+      "key": "import.problem.kindUnknown",
+      "en": "Entry {index}: the card type is missing or unknown.",
+      "uk": "Запис {index}: тип картки не вказано або він невідомий."
+    },
+    {
+      "key": "import.problem.organizationMissing",
+      "en": "Entry {index}: the organization name is missing.",
+      "uk": "Запис {index}: не вказано назву організації."
+    },
+    {
+      "key": "import.problem.barcodesMalformed",
+      "en": "Entry {index}: the barcode list cannot be read.",
+      "uk": "Запис {index}: список кодів неможливо прочитати."
+    },
+    {
+      "key": "import.problem.symbologyUnknown",
+      "en": "Entry {index}: the barcode type is missing or unknown.",
+      "uk": "Запис {index}: тип коду не вказано або він невідомий."
+    },
+    {
+      "key": "import.problem.barcodeFormatMissing",
+      "en": "Entry {index}: a barcode value is given without a barcode type.",
+      "uk": "Запис {index}: значення коду вказано без типу коду."
+    },
+    {
+      "key": "import.problem.notBase64",
+      "en": "Entry {index}: the binary barcode data cannot be read.",
+      "uk": "Запис {index}: двійкові дані коду неможливо прочитати."
+    },
+    {
+      "key": "import.problem.displayHintUnknown",
+      "en": "Entry {index}: the display option of a barcode is unknown.",
+      "uk": "Запис {index}: невідомий варіант показу коду."
+    },
+    {
+      "key": "import.problem.colorInvalid",
+      "en": "Entry {index}: the colour must look like #RRGGBBAA.",
+      "uk": "Запис {index}: колір має бути у форматі #RRGGBBAA."
+    },
+    {
+      "key": "import.problem.tagsMalformed",
+      "en": "Entry {index}: the tag list cannot be read.",
+      "uk": "Запис {index}: список міток неможливо прочитати."
+    },
+    {
+      "key": "import.problem.detailsMalformed",
+      "en": "Entry {index}: the card details cannot be read.",
+      "uk": "Запис {index}: деталі картки неможливо прочитати."
+    },
+    {
+      "key": "import.problem.unreadable",
+      "en": "Entry {index} cannot be read.",
+      "uk": "Запис {index} неможливо прочитати."
+    },
+    {
+      "key": "import.summary",
+      "en": "Ready to import: {accepted}. Skipped: {rejected}.",
+      "uk": "Готово до імпорту: {accepted}. Пропущено: {rejected}."
+    },
+    {
+      "key": "import.notice.neverOverwrites",
+      "en": "Importing never replaces a card you already have. Possible duplicates are shown for you to decide.",
+      "uk": "Імпорт ніколи не замінює наявну картку. Можливі дублікати буде показано, і вирішуєте ви.",
+      "note": "FR-083, DATA_MODEL §9.2."
+    },
+    {
+      "key": "import.file.wrongFormat",
+      "en": "This is not a Kartka export file.",
+      "uk": "Це не файл експорту Kartka."
+    },
+    {
+      "key": "import.file.newerVersion",
+      "en": "This file was made by a newer version of Kartka. Update the app to import it.",
+      "uk": "Цей файл створено новішою версією Kartka. Оновіть застосунок, щоб імпортувати його."
+    },
+    {
+      "key": "export.json.warning",
+      "en": "This file is not encrypted. Anyone who gets it can read your card numbers. To keep a protected copy, make a backup instead.",
+      "uk": "Цей файл не зашифровано. Будь-хто, хто його отримає, зможе прочитати номери ваших карток. Щоб мати захищену копію, створіть резервну копію.",
+      "note": "FR-097 area; plaintext export."
+    },
+    {
+      "key": "export.includePIN",
+      "en": "Include PINs",
+      "uk": "Додати PIN-коди"
+    },
+    {
+      "key": "export.includePIN.warning",
+      "en": "PINs will be written to the file as plain text.",
+      "uk": "PIN-коди буде записано у файл відкритим текстом."
+    },
+    {
+      "key": "export.csv.codesUnchanged",
+      "en": "Card numbers and codes are written exactly as stored. If a spreadsheet program asks whether to treat a value as a formula, answer no.",
+      "uk": "Номери карток і коди записано точно так, як вони збережені. Якщо табличний редактор спитає, чи вважати значення формулою, відмовтеся.",
+      "note": "T-15, DATA_MODEL §9.2."
+    },
+    {
+      "key": "pass.signature.valid",
+      "en": "Signature verified",
+      "uk": "Підпис перевірено"
+    },
+    {
+      "key": "pass.signature.invalid",
+      "en": "Signature is not valid. The pass may have been changed.",
+      "uk": "Підпис недійсний. Талон могли змінити."
+    },
+    {
+      "key": "pass.signature.unknown",
+      "en": "Signature not checked",
+      "uk": "Підпис не перевірено"
+    },
+    {
+      "key": "pass.voided",
+      "en": "The issuer marked this pass as no longer valid.",
+      "uk": "Видавець позначив цей талон як недійсний."
+    },
+    {
+      "key": "pass.notice.snapshot",
+      "en": "This is a copy of the pass as it was when you imported it. Gate, time and seat may have changed: check with the airline.",
+      "uk": "Це копія талона на момент імпорту. Вихід, час і місце могли змінитися — уточнюйте в авіакомпанії.",
+      "note": "OQ-12: no live updates."
+    },
+    {
+      "key": "pass.barcode.notImported",
+      "en": "Barcode {index} of the pass could not be imported: its format or text encoding is not supported.",
+      "uk": "Код {index} із талона не імпортовано: його формат або кодування тексту не підтримується."
+    },
+    {
+      "key": "pass.field.omitted",
+      "en": "Field {index} of the pass is too long and was not saved.",
+      "uk": "Поле {index} талона задовге, тому його не збережено."
+    },
+    {
+      "key": "pass.style.unsupported",
+      "en": "Kartka cannot store this kind of pass yet.",
+      "uk": "Kartka поки не може зберігати талони цього типу.",
+      "note": "Event tickets."
+    },
+    {
+      "key": "pass.style.offer",
+      "en": "This pass will be saved as: {kind}. You can change the type.",
+      "uk": "Цей талон буде збережено як: {kind}. Тип можна змінити."
+    },
+    {
+      "key": "pass.fields.copyHint",
+      "en": "Kartka did not fill in the card number or the expiry date from the pass. Copy what you need from the fields below.",
+      "uk": "Kartka не заповнила номер картки й термін дії з талона. Скопіюйте потрібне з полів нижче."
+    },
+    {
+      "key": "pass.error.noPassJSON",
+      "en": "This file is not a Wallet pass.",
+      "uk": "Цей файл не є талоном Wallet."
+    },
+    {
+      "key": "pass.error.passJSONTooLarge",
+      "en": "The pass is too large to open.",
+      "uk": "Талон завеликий, щоб його відкрити."
+    },
+    {
+      "key": "pass.error.invalidPassJSON",
+      "en": "The pass is damaged and cannot be read.",
+      "uk": "Талон пошкоджено, прочитати його неможливо."
+    },
+    {
+      "key": "pass.error.missingIdentifier",
+      "en": "The pass has no identifier and cannot be imported.",
+      "uk": "Талон не має ідентифікатора, імпортувати його неможливо."
+    },
+    {
+      "key": "archive.error.unsafe",
+      "en": "The file was refused because it does not look like a safe archive.",
+      "uk": "Файл відхилено: він не схожий на безпечний архів.",
+      "note": "All ZIPError cases that are not size limits. Details go to no log."
+    },
+    {
+      "key": "archive.error.tooLarge",
+      "en": "The file is too large to import.",
+      "uk": "Файл завеликий для імпорту."
+    },
+    {
+      "key": "contact.notice.notEncrypted",
+      "en": "This code is not encrypted. Anyone who scans or photographs your screen gets the details shown here, and a shared contact cannot be taken back.",
+      "uk": "Цей код не зашифровано. Кожен, хто відсканує чи сфотографує ваш екран, отримає показані тут дані, а поширений контакт неможливо відкликати.",
+      "note": "FR-147. Shown before the first share."
+    },
+    {
+      "key": "contact.warning.dense",
+      "en": "The code holds a lot of data and may scan poorly. Share fewer fields.",
+      "uk": "Код містить багато даних і може погано скануватися. Поширте менше полів.",
+      "note": "VCard.recommendedMaximumBytes."
+    },
+    {
+      "key": "contact.error.tooLarge",
+      "en": "Too much data for one code. Share fewer fields.",
+      "uk": "Забагато даних для одного коду. Поширте менше полів."
+    },
+    {
+      "key": "contact.error.notShareable",
+      "en": "Choose at least a name or one contact detail to share.",
+      "uk": "Виберіть для поширення принаймні ім’я або один контакт."
+    },
+    {
+      "key": "contact.error.notAVCard",
+      "en": "This code is not a contact card.",
+      "uk": "Цей код не є контактною карткою."
+    },
+    {
+      "key": "contact.link.open",
+      "en": "Open link",
+      "uk": "Відкрити посилання",
+      "note": "T-18: links from a scanned contact are shown as text first."
+    },
+    {
+      "key": "phrase.banner.unconfirmed",
+      "en": "Your recovery phrase is not confirmed yet. Without it a backup cannot be opened.",
+      "uk": "Фразу відновлення ще не підтверджено. Без неї резервну копію неможливо відкрити.",
+      "note": "FR-111."
+    },
+    {
+      "key": "phrase.backupBlocked",
+      "en": "Confirm your recovery phrase before making a backup.",
+      "uk": "Підтвердьте фразу відновлення, перш ніж створювати резервну копію.",
+      "note": "FR-111."
+    },
+    {
+      "key": "phrase.notice.onlyKey",
+      "en": "These 24 words are the only way to open your wallet on another phone or from a backup. Kartka cannot restore them for you.",
+      "uk": "Ці 24 слова — єдиний спосіб відкрити гаманець на іншому телефоні чи з резервної копії. Kartka не зможе відновити їх за вас.",
+      "note": "ADR-008: no escrow, no server recovery."
+    },
+    {
+      "key": "phrase.replace.notice",
+      "en": "A new phrase protects the wallet from now on. Backups made earlier still open with the old phrase.",
+      "uk": "Нова фраза захищає гаманець відтепер. Резервні копії, створені раніше, і далі відкриваються старою фразою.",
+      "note": "RR-8. Must never imply that replacement revokes old backups."
+    },
+    {
+      "key": "reminder.item.standard",
+      "en": "As in settings",
+      "uk": "Як у налаштуваннях"
+    },
+    {
+      "key": "reminder.item.off",
+      "en": "Off for this card",
+      "uk": "Вимкнено для цієї картки"
+    },
+    {
+      "key": "reminder.item.daysBefore",
+      "en": "Days before the date: {days}",
+      "uk": "Днів до дати: {days}"
+    },
+    {
+      "key": "reminder.notification.expires",
+      "en": "{name} expires on {date}.",
+      "uk": "Термін дії «{name}» закінчується {date}.",
+      "note": "FR-120. The notification shows no card number."
+    },
+    {
+      "key": "reminder.notification.return",
+      "en": "The return period for {name} ends on {date}.",
+      "uk": "Термін повернення для «{name}» закінчується {date}."
+    },
+    {
+      "key": "reminder.notification.warranty",
+      "en": "The warranty for {name} ends on {date}.",
+      "uk": "Гарантія на «{name}» закінчується {date}."
+    },
+    {
+      "key": "duplicate.found",
+      "en": "You may already have this card.",
+      "uk": "Можливо, ця картка у вас уже є.",
+      "note": "FR-083."
+    },
+    {
+      "key": "duplicate.action.keepBoth",
+      "en": "Keep both",
+      "uk": "Залишити обидві"
+    },
+    {
+      "key": "duplicate.action.skip",
+      "en": "Do not add",
+      "uk": "Не додавати"
+    }
+  ]
+}

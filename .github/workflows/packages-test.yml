@@ -15,6 +15,7 @@ on:
       - 'Packages/**'
       - 'docs/kartka-export-v1.schema.json'
       - 'tools/**'
+      - 'Localization/**'
       - '.github/workflows/packages-test.yml'
 
 permissions:
@@ -67,6 +68,12 @@ jobs:
           python3 tools/validate-export-schema.py docs/kartka-export-v1.schema.json ci-export-sample.json 2>&1 | tee ci-out/schema-check.txt
           exit "${PIPESTATUS[0]}"
 
+      - name: Check the interface texts (both languages, placeholders, a text for every issue code)
+        continue-on-error: true
+        run: |
+          node tools/check-strings.js 2>&1 | tee ci-out/strings-check.txt
+          exit "${PIPESTATUS[0]}"
+
       - name: Decode generated barcodes with zbar (independent reader)
         continue-on-error: true
         run: |
@@ -75,7 +82,11 @@ jobs:
           (cd Packages/CWBarcode && swift run cwbarcode-dump "$GITHUB_WORKSPACE/ci-barcodes") 2>&1 | tail -2
           pass=0; fail=0
           : > ci-out/zbar-decode.txt
-          while IFS=
+          while IFS=$'\t' read -r file expected zxing zbar; do
+            # zbar reads UPC-E of number system 0 only; those samples are checked by ZXing below.
+            if [ "$zbar" != "zbar" ]; then echo "SKIP	$file" >> ci-out/zbar-decode.txt; continue; fi
+            # ITF and Code 39 are off or length-limited by default in some zbar builds: enable them.
+            got=$(zbarimg -q -Sdisable -Sean13.enable -Sean8.enable -Supce.enable -Scode39.enable -Si25.enable -Si25.min-length=2 -Scode128.enable -Scodabar.enable "ci-barcodes/$file" 2>/dev/null | head -1)
             if [ "$got" = "$expected" ]; then
               pass=$((pass+1)); echo "PASS	$file	$got" >> ci-out/zbar-decode.txt
             else
@@ -92,57 +103,7 @@ jobs:
           dpkg -s zxing-cpp-tools | grep '^Version' | tee ci-out/zxing-version.txt
           pass=0; fail=0; skip=0
           : > ci-out/zxing-decode.txt
-          while IFS=
-        if: always()
-        run: |
-          for f in cwbarcode-test cwdomain-test cwimportexport-test; do
-            [ -f ci-out/$f.exit ] || echo "nonzero (see $f.log)" > ci-out/$f.exit
-          done
-          [ -f ci-out/zbar-summary.txt ] || echo "zbar decode: did not run" > ci-out/zbar-summary.txt
-          [ -f ci-out/schema-check.txt ] || echo "schema check: did not run" > ci-out/schema-check.txt
-          [ -f ci-out/zxing-summary.txt ] || echo "zxing decode: did not run" > ci-out/zxing-summary.txt
-
-      - name: Publish results to the ci-logs-packages branch
-        if: always()
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch --orphan ci-logs-packages
-          git add -f ci-out
-          git commit -q -m "Package CI results for $GITHUB_SHA (run $GITHUB_RUN_NUMBER)"
-          git push -f origin ci-logs-packages
-\t' read -r file expected zxing zbar; do
-            # zbar reads UPC-E of number system 0 only; those samples are checked by ZXing below.
-            if [ "$zbar" != "zbar" ]; then echo "SKIP	$file" >> ci-out/zbar-decode.txt; continue; fi
-            # ITF and Code 39 are off or length-limited by default in some zbar builds: enable them.
-            got=$(zbarimg -q -Sdisable -Sean13.enable -Sean8.enable -Supce.enable -Scode39.enable -Si25.enable -Si25.min-length=2 -Scode128.enable -Scodabar.enable "ci-barcodes/$file" 2>/dev/null | head -1)
-            if [ "$got" = "$expected" ]; then
-              pass=$((pass+1)); echo "PASS	$file	$got" >> ci-out/zbar-decode.txt
-            else
-              fail=$((fail+1)); echo "FAIL	$file	expected=[$expected]	got=[$got]" >> ci-out/zbar-decode.txt
-            fi
-          done < ci-barcodes/manifest.tsv
-          echo "zbar decode: pass=$pass fail=$fail" | tee ci-out/zbar-summary.txt
-          [ "$fail" -eq 0 ]
-
-      - name: Record missing exit codes
-        if: always()
-        run: |
-          for f in cwbarcode-test cwdomain-test cwimportexport-test; do
-            [ -f ci-out/$f.exit ] || echo "nonzero (see $f.log)" > ci-out/$f.exit
-          done
-          [ -f ci-out/zbar-summary.txt ] || echo "zbar decode: did not run" > ci-out/zbar-summary.txt
-
-      - name: Publish results to the ci-logs-packages branch
-        if: always()
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch --orphan ci-logs-packages
-          git add -f ci-out
-          git commit -q -m "Package CI results for $GITHUB_SHA (run $GITHUB_RUN_NUMBER)"
-          git push -f origin ci-logs-packages
-\t' read -r file expected zxing zbar; do
+          while IFS=$'\t' read -r file expected zxing zbar; do
             if [ "$zxing" = "-" ]; then skip=$((skip+1)); echo "SKIP	$file" >> ci-out/zxing-decode.txt; continue; fi
             pnmtopng "ci-barcodes/$file" > ci-barcodes/current.png 2>/dev/null
             format=$(ZXingReader ci-barcodes/current.png 2>/dev/null | awk '/^Format:/{print $2; exit}')
@@ -163,37 +124,9 @@ jobs:
             [ -f ci-out/$f.exit ] || echo "nonzero (see $f.log)" > ci-out/$f.exit
           done
           [ -f ci-out/zbar-summary.txt ] || echo "zbar decode: did not run" > ci-out/zbar-summary.txt
-
-      - name: Publish results to the ci-logs-packages branch
-        if: always()
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch --orphan ci-logs-packages
-          git add -f ci-out
-          git commit -q -m "Package CI results for $GITHUB_SHA (run $GITHUB_RUN_NUMBER)"
-          git push -f origin ci-logs-packages
-\t' read -r file expected zxing zbar; do
-            # zbar reads UPC-E of number system 0 only; those samples are checked by ZXing below.
-            if [ "$zbar" != "zbar" ]; then echo "SKIP	$file" >> ci-out/zbar-decode.txt; continue; fi
-            # ITF and Code 39 are off or length-limited by default in some zbar builds: enable them.
-            got=$(zbarimg -q -Sdisable -Sean13.enable -Sean8.enable -Supce.enable -Scode39.enable -Si25.enable -Si25.min-length=2 -Scode128.enable -Scodabar.enable "ci-barcodes/$file" 2>/dev/null | head -1)
-            if [ "$got" = "$expected" ]; then
-              pass=$((pass+1)); echo "PASS	$file	$got" >> ci-out/zbar-decode.txt
-            else
-              fail=$((fail+1)); echo "FAIL	$file	expected=[$expected]	got=[$got]" >> ci-out/zbar-decode.txt
-            fi
-          done < ci-barcodes/manifest.tsv
-          echo "zbar decode: pass=$pass fail=$fail" | tee ci-out/zbar-summary.txt
-          [ "$fail" -eq 0 ]
-
-      - name: Record missing exit codes
-        if: always()
-        run: |
-          for f in cwbarcode-test cwdomain-test cwimportexport-test; do
-            [ -f ci-out/$f.exit ] || echo "nonzero (see $f.log)" > ci-out/$f.exit
-          done
-          [ -f ci-out/zbar-summary.txt ] || echo "zbar decode: did not run" > ci-out/zbar-summary.txt
+          [ -f ci-out/zxing-summary.txt ] || echo "zxing decode: did not run" > ci-out/zxing-summary.txt
+          [ -f ci-out/schema-check.txt ] || echo "schema check: did not run" > ci-out/schema-check.txt
+          [ -f ci-out/strings-check.txt ] || echo "strings check: did not run" > ci-out/strings-check.txt
 
       - name: Publish results to the ci-logs-packages branch
         if: always()

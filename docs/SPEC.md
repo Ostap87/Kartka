@@ -197,7 +197,7 @@ Common fields: id, type, organization, display name, notes, color, images, categ
 
 | ID | Requirement | Rel |
 |---|---|---|
-| FR-090 | Import `.pkpass` via Share Sheet, Files ("Open in"), and in-app document picker. Pass signature validity MUST be checked and shown (valid / invalid / unknown); invalid passes MAY be imported with a warning. | R1 (Stage 2) |
+| FR-090 | Import `.pkpass` via Share Sheet, Files ("Open in"), and in-app document picker. Pass signature validity MUST be checked and shown (valid / invalid / unknown); invalid passes MAY be imported with a warning. A boarding pass keeps its fields (FR-034). A store card, a coupon and a generic pass are offered as a loyalty card, a coupon and a membership card with the organization, the description and the barcodes only; the card number, balance and expiry day are not derived from the pass, and the import screen shows the pass's fields so the user can copy them. An event ticket is not imported in R1 (owner, 2026-12-23). | R1 (Stage 2) |
 | FR-091 | Imported boarding passes MUST offer "Add to Apple Wallet" using the original signed package (no re-signing). | R1 (Stage 2) |
 | FR-092 | Import CSV (documented generic schema, UTF-8, RFC 4180) and the app's JSON export format. | R1 (Stage 2) |
 | FR-093 | Import of competitor exports ONLY where a real export format is verified (OQ-08). No reverse-engineering of private databases. | R1 if available |

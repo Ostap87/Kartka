@@ -181,10 +181,11 @@ Limits: images re-encoded to HEIC, ≤ 2048 px longest side (original kept only 
 
 ### 5.1 Receipt archive (SPEC §5.12b, Stage 2; not in schema v1; OQ-30)
 
-A receipt is its own record type, not a `WalletItem` kind: it has no barcode to present and must not appear on the home screen. It uses the same envelope, padding and store as items. Field numbers are assigned when Stage 2 starts; the fields, as modelled in `Packages/CWDomain` (`Receipt`), are:
+A receipt is its own record type, not a `WalletItem` kind: it has no barcode to present and must not appear on the home screen. It uses the same envelope, padding and store as items. The fields, as modelled in `Packages/CWDomain` (`Receipt`), are:
 
 `Receipt { id, purchasedOn LocalDate (required), merchant Text≤80?, title Text≤80?, total Decimal?, currency ISO 4217? (required when total is set), notes?, categoryID?, tagIDs, linkedItemID?, returnUntil LocalDate?, warrantyUntil LocalDate?, qrText Text?, pageAttachmentIDs [UUID] (1…10, in order), createdAt, updatedAt, archivedAt?, deletedAt? }`
 
+- Field numbers (proposed 2026-12-23, implemented in `ReceiptRecordCodec`, not frozen until the first release that stores receipts; PENDING V-28). Two parts, no secrets part. **Header** (what the list, the search by shop and the reminders need): #1 `purchasedOn` (date text, required), #2 `merchant`, #3 `title`, #4 `total` (decimal text), #5 `currency`, #6 `categoryID`, #7 `tagIDs` (always written), #8 `returnUntil`, #9 `warrantyUntil`, #10 `createdAt` (required), #11 `updatedAt` (required), #12 `archivedAt`, #13 `deletedAt`. **Body:** #30 `notes`, #31 `linkedItemID`, #32 `qrText`, #33 `pageAttachmentIDs` (required, in page order). Absent values are left out; unknown top-level fields are kept; numbers are never reused.
 - Attachment role `receiptPage` is added to §4. Its size limit is set after the legibility test (PENDING V-17).
 - `purchasedOn` is a calendar date as printed on the receipt, with no time zone. A printed time, if kept, is stored as text.
 - The Stage 8 sketch above (`lines`, products, `fiscalQR`) would extend this record; nothing here depends on it.
@@ -338,7 +339,7 @@ No column contains S1–S3 plaintext. `rev` is local and never exported.
 - `pin` present only if the user opted in (FR-097).
 - Images and pkpass are omitted from JSON (available in `.cwbackup`/`.cwexport`); optional `"attachments": "omitted"` marker.
 - Implemented in `Packages/CWImportExport` (`JSONExchange`): absent values are left out rather than written as null (null is accepted on import); keys are sorted; items in Recently Deleted are not exported; `archivedAt` is included; kind details use the keys `memberName`, `membershipID`, `level`, `issuingOrganization`, `validFrom`, `balance`, `currency`, `purchasedOn`, `initialValue`, `title`, `description`, `discountText`, `promoCode`, `singleUse`, `usedAt`, `passTypeIdentifier`, `serialNumber`. Balance history, pinned state and custom order are not part of version 1 of this format. Import never rejects the whole file for one bad entry: bad entries are listed with their position.
-- A JSON Schema file (`kartka-export-v1.schema.json`) is published with Stage 2.
+- The JSON Schema is `docs/kartka-export-v1.schema.json` (draft 2020-12). It describes form only (types, date and decimal text, known kinds and symbologies); value rules such as check digits and length limits are the app's. CI validates an export holding every kind and field against it with an independent validator, and a Swift test fails when the exporter and the schema name different keys.
 
 ### 9.2 Generic CSV (version 1)
 

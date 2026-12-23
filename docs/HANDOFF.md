@@ -215,7 +215,9 @@ No app target, no UI, no encryption, no storage exists yet. What exists:
 **`Packages/CWBarcode`** — 1D barcode encoders producing a bar pattern (`LinearPattern`).
 - `GS1` mod-10 check digit; `EAN13`, `UPCA` (drawn as EAN-13), `EAN8`, `Code39`, `ITF` (including ITF-14).
 - `cwbarcode-dump`: writes test barcodes as PBM images plus a manifest, so an independent decoder (zbar) can read them back in CI.
-- Not yet written: UPC-E, Code 128 (needed in-house for GS1-128/FNC1), Codabar, the pixel renderer, 2D codes (Core Image on device).
+- `Code128`: ASCII 0–127 with the shortest choice of code sets A, B and C; `encodeGS1` puts FNC1 after the start character and draws each ASCII GS (0x1D) as the FNC1 separator. `UPCE` (8 digits, number systems 0 and 1, check digit verified against the expanded UPC-A). `Codabar` (the start and stop letters A–D are part of the value).
+- The dump tool's samples are decoded in CI by two independent readers, zbar and ZXing. zbar cannot read UPC-E of number system 1, so those ten samples are checked by ZXing alone.
+- Not yet written: the pixel renderer, 2D codes (Core Image on device), Code 39 Full ASCII and mod 43 drawing, GS1 DataBar.
 
 **`Packages/CWDomain`** — the domain model (imports Foundation only).
 - `WalletItem` with `KindDetails` (`loyalty`, `membership`, `giftCard`, `coupon`, `boardingPass`); the kind is derived from the details, so an item cannot carry details of another kind. Fields include colour, pin rank, custom rank, attachments, archive and delete dates.
@@ -225,7 +227,7 @@ No app target, no UI, no encryption, no storage exists yet. What exists:
 - `CBOR`: canonical subset of RFC 8949 §4.2.1, tested against the RFC's Appendix A examples.
 - `ItemRecordCodec`: an item as three CBOR maps: header (#1–18), body (#30–37), secrets (#50). Unknown top-level fields are preserved on rewrite. **Stored enum codes are in DATA_MODEL §7 and must never be renumbered; field numbers are never reused.**
 - `ContactCard` and `VCard` (vCard 3.0 encode and decode; social profiles written as `X-SOCIALPROFILE` and also as `URL` lines; encoded-size function for the 600-byte warning and 1,500-byte limit).
-- `Receipt`, `ReceiptValidator`, `ReceiptListing` (newest purchase first, date range, search) and `ReceiptTextScanner`: finds a purchase date, a total and a currency in text recognized on a receipt. Dates are read day-first (`dd.mm.yyyy`, `dd/mm/yyyy`, `yyyy-mm-dd`, two-digit years with `.` or `/`); `a/b/yyyy` with both parts up to 12 is marked ambiguous; the suggested date is the latest one not in the future. Totals come only from lines with a whole "total" word (Ukrainian and English), not from tax, discount, change or payment lines; "amount due" wins over "total". Doubtful numbers such as `1,234` give no suggestion. Everything is a suggestion the user confirms. No record codec yet.
+- `Receipt`, `ReceiptValidator`, `ReceiptListing` (newest purchase first, date range, search) and `ReceiptTextScanner`: finds a purchase date, a total and a currency in text recognized on a receipt. Dates are read day-first (`dd.mm.yyyy`, `dd/mm/yyyy`, `yyyy-mm-dd`, two-digit years with `.` or `/`); `a/b/yyyy` with both parts up to 12 is marked ambiguous; the suggested date is the latest one not in the future. Totals come only from lines with a whole "total" word (Ukrainian and English), not from tax, discount, change or payment lines; "amount due" wins over "total". Doubtful numbers such as `1,234` give no suggestion. Everything is a suggestion the user confirms. `ReceiptRecordCodec`: a receipt as two CBOR maps, header #1–#13 and body #30–#33 (DATA_MODEL §5.1; numbers proposed, not frozen), with `decodeHeader` for the list and unknown fields preserved.
 - `ItemListing`: filter (active / archived / deleted), sort (recently used, name, created, custom; pinned items always first; ties end on the item ID so the order is deterministic), search (every word must match; names ignore case; numbers ignore spaces, hyphens and dots; notes only when asked).
 
 **`Packages/CWImportExport`** — depends on CWDomain by local path.
@@ -234,7 +236,7 @@ No app target, no UI, no encryption, no storage exists yet. What exists:
 - `JSONExchange`: plaintext `kartka-export` version 1 (DATA_MODEL §9.1); keys sorted; absent values omitted; deleted items not exported; PIN only when asked.
 - `Inflate`: pure-Swift DEFLATE decoder (RFC 1951) with an output limit, and `CRC32`.
 - `ZIPArchive`: in-memory reader for untrusted archives. Refuses encryption, ZIP64, multi-disk archives, symbolic links, duplicate names, unsafe names (absolute, `..`, `.`, `\`, `:`, control characters, over 255 bytes), unknown compression methods; limits on archive size, entry count, entry size, total size and compression ratio; verifies size and CRC-32 of everything returned. Never writes a file.
-- `PKPassFile`: reads `pass.json` from a `.pkpass` (identifiers, organization, description, style, up to 5 barcodes, up to 100 fields, dates kept as text, `voided`). `ParsedPass.boardingPassItem` makes a wallet item; barcodes of unknown format are skipped; text is copied unchanged; dates are not converted. **It does not check the pass signature** (that needs PassKit on a device).
+- `PKPassFile`: reads `pass.json` from a `.pkpass` (identifiers, organization, description, style, up to 5 barcodes, up to 100 fields, dates kept as text, `voided`). `ParsedPass.boardingPassItem` makes a wallet item; barcodes of unknown format are skipped; text is copied unchanged; dates are not converted. **It does not check the pass signature** (that needs PassKit on a device). `ParsedPass.walletItem` also offers a store card as a loyalty card, a coupon as a coupon and a generic pass as a membership card (organization, description and barcodes only; nothing is derived from the fields); an event ticket has no kind and is not imported.
 
 ### 6.4 Evidence so far
 
@@ -242,7 +244,7 @@ No app target, no UI, no encryption, no storage exists yet. What exists:
 |---|---|---|
 | Spike revisions 3.1 and 3.2 compile for the device SDK (unsigned) and the Simulator, no errors, no Swift warnings | `ci-logs` branch (macOS 26.7.2, Xcode 26.6, iOS SDK 26.5), 2026-11-15 | Not a signed device build |
 | Spike: 28/28 known-answer tests pass | `ci-logs`, `sim-app-log.txt`, iOS 26.2 Simulator | Simulator has no Secure Enclave; not device evidence |
-| Package unit tests: CWDomain 156, CWImportExport 85, CWBarcode 16, all passing, no compile errors; zbar scan check 24 of 24 | `ci-logs-packages` branch (check its commit against `main`), Ubuntu 26.04, Swift 6.4.3; also locally in Docker image `swift:6.4.2` | Linux only. The macOS job has never run (no runner was assigned on 2026-12-23) |
+| Package unit tests: CWDomain 162, CWImportExport 92, CWBarcode 29, all passing, no compile errors; zbar scan check 57 of 57 and ZXing 66 of 66 (67 samples) | `ci-logs-packages` branch (check its commit against `main`), Ubuntu 26.04, Swift 6.4.3; also locally in Docker image `swift:6.4.2` | Linux only. The macOS job has never run (no runner was assigned on 2026-12-23) |
 | Crypto test vectors `TestVectors/crypto-v1.json` (HKDF labels, recovery phrase, CWE1, wrapped DEK, CWS1, backup header MAC; with must-fail cases) | Written by `TestVectors/generate-crypto-v1.js` with Node.js `crypto`; the generator checks itself against RFC 5869 A.1, GCM test case 14, RFC 4231 case 2 and three BIP-39 reference vectors before writing | Independent of Swift, but **not compared with any Swift code** and not reviewed by a cryptographer. The readings it chose are listed in the file (`interpretations`, PENDING O-08) |
 | zbar decodes all 24 generated test barcodes to the exact input | `ci-logs-packages`, `zbar-decode.txt` | One software decoder; no real retail scanner |
 | DEFLATE decoder equals zlib output for stored, fixed and dynamic blocks; ZIP reader rejects 16 hostile or malformed archives, every truncation and every single-byte change of one small archive without crashing | Same CI run | Vectors made with Node.js zlib; no real airline passes, no memory measurement |
@@ -272,7 +274,7 @@ Everything else is unverified. The complete list is `docs/PENDING_VERIFICATION.m
 | Workflow | Runs on | Does | Results |
 |---|---|---|---|
 | `.github/workflows/passcodeprobe-build.yml` | macOS runner, Xcode 26.6 | Verifies the spike's checksums, builds for the device SDK unsigned and for the Simulator, launches the app in the Simulator and captures its log | Branch `ci-logs`, folder `ci-out/` |
-| `.github/workflows/packages-test.yml` | Ubuntu, Swift 6.4 | `swift test` in each package; builds `cwbarcode-dump` and decodes every image with zbar | Branch `ci-logs-packages`, folder `ci-out/` (`*-test.log`, `*-test.exit`, `zbar-decode.txt`, `environment.txt`) |
+| `.github/workflows/packages-test.yml` | Ubuntu, Swift 6.4 | `swift test` in each package; builds `cwbarcode-dump` and decodes every image with zbar and with ZXing; validates an export sample against the JSON Schema; checks the interface texts | Branch `ci-logs-packages`, folder `ci-out/` (`*-test.log`, `*-test.exit`, `zbar-decode.txt`, `environment.txt`) |
 
 Reading results without the GitHub website:
 
@@ -345,9 +347,10 @@ A run takes roughly 2–4 minutes for the packages. Each run replaces the previo
 
 Small and optional; pure logic only, tested in Linux CI:
 
-1. `CWBarcode`: UPC-E, Codabar and an in-house Code 128 encoder (with FNC1 for GS1-128); extend the zbar round-trip.
+1. (Done 2026-12-23) `CWBarcode`: UPC-E, Codabar, Code 128 with GS1-128.
 2. Boarding pass: storing the original .pkpass as an attachment (#16, needs `CWPersistence`, blocked by the spike gate); the PassKit signature check on a device (#15). `boardingAt` (#8) is done (2026-12-23, only from a field holding a full date-time).
-3. JSON Schema file `kartka-export-v1.schema.json` (planned for Stage 2, DATA_MODEL §9.1).
+3. (Done 2026-12-23) JSON Schema `docs/kartka-export-v1.schema.json`, checked by `tools/validate-export-schema.py`. Also done: receipt record codec; other pass styles; draft interface texts `Localization/strings-draft.json` (uk, en) checked by `tools/check-strings.js`, which fails when an issue code has no text.
+7. Still possible without a Mac: Code 39 Full ASCII and mod 43 drawing; receipts in the JSON export (needs a format decision); acceptance criteria for the contact card and the receipt archive (HANDOFF §10.5); a CSV column mapping memory; more interface texts as screens are specified.
 4. (Done 2026-12-23) ISO 4217 lists compared with the official table.
 5. A macOS CI job that builds and tests the three packages for Apple platforms (no signing needed).
 6. Keep `docs/PENDING_VERIFICATION.md` and this file current.

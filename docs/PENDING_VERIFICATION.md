@@ -35,6 +35,10 @@ Last updated: 2026-12-23.
 | V-23 | JSON import tells `true`/`false` from numbers by the number's stored type (`objCType` "c"/"B"). Checked on Linux Foundation only; on Apple Foundation `1 as? Bool` also succeeds, so `"favorite": 1` may be read as true there | macOS CI job (`ReminderExchangeTests`, import tests) | JSON import, FR-120 |
 | V-24 | `InstantText` (hand-written date-time text) agrees with `ISO8601DateFormatter` on Apple Foundation as it does on Linux | macOS CI job (`InstantTextTests.testAgreesWithTheSystemFormatter`) | JSON export/import, pkpass dates |
 | V-25 | Real boarding passes: which field keys airlines use, and whether the short key list fills passenger, flight, seat and gate often enough to be useful | A few real .pkpass files from the owner (parsed locally, never committed) | DATA_MODEL §3.6, FR-034 |
+| V-26 | Generated Code 128, GS1-128, UPC-E and Codabar barcodes scan on real retail scanners. UPC-E of number system 1 has been read by one decoder only (ZXing): zbar reads number system 0 only | Device and scanners, as V-09 | RISK-02 |
+| V-27 | Interface texts (`Localization/strings-draft.json`, 124 texts, uk and en): never seen on a screen, not reviewed by an editor, plural forms not built | The app target; an editor's read of the Ukrainian text | Every screen |
+| V-28 | Receipt record field numbers (DATA_MODEL §5.1: header #1–#13, body #30–#33) are proposed, not frozen; no storage code has used them | Owner review when Stage 2 storage starts | Receipt archive |
+| V-29 | Store card, coupon and generic passes offered as loyalty card, coupon and membership: tested with hand-written pass.json only, no real pass of these styles | Real .pkpass files of these styles | FR-090 |
 
 Available now: one iPhone 13 Pro Max (personal device). With it and a Mac or TestFlight, everything above except V-03's second-device part and the old-device timing in V-13 can be done. S-2…S-5 turn the passcode off (Apple Pay cards are removed) and S-8 erases the phone.
 
@@ -51,7 +55,7 @@ Available now: one iPhone 13 Pro Max (personal device). With it and a Mac or Tes
 
 | # | What | Why it is uncertain |
 |---|---|---|
-| D-01 | ISO 4217 minor units: the lists of zero-decimal and three-decimal currencies in `ItemValidator` | Written from memory, not compared with the official ISO table |
+| D-01 | ISO 4217 minor units in `ItemValidator`: compared on 2026-12-23 with SIX Group List One published 2026-09-17 (see §5) | The table is amended a few times a year: repeat the comparison before each release |
 | D-02 | Export compliance classification (OQ-27) | Needs a legal read before release |
 | D-03 | External security review of the crypto design and code (OQ-23) | No independent expert has reviewed it |
 | D-04 | A second independent review of the spike's test logic | The second reviewer stopped on a usage limit; the compiler and Simulator covered syntax and vectors only |
@@ -81,6 +85,9 @@ Available now: one iPhone 13 Pro Max (personal device). With it and a Mac or Tes
 |---|---|
 | Spike revisions 3.1 and 3.2 compile with Xcode 26.6 for the device SDK and the Simulator, no errors or Swift warnings | `ci-logs` branch, runs 1–2 |
 | The spike's 28 launch known-answer tests pass in the iOS Simulator (BIP-39, HKDF, AES-GCM) | `ci-logs` branch, `sim-app-log.txt`. Not device evidence |
+| ISO 4217 minor units: every code whose minor unit is not 2 is in `ItemValidator` (0: 17 codes, 3: 7 codes, 4: 2 codes); UYI, CLF and UYW were missing and were added | `list-one.xml` from six-group.com, `Pblshd="2026-09-17"`, SHA-256 `33139b438657d1cee116ba737807ea71d19d6de4b90f799a09c56f0cc6a1b0ff`, read by a script on 2026-12-23; `CurrencyMinorUnitTests` |
+| Code 128 (all 107 bar patterns, sets A, B and C, shift, every change of set), GS1-128 with FNC1, UPC-E (both number systems, all ten check digits), Codabar (all 20 characters): decoded to the exact input | zbar 0.23.93 (57 of 57 samples it can read) and zxing-cpp 2.3.0 (66 of 66 compared), locally in Docker on 2026-12-23 and in CI (`zbar-decode.txt`, `zxing-decode.txt`). Software decoders only |
+| `docs/kartka-export-v1.schema.json` is a valid JSON Schema (2020-12); an export holding every kind and every field validates; ten malformed files do not; the exporter writes no key the schema lacks and the schema names no key the exporter lacks | python-jsonschema 4.23 locally and in CI (`schema-check.txt`); `ExportSchemaTests` |
 | `CWBarcode` (15), `CWDomain` (91) and `CWImportExport` (43) unit tests pass on Linux (Swift 6.4.2), commit `852d9b7` | `ci-logs-packages` branch |
 | The DEFLATE decoder reproduces zlib output for stored, fixed and dynamic blocks; the ZIP reader rejects 16 hostile or malformed archives and survives every truncation and single-byte change of one small archive | `ci-logs-packages` branch, `cwimportexport-test.log`. Vectors made with Node.js zlib; no real passes |
 | zbar decodes all 24 generated test barcodes to the exact input values | `ci-logs-packages` branch, `zbar-decode.txt` |
