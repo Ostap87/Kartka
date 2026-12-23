@@ -157,10 +157,35 @@ public enum ItemRecordCodec {
             writer.put(6, try value.usedAt.map { try instant($0, .details, 6) })
             writer.put(7, value.validFrom.map { .text($0.description) })
         case .boardingPass(let value):
+            let info = value.info
+            writer.put(1, info.airline.map(CBORValue.text))
+            writer.put(2, info.passengerName.map(CBORValue.text))
+            writer.put(3, info.flightNumber.map(CBORValue.text))
+            writer.put(4, info.originCode.map(CBORValue.text))
+            writer.put(5, info.destinationCode.map(CBORValue.text))
+            writer.put(6, try info.departureAt.map { try instant($0, .details, 6) })
+            writer.put(7, info.departureTimeZone.map(CBORValue.text))
+            writer.put(8, try info.boardingAt.map { try instant($0, .details, 8) })
+            writer.put(9, info.seat.map(CBORValue.text))
+            writer.put(10, info.gate.map(CBORValue.text))
+            writer.put(11, info.terminal.map(CBORValue.text))
+            writer.put(12, info.boardingGroup.map(CBORValue.text))
             writer.put(13, .text(value.passTypeIdentifier))
             writer.put(14, .text(value.serialNumber))
+            writer.put(15, .unsigned(UInt64(info.signatureStatus.rawValue)))
+            writer.put(16, info.pkpassAttachmentID.map(uuidValue))
+            writer.put(17, try info.expirationDate.map { try instant($0, .details, 17) })
             // #18: written only when true; absent means not voided.
             if value.voided { writer.put(18, .bool(true)) }
+            if !info.rawFields.isEmpty {
+                writer.put(19, .array(info.rawFields.map { field -> CBORValue in
+                    var pairs = [CBORPair(.unsigned(1), .text(field.key))]
+                    if let label = field.label { pairs.append(CBORPair(.unsigned(2), .text(label))) }
+                    pairs.append(CBORPair(.unsigned(3), .text(field.value)))
+                    return .map(pairs)
+                }))
+            }
+            writer.put(20, try info.importedAt.map { try instant($0, .details, 20) })
         }
         return .map(writer.pairs)
     }
@@ -343,9 +368,44 @@ public enum ItemRecordCodec {
                 promoCode: try reader.text(4), singleUse: try reader.bool(5) ?? false,
                 usedAt: try reader.instant(6), validFrom: try reader.localDate(7)))
         case .boardingPass:
-            return .boardingPass(BoardingPassIdentity(
-                passTypeIdentifier: try reader.requiredText(13), serialNumber: try reader.requiredText(14),
-                voided: try reader.bool(18) ?? false))
+            var info = BoardingPassInfo()
+            info.airline = try reader.text(1)
+            info.passengerName = try reader.text(2)
+            info.flightNumber = try reader.text(3)
+            info.originCode = try reader.text(4)
+            info.destinationCode = try reader.text(5)
+            info.departureAt = try reader.instant(6)
+            info.departureTimeZone = try reader.text(7)
+            info.boardingAt = try reader.instant(8)
+            info.seat = try reader.text(9)
+            info.gate = try reader.text(10)
+            info.terminal = try reader.text(11)
+            info.boardingGroup = try reader.text(12)
+            let passType = try reader.requiredText(13)
+            let serial = try reader.requiredText(14)
+            // Absent in a record written before the field existed: nothing was checked.
+            if let raw = try reader.unsigned(15) {
+                guard raw <= 3, let status = PassSignatureStatus(rawValue: Int(raw)) else {
+                    throw RecordError.invalidValue(.details, field: 15)
+                }
+                info.signatureStatus = status
+            }
+            info.pkpassAttachmentID = try reader.uuid(16)
+            info.expirationDate = try reader.instant(17)
+            let voided = try reader.bool(18) ?? false
+            if let list = reader.take(19) {
+                guard case .array(let values) = list else { throw RecordError.wrongType(.details, field: 19) }
+                info.rawFields = try values.map { value -> PassFieldValue in
+                    var field = try Reader(value, part: .details)
+                    guard let key = try field.text(1), let text = try field.text(3) else {
+                        throw RecordError.invalidValue(.details, field: 19)
+                    }
+                    return PassFieldValue(key: key, label: try field.text(2), value: text)
+                }
+            }
+            info.importedAt = try reader.instant(20)
+            return .boardingPass(BoardingPassIdentity(passTypeIdentifier: passType, serialNumber: serial,
+                                                      voided: voided, info: info))
         }
     }
 

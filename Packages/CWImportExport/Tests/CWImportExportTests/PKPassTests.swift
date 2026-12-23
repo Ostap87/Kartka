@@ -226,8 +226,11 @@ final class PKPassFileTests: XCTestCase {
         XCTAssertEqual(item.organization, "Air One")
         XCTAssertEqual(item.displayName, "Boarding pass KBP–WAW")
         XCTAssertEqual(item.source, .pkpass)
-        XCTAssertEqual(item.details, .boardingPass(BoardingPassIdentity(passTypeIdentifier: "pass.com.example.air",
-                                                                        serialNumber: "ABC123")))
+        guard case .boardingPass(let identity) = item.details else { return XCTFail("not a boarding pass") }
+        XCTAssertEqual(identity.passTypeIdentifier, "pass.com.example.air")
+        XCTAssertEqual(identity.serialNumber, "ABC123")
+        XCTAssertEqual(identity.info.airline, "Air One")
+        XCTAssertEqual(identity.info.importedAt, now)
         // The barcode of unknown format is left out; the text is copied unchanged.
         XCTAssertEqual(item.barcodes.count, 1)
         XCTAssertEqual(item.barcodes[0].symbology, .aztec)

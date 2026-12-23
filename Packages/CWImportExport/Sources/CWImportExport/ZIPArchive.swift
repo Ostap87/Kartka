@@ -130,7 +130,11 @@ public struct ZIPArchive: Sendable {
             if madeBy >> 8 == 3, (externalAttributes >> 16) & 0xF000 == 0xA000 {
                 throw ZIPError.unsupported("symbolic link")
             }
-            guard names.insert(name).inserted else { throw ZIPError.duplicateName(name) }
+            // iPhone storage treats "Pass.json" and "pass.json", and the two ways
+            // of writing "é", as one name; so two such entries are one name twice.
+            guard names.insert(name.precomposedStringWithCanonicalMapping.lowercased()).inserted else {
+                throw ZIPError.duplicateName(name)
+            }
             // A directory entry carries no data and is not listed.
             if name.hasSuffix("/") {
                 guard uncompressedSize == 0 else { throw ZIPError.malformed("directory entry with data") }

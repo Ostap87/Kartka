@@ -197,6 +197,47 @@ public enum PKPassFile {
 }
 
 extension ParsedPass {
+    /// The pass fields an item can hold, in pass order: at most 100, each
+    /// within the record's length limits. A longer field is left out whole,
+    /// never cut (see `omittedFieldIndexes`).
+    var storableFields: [PassFieldValue] {
+        var out: [PassFieldValue] = []
+        for field in fields where out.count < ItemValidator.Limits.passFields {
+            let value = PassFieldValue(key: field.key, label: field.label, value: field.value)
+            if PassFieldValue.fits(value) { out.append(value) }
+        }
+        return out
+    }
+
+    /// Positions in `fields` that the item does not keep because the field is
+    /// too long. The import screen must say so.
+    public var omittedFieldIndexes: [Int] {
+        fields.indices.filter {
+            !PassFieldValue.fits(PassFieldValue(key: fields[$0].key, label: fields[$0].label, value: fields[$0].value))
+        }
+    }
+
+    /// The value of the first front-side field whose key is one of `keys`
+    /// (letters and digits compared, case ignored). Issuers choose their own
+    /// keys, so this finds the common ones only; every field is also kept in
+    /// `rawFields`. The value is taken exactly as written. With
+    /// `airportCode`, only three ASCII capital letters count.
+    func firstValue(keys: Set<String>, limit: Int = ItemValidator.Limits.passShortText, airportCode: Bool = false) -> String? {
+        for field in fields where field.section != "backFields" {
+            let key = String(field.key.lowercased().unicodeScalars.filter {
+                ($0.value >= 0x61 && $0.value <= 0x7A) || ($0.value >= 0x30 && $0.value <= 0x39)
+            })
+            // A value too long for its place is not this field; it stays in rawFields.
+            guard keys.contains(key), !field.value.isEmpty, field.value.count <= limit else { continue }
+            if airportCode {
+                let bytes = Array(field.value.utf8)
+                guard bytes.count == 3, bytes.allSatisfy({ $0 >= 0x41 && $0 <= 0x5A }) else { continue }
+            }
+            return field.value
+        }
+        return nil
+    }
+
     /// Positions in `barcodes` that cannot become a barcode of the item: an
     /// unknown format, or a message its encoding cannot be applied to. The
     /// import screen must show these instead of dropping them silently.
@@ -222,10 +263,26 @@ extension ParsedPass {
                                             isPrimary: itemBarcodes.isEmpty, label: barcode.altText))
             }
         }
+        var info = BoardingPassInfo()
+        info.airline = organizationName
+        info.passengerName = firstValue(keys: ["passenger", "passengername", "name", "pax"], limit: ItemValidator.Limits.passText)
+        info.flightNumber = firstValue(keys: ["flight", "flightnumber", "flightno", "flightnr"])
+        info.originCode = firstValue(keys: ["origin", "from", "depart", "departureairport"], airportCode: true)
+        info.destinationCode = firstValue(keys: ["destination", "dest", "to", "arrive", "arrivalairport"], airportCode: true)
+        info.seat = firstValue(keys: ["seat", "seatnumber"])
+        info.gate = firstValue(keys: ["gate"])
+        info.terminal = firstValue(keys: ["terminal"])
+        info.boardingGroup = firstValue(keys: ["group", "boardinggroup", "zone", "boardingzone"])
+        // A pass date names a moment with an offset, not a time zone, so the
+        // zone name stays empty and the app shows the time with its offset.
+        info.departureAt = relevantDate.flatMap(InstantText.date(from:))?.roundedToMilliseconds
+        info.expirationDate = expirationDate.flatMap(InstantText.date(from:))?.roundedToMilliseconds
+        info.rawFields = storableFields
+        info.importedAt = now.roundedToMilliseconds
         return WalletItem(
             id: makeID(), organization: organizationName, displayName: passDescription, barcodes: itemBarcodes,
             details: .boardingPass(BoardingPassIdentity(passTypeIdentifier: passTypeIdentifier, serialNumber: serialNumber,
-                                                         voided: voided)),
+                                                         voided: voided, info: info)),
             source: .pkpass, createdAt: now, updatedAt: now)
     }
 }

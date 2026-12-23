@@ -159,17 +159,66 @@ public struct CouponDetails: Equatable, Sendable {
 }
 
 /// Identity of an imported boarding pass; the rest of its fields arrive in Stage 2.
+/// One field of a pass as the issuer wrote it, kept for display.
+public struct PassFieldValue: Equatable, Hashable, Sendable {
+    public var key: String
+    public var label: String?
+    public var value: String
+
+    public init(key: String, label: String? = nil, value: String) {
+        self.key = key
+        self.label = label
+        self.value = value
+    }
+}
+
+/// What the device's own check of the pass signature said. Only PassKit on the
+/// device can say "valid"; anything read from a file is `unknown`.
+public enum PassSignatureStatus: Int, Sendable {
+    case valid = 1, invalid = 2, unknown = 3
+}
+
+/// What a boarding pass said when it was imported (DATA_MODEL §3.6). A copy of
+/// the pass at that moment: never current flight information.
+public struct BoardingPassInfo: Equatable, Hashable, Sendable {
+    public var airline: String?
+    public var passengerName: String?
+    public var flightNumber: String?
+    public var originCode: String?
+    public var destinationCode: String?
+    public var departureAt: Date?
+    /// IANA name, when the pass states one. A pass date carries only an offset,
+    /// so this is usually absent.
+    public var departureTimeZone: String?
+    public var boardingAt: Date?
+    public var seat: String?
+    public var gate: String?
+    public var terminal: String?
+    public var boardingGroup: String?
+    public var signatureStatus: PassSignatureStatus = .unknown
+    /// The original .pkpass, stored as an encrypted attachment.
+    public var pkpassAttachmentID: UUID?
+    public var expirationDate: Date?
+    public var rawFields: [PassFieldValue] = []
+    public var importedAt: Date?
+
+    public init() {}
+}
+
 public struct BoardingPassIdentity: Equatable, Hashable, Sendable {
     public var passTypeIdentifier: String
     public var serialNumber: String
     /// The issuer marked the pass as no longer valid (pass.json `voided`).
     /// The app shows it; it does not hide or delete the pass.
     public var voided: Bool
+    public var info: BoardingPassInfo
 
-    public init(passTypeIdentifier: String, serialNumber: String, voided: Bool = false) {
+    public init(passTypeIdentifier: String, serialNumber: String, voided: Bool = false,
+                info: BoardingPassInfo = BoardingPassInfo()) {
         self.passTypeIdentifier = passTypeIdentifier
         self.serialNumber = serialNumber
         self.voided = voided
+        self.info = info
     }
 
     /// What makes two passes the same pass: type and serial number only.

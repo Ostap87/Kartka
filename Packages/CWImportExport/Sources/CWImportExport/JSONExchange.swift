@@ -141,6 +141,28 @@ public enum JSONExchange {
             details["passTypeIdentifier"] = value.passTypeIdentifier
             details["serialNumber"] = value.serialNumber
             if value.voided { details["voided"] = true }
+            let info = value.info
+            details["airline"] = info.airline
+            details["passengerName"] = info.passengerName
+            details["flightNumber"] = info.flightNumber
+            details["originCode"] = info.originCode
+            details["destinationCode"] = info.destinationCode
+            details["departureAt"] = info.departureAt.map(ExchangeNames.instantText)
+            details["departureTimeZone"] = info.departureTimeZone
+            details["boardingAt"] = info.boardingAt.map(ExchangeNames.instantText)
+            details["seat"] = info.seat
+            details["gate"] = info.gate
+            details["terminal"] = info.terminal
+            details["boardingGroup"] = info.boardingGroup
+            details["passExpirationDate"] = info.expirationDate.map(ExchangeNames.instantText)
+            details["importedAt"] = info.importedAt.map(ExchangeNames.instantText)
+            if !info.rawFields.isEmpty {
+                details["rawFields"] = info.rawFields.map { field -> [String: Any] in
+                    var out: [String: Any] = ["key": field.key, "value": field.value]
+                    out["label"] = field.label
+                    return out
+                }
+            }
         }
         if includePIN, let pin = item.pin { details["pin"] = pin }
         out["details"] = details
@@ -269,10 +291,38 @@ public enum JSONExchange {
                 singleUse: try flag(detailsObject, "singleUse"), usedAt: try instant(detailsObject, "usedAt"),
                 validFrom: try date(detailsObject, "validFrom")))
         case .boardingPass:
+            // The signature status and the stored pass file are not in the
+            // file: only the device can check a signature, so it stays unknown.
+            var info = BoardingPassInfo()
+            info.airline = try string(detailsObject, "airline")
+            info.passengerName = try string(detailsObject, "passengerName")
+            info.flightNumber = try string(detailsObject, "flightNumber")
+            info.originCode = try string(detailsObject, "originCode")
+            info.destinationCode = try string(detailsObject, "destinationCode")
+            info.departureAt = try instant(detailsObject, "departureAt")
+            info.departureTimeZone = try string(detailsObject, "departureTimeZone")
+            info.boardingAt = try instant(detailsObject, "boardingAt")
+            info.seat = try string(detailsObject, "seat")
+            info.gate = try string(detailsObject, "gate")
+            info.terminal = try string(detailsObject, "terminal")
+            info.boardingGroup = try string(detailsObject, "boardingGroup")
+            info.expirationDate = try instant(detailsObject, "passExpirationDate")
+            info.importedAt = try instant(detailsObject, "importedAt")
+            if let raw = detailsObject["rawFields"], !(raw is NSNull) {
+                guard let list = raw as? [[String: Any]] else {
+                    throw FieldProblem(.detailsMalformed, field: "rawFields", "rawFields must be a list of objects")
+                }
+                info.rawFields = try list.map { entry -> PassFieldValue in
+                    guard let key = try string(entry, "key"), let value = try string(entry, "value") else {
+                        throw FieldProblem(.detailsMalformed, field: "rawFields", "a raw field needs key and value")
+                    }
+                    return PassFieldValue(key: key, label: try string(entry, "label"), value: value)
+                }
+            }
             details = .boardingPass(BoardingPassIdentity(
                 passTypeIdentifier: try string(detailsObject, "passTypeIdentifier") ?? "",
                 serialNumber: try string(detailsObject, "serialNumber") ?? "",
-                voided: try flag(detailsObject, "voided")))
+                voided: try flag(detailsObject, "voided"), info: info))
         }
 
         var barcodes: [Barcode] = []

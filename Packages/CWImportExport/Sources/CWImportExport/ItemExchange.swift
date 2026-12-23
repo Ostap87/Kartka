@@ -134,18 +134,7 @@ enum ExchangeNames {
         return UInt32(text.dropFirst(), radix: 16)
     }
 
-    static func instantText(_ date: Date) -> String {
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        return formatter.string(from: date)
-    }
+    static func instantText(_ date: Date) -> String { InstantText.text(date) }
 
-    static func instant(from text: String) -> Date? {
-        let withFraction = ISO8601DateFormatter()
-        withFraction.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        if let date = withFraction.date(from: text) { return date }
-        let plain = ISO8601DateFormatter()
-        plain.formatOptions = [.withInternetDateTime]
-        return plain.date(from: text)
-    }
+    static func instant(from text: String) -> Date? { InstantText.date(from: text) }
 }

@@ -19,6 +19,7 @@ public enum ValidationIssue: Equatable, Sendable {
     case tooManyTags(limit: Int)
     case duplicateTags
     case updatedBeforeCreated
+    case tooManyPassFields(limit: Int)
     /// The card's own reminder asks for a number of days outside 0…365.
     case reminderDaysOutOfRange
     /// A time before 1970 or absurdly far in the future: the record cannot hold it.
@@ -57,6 +58,14 @@ public enum ItemValidator {
         public static let attachments = 10
         public static let balanceNote = 200
         public static let customRank = 64
+        public static let passText = 120
+        /// Flight number, airport code, seat, gate, terminal, boarding group.
+        public static let passShortText = 16
+        public static let passTimeZone = 64
+        public static let passFields = 100
+        public static let passFieldKey = 64
+        public static let passFieldLabel = 200
+        public static let passFieldValue = 2000
         public static let maximumBalance = Decimal(1_000_000_000)
         /// UTF-8 bytes allowed per character of a text limit.
         public static let bytesPerCharacter = 4
@@ -136,7 +145,10 @@ public enum ItemValidator {
         case .coupon(let details): moments.append(("usedAt", details.usedAt))
         case .giftCard(let details): moments += details.balanceHistory.map { ("balanceHistory.at", $0.at) }
         case .loyaltyCard(let details): moments += details.pointsHistory.map { ("pointsHistory.at", $0.at) }
-        case .membership, .boardingPass: break
+        case .boardingPass(let identity):
+            moments += [("departureAt", identity.info.departureAt), ("boardingAt", identity.info.boardingAt),
+                        ("passExpirationDate", identity.info.expirationDate), ("importedAt", identity.info.importedAt)]
+        case .membership: break
         }
         var reported = Set<String>()
         for (field, date) in moments {
@@ -233,6 +245,22 @@ public enum ItemValidator {
             if identity.passTypeIdentifier.isEmpty || identity.serialNumber.isEmpty {
                 issues.append(.boardingPassIdentityMissing)
             }
+            let info = identity.info
+            limit(info.airline, "airline", Limits.passText)
+            limit(info.passengerName, "passengerName", Limits.passText)
+            limit(info.flightNumber, "flightNumber", Limits.passShortText)
+            limit(info.originCode, "originCode", Limits.passShortText)
+            limit(info.destinationCode, "destinationCode", Limits.passShortText)
+            limit(info.departureTimeZone, "departureTimeZone", Limits.passTimeZone)
+            limit(info.seat, "seat", Limits.passShortText)
+            limit(info.gate, "gate", Limits.passShortText)
+            limit(info.terminal, "terminal", Limits.passShortText)
+            limit(info.boardingGroup, "boardingGroup", Limits.passShortText)
+            if info.rawFields.count > Limits.passFields { issues.append(.tooManyPassFields(limit: Limits.passFields)) }
+            // One report per kind of problem, however many fields have it.
+            if info.rawFields.contains(where: { !PassFieldValue.fits($0) }) {
+                issues.append(.textTooLong(field: "rawFields", limit: Limits.passFieldValue))
+            }
         }
         return issues
     }
@@ -266,5 +294,18 @@ public enum ItemValidator {
             if rounded == value { return digits }
         }
         return 10
+    }
+}
+
+extension PassFieldValue {
+    /// Whether a pass field is within the limits a record accepts. The pass
+    /// importer uses the same rule to leave out a field instead of cutting it.
+    public static func fits(_ field: PassFieldValue) -> Bool {
+        func within(_ text: String, _ maximum: Int) -> Bool {
+            text.count <= maximum && text.utf8.count <= maximum * ItemValidator.Limits.bytesPerCharacter
+        }
+        return within(field.key, ItemValidator.Limits.passFieldKey)
+            && within(field.label ?? "", ItemValidator.Limits.passFieldLabel)
+            && within(field.value, ItemValidator.Limits.passFieldValue)
     }
 }
