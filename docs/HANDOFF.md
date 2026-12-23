@@ -335,6 +335,8 @@ A run takes roughly 2–4 minutes for the packages. Each run replaces the previo
 
 ### 10.1 Possible now (no Mac, no account, no gate)
 
+> **Read first:** [`REVIEW-2026-12-23.md`](REVIEW-2026-12-23.md) — product review (R-01…R-25), architecture preparation (A-01…A-17) and code-review findings (C-01…C-13) with a suggested order of work. They are recommendations: scope changes (R-…) and A-03, A-15, A-16 need the owner's decision; the code defects C-01…C-13 are not fixed yet.
+
 Small and optional; pure logic only, tested in Linux CI:
 
 1. `CWBarcode`: UPC-E, Codabar and an in-house Code 128 encoder (with FNC1 for GS1-128); extend the zbar round-trip.
