@@ -1,0 +1,1 @@
+schema valid; sample items=5 errors=0; must-fail accepted=0 of 10

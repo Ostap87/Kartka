@@ -1,0 +1,297 @@
+Building for debugging...
+[Pre-planning 1 / 154]
+[Starting]
+[39 / 69] CWDomain
+/home/runner/work/Kartka/Kartka/Packages/CWDomain/Sources/CWDomain/ItemHeader.swift:110:5: [1;33mwarning: [1;39m'public' modifier is redundant for property declared in a public extension[0;0m
+[0;36m108 |[0;0m     /// Round dates with this where they enter the model, so that an item read
+[0;36m109 |[0;0m     /// back from storage is equal to the item that was written.
+[0;36m110 |[0;0m     public var roundedToMilliseconds: Date {
+    [0;36m|[0;0m     `- [1;33mwarning: [1;39m'public' modifier is redundant for property declared in a public extension[0;0m
+[0;36m111 |[0;0m         Date(timeIntervalSince1970: (timeIntervalSince1970 * 1000).rounded() / 1000)
+[0;36m112 |[0;0m     }
+[40 / 69] CWDomain
+/home/runner/work/Kartka/Kartka/Packages/CWDomain/Sources/CWDomain/ItemHeader.swift:110:5: [1;33mwarning: [1;39m'public' modifier is redundant for property declared in a public extension[0;0m
+[0;36m108 |[0;0m     /// Round dates with this where they enter the model, so that an item read
+[0;36m109 |[0;0m     /// back from storage is equal to the item that was written.
+[0;36m110 |[0;0m     public var roundedToMilliseconds: Date {
+    [0;36m|[0;0m     `- [1;33mwarning: [1;39m'public' modifier is redundant for property declared in a public extension[0;0m
+[0;36m111 |[0;0m         Date(timeIntervalSince1970: (timeIntervalSince1970 * 1000).rounded() / 1000)
+[0;36m112 |[0;0m     }
+[49 / 75] CWImportExport
+[51 / 76] CWImportExport
+[61 / 82] CWImportExportTests-product
+[62 / 82] CWImportExportTests-product
+[62 / 82] CWImportExport
+[64 / 82] CWImportExport
+[69 / 83] CWImportExport
+[72 / 83] CWImportExportTests-product
+[76 / 84] CWImportExportTests-product
+[80 / 87] CWImportExportTests-test-runner
+[84 / 87] CWImportExportTests-test-runner
+[88 / 88] CWImportExportTests-test-runner
+Build complete! (8.70 secs)
+Test Suite 'All tests' started at 2026-12-23 22:14:34.641
+Test Suite 'Debug-linux-x86_64.xctest' started at 2026-12-23 22:14:34.642
+Test Suite 'BoardingPassFieldTests' started at 2026-12-23 22:14:34.642
+Test Case 'BoardingPassFieldTests.testAFieldThatIsTooLongIsLeftOutWholeAndReported' started at 2026-12-23 22:14:34.642
+Test Case 'BoardingPassFieldTests.testAFieldThatIsTooLongIsLeftOutWholeAndReported' passed (0.002 seconds)
+Test Case 'BoardingPassFieldTests.testBoardingTimeIsTakenOnlyWhenTheFieldNamesAMoment' started at 2026-12-23 22:14:34.644
+Test Case 'BoardingPassFieldTests.testBoardingTimeIsTakenOnlyWhenTheFieldNamesAMoment' passed (0.001 seconds)
+Test Case 'BoardingPassFieldTests.testFieldsOfAPassBecomeTheItem' started at 2026-12-23 22:14:34.645
+Test Case 'BoardingPassFieldTests.testFieldsOfAPassBecomeTheItem' passed (0.193 seconds)
+Test Case 'BoardingPassFieldTests.testImportedJSONCannotClaimAValidSignature' started at 2026-12-23 22:14:34.838
+Test Case 'BoardingPassFieldTests.testImportedJSONCannotClaimAValidSignature' passed (0.0 seconds)
+Test Case 'BoardingPassFieldTests.testNothingIsInventedWhenThePassDoesNotSayIt' started at 2026-12-23 22:14:34.838
+Test Case 'BoardingPassFieldTests.testNothingIsInventedWhenThePassDoesNotSayIt' passed (0.0 seconds)
+Test Suite 'BoardingPassFieldTests' passed at 2026-12-23 22:14:34.839
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.196 (0.196) seconds
+Test Suite 'CSVExactnessTests' started at 2026-12-23 22:14:34.839
+Test Case 'CSVExactnessTests.testCodesThatLookLikeFormulasSurviveExportAndImport' started at 2026-12-23 22:14:34.839
+Test Case 'CSVExactnessTests.testCodesThatLookLikeFormulasSurviveExportAndImport' passed (0.001 seconds)
+Test Case 'CSVExactnessTests.testColourTextIsHexOnly' started at 2026-12-23 22:14:34.839
+Test Case 'CSVExactnessTests.testColourTextIsHexOnly' passed (0.0 seconds)
+Test Case 'CSVExactnessTests.testFormulaStartIsFoundByCodePoint' started at 2026-12-23 22:14:34.839
+Test Case 'CSVExactnessTests.testFormulaStartIsFoundByCodePoint' passed (0.0 seconds)
+Test Case 'CSVExactnessTests.testMappingWithBadOrRepeatedIndices' started at 2026-12-23 22:14:34.840
+Test Case 'CSVExactnessTests.testMappingWithBadOrRepeatedIndices' passed (0.0 seconds)
+Test Case 'CSVExactnessTests.testResultTypesCanBeBuiltOutsideThePackage' started at 2026-12-23 22:14:34.840
+Test Case 'CSVExactnessTests.testResultTypesCanBeBuiltOutsideThePackage' passed (0.0 seconds)
+Test Suite 'CSVExactnessTests' passed at 2026-12-23 22:14:34.840
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'CSVItemsTests' started at 2026-12-23 22:14:34.840
+Test Case 'CSVItemsTests.testEmptyFile' started at 2026-12-23 22:14:34.840
+Test Case 'CSVItemsTests.testEmptyFile' passed (0.0 seconds)
+Test Case 'CSVItemsTests.testExportShape' started at 2026-12-23 22:14:34.840
+Test Case 'CSVItemsTests.testExportShape' passed (0.0 seconds)
+Test Case 'CSVItemsTests.testHeaderMatchingAndBarcodeAliases' started at 2026-12-23 22:14:34.841
+Test Case 'CSVItemsTests.testHeaderMatchingAndBarcodeAliases' passed (0.0 seconds)
+Test Case 'CSVItemsTests.testImportFromAnotherAppsColumns' started at 2026-12-23 22:14:34.841
+Test Case 'CSVItemsTests.testImportFromAnotherAppsColumns' passed (0.0 seconds)
+Test Case 'CSVItemsTests.testNumbersAreExactButTextIsNeutralized' started at 2026-12-23 22:14:34.841
+Test Case 'CSVItemsTests.testNumbersAreExactButTextIsNeutralized' passed (0.0 seconds)
+Test Case 'CSVItemsTests.testRoundTripThroughCSV' started at 2026-12-23 22:14:34.841
+Test Case 'CSVItemsTests.testRoundTripThroughCSV' passed (0.001 seconds)
+Test Suite 'CSVItemsTests' passed at 2026-12-23 22:14:34.842
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'CSVPointsTests' started at 2026-12-23 22:14:34.842
+Test Case 'CSVPointsTests.testBadPointsAreReportedAndLeftEmpty' started at 2026-12-23 22:14:34.842
+Test Case 'CSVPointsTests.testBadPointsAreReportedAndLeftEmpty' passed (0.101 seconds)
+Test Case 'CSVPointsTests.testPointsColumnRoundTrips' started at 2026-12-23 22:14:34.943
+Test Case 'CSVPointsTests.testPointsColumnRoundTrips' passed (0.001 seconds)
+Test Suite 'CSVPointsTests' passed at 2026-12-23 22:14:34.943
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.101 (0.101) seconds
+Test Suite 'CSVReadTests' started at 2026-12-23 22:14:34.943
+Test Case 'CSVReadTests.testEmptyFieldsAndBlankLines' started at 2026-12-23 22:14:34.943
+Test Case 'CSVReadTests.testEmptyFieldsAndBlankLines' passed (0.0 seconds)
+Test Case 'CSVReadTests.testLimits' started at 2026-12-23 22:14:34.944
+Test Case 'CSVReadTests.testLimits' passed (0.0 seconds)
+Test Case 'CSVReadTests.testMalformedQuotes' started at 2026-12-23 22:14:34.944
+Test Case 'CSVReadTests.testMalformedQuotes' passed (0.0 seconds)
+Test Case 'CSVReadTests.testOtherDelimitersAndBOM' started at 2026-12-23 22:14:34.944
+Test Case 'CSVReadTests.testOtherDelimitersAndBOM' passed (0.0 seconds)
+Test Case 'CSVReadTests.testPlainRows' started at 2026-12-23 22:14:34.944
+Test Case 'CSVReadTests.testPlainRows' passed (0.0 seconds)
+Test Case 'CSVReadTests.testQuotedFields' started at 2026-12-23 22:14:34.944
+Test Case 'CSVReadTests.testQuotedFields' passed (0.0 seconds)
+Test Case 'CSVReadTests.testValuesAreNotInterpreted' started at 2026-12-23 22:14:34.944
+Test Case 'CSVReadTests.testValuesAreNotInterpreted' passed (0.0 seconds)
+Test Suite 'CSVReadTests' passed at 2026-12-23 22:14:34.944
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'CSVWriteTests' started at 2026-12-23 22:14:34.944
+Test Case 'CSVWriteTests.testFormulaNeutralizing' started at 2026-12-23 22:14:34.944
+Test Case 'CSVWriteTests.testFormulaNeutralizing' passed (0.0 seconds)
+Test Case 'CSVWriteTests.testQuotingRules' started at 2026-12-23 22:14:34.945
+Test Case 'CSVWriteTests.testQuotingRules' passed (0.0 seconds)
+Test Case 'CSVWriteTests.testRoundTripWithoutNeutralizing' started at 2026-12-23 22:14:34.945
+Test Case 'CSVWriteTests.testRoundTripWithoutNeutralizing' passed (0.0 seconds)
+Test Suite 'CSVWriteTests' passed at 2026-12-23 22:14:34.945
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'CompressedSizeRuleTests' started at 2026-12-23 22:14:34.945
+Test Case 'CompressedSizeRuleTests.testAStreamFarLargerThanItsOutputIsRefused' started at 2026-12-23 22:14:34.945
+Test Case 'CompressedSizeRuleTests.testAStreamFarLargerThanItsOutputIsRefused' passed (0.0 seconds)
+Test Case 'CompressedSizeRuleTests.testAStreamWithinTheRuleIsRead' started at 2026-12-23 22:14:34.945
+Test Case 'CompressedSizeRuleTests.testAStreamWithinTheRuleIsRead' passed (0.0 seconds)
+Test Suite 'CompressedSizeRuleTests' passed at 2026-12-23 22:14:34.945
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'ExportSchemaTests' started at 2026-12-23 22:14:34.945
+Test Case 'ExportSchemaTests.testEveryExportedKeyIsDeclaredInTheSchema' started at 2026-12-23 22:14:34.945
+Test Case 'ExportSchemaTests.testEveryExportedKeyIsDeclaredInTheSchema' passed (0.003 seconds)
+Test Case 'ExportSchemaTests.testReceiptsAreWrittenButNotImported' started at 2026-12-23 22:14:34.949
+Test Case 'ExportSchemaTests.testReceiptsAreWrittenButNotImported' passed (0.005 seconds)
+Test Case 'ExportSchemaTests.testTheSampleImportsBackWithoutRejections' started at 2026-12-23 22:14:34.953
+Test Case 'ExportSchemaTests.testTheSampleImportsBackWithoutRejections' passed (0.002 seconds)
+Test Case 'ExportSchemaTests.testWritesTheSampleWhenAsked' started at 2026-12-23 22:14:34.956
+Test Case 'ExportSchemaTests.testWritesTheSampleWhenAsked' passed (0.003 seconds)
+Test Suite 'ExportSchemaTests' passed at 2026-12-23 22:14:34.958
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.013 (0.013) seconds
+Test Suite 'HostileCostTests' started at 2026-12-23 22:14:34.958
+Test Case 'HostileCostTests.testJSONImportSizeLimit' started at 2026-12-23 22:14:34.958
+Test Case 'HostileCostTests.testJSONImportSizeLimit' passed (0.0 seconds)
+Test Case 'HostileCostTests.testManyEmptyFixedBlocksAreCheap' started at 2026-12-23 22:14:34.958
+Test Case 'HostileCostTests.testManyEmptyFixedBlocksAreCheap' passed (0.153 seconds)
+Test Case 'HostileCostTests.testPassJSONSizeLimit' started at 2026-12-23 22:14:35.111
+Test Case 'HostileCostTests.testPassJSONSizeLimit' passed (0.0 seconds)
+Test Suite 'HostileCostTests' passed at 2026-12-23 22:14:35.112
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.154 (0.154) seconds
+Test Suite 'ImportIdentityTests' started at 2026-12-23 22:14:35.112
+Test Case 'ImportIdentityTests.testAnIDRepeatedInsideOneFileIsRejected' started at 2026-12-23 22:14:35.112
+Test Case 'ImportIdentityTests.testAnIDRepeatedInsideOneFileIsRejected' passed (0.001 seconds)
+Test Case 'ImportIdentityTests.testEntriesWithoutAnIDAreAllAccepted' started at 2026-12-23 22:14:35.113
+Test Case 'ImportIdentityTests.testEntriesWithoutAnIDAreAllAccepted' passed (0.0 seconds)
+Test Case 'ImportIdentityTests.testReimportOfAnExportIsReportedAsDuplicates' started at 2026-12-23 22:14:35.113
+Test Case 'ImportIdentityTests.testReimportOfAnExportIsReportedAsDuplicates' passed (0.001 seconds)
+Test Suite 'ImportIdentityTests' passed at 2026-12-23 22:14:35.114
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'ImportProblemCodeTests' started at 2026-12-23 22:14:35.114
+Test Case 'ImportProblemCodeTests.testCSVProblemsCarryCodesAndTheOffendingText' started at 2026-12-23 22:14:35.114
+Test Case 'ImportProblemCodeTests.testCSVProblemsCarryCodesAndTheOffendingText' passed (0.0 seconds)
+Test Case 'ImportProblemCodeTests.testJSONProblemsCarryCodes' started at 2026-12-23 22:14:35.114
+Test Case 'ImportProblemCodeTests.testJSONProblemsCarryCodes' passed (0.0 seconds)
+Test Suite 'ImportProblemCodeTests' passed at 2026-12-23 22:14:35.114
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'InflateTests' started at 2026-12-23 22:14:35.114
+Test Case 'InflateTests.testCRC32CheckValue' started at 2026-12-23 22:14:35.114
+Test Case 'InflateTests.testCRC32CheckValue' passed (0.0 seconds)
+Test Case 'InflateTests.testEmptyFixedBlock' started at 2026-12-23 22:14:35.114
+Test Case 'InflateTests.testEmptyFixedBlock' passed (0.0 seconds)
+Test Case 'InflateTests.testHuffmanTableValidation' started at 2026-12-23 22:14:35.114
+Test Case 'InflateTests.testHuffmanTableValidation' passed (0.0 seconds)
+Test Case 'InflateTests.testLargeMultiBlockStream' started at 2026-12-23 22:14:35.114
+Test Case 'InflateTests.testLargeMultiBlockStream' passed (0.004 seconds)
+Test Case 'InflateTests.testMalformedStreams' started at 2026-12-23 22:14:35.118
+Test Case 'InflateTests.testMalformedStreams' passed (0.0 seconds)
+Test Case 'InflateTests.testMatchesZlibForEveryBlockType' started at 2026-12-23 22:14:35.118
+Test Case 'InflateTests.testMatchesZlibForEveryBlockType' passed (0.001 seconds)
+Test Case 'InflateTests.testOutputLimitIsEnforcedForEveryBlockType' started at 2026-12-23 22:14:35.119
+Test Case 'InflateTests.testOutputLimitIsEnforcedForEveryBlockType' passed (0.001 seconds)
+Test Case 'InflateTests.testTruncatedInputIsRejectedAtEveryLength' started at 2026-12-23 22:14:35.120
+Test Case 'InflateTests.testTruncatedInputIsRejectedAtEveryLength' passed (0.341 seconds)
+Test Suite 'InflateTests' passed at 2026-12-23 22:14:35.461
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.347 (0.347) seconds
+Test Suite 'InstantTextTests' started at 2026-12-23 22:14:35.461
+Test Case 'InstantTextTests.testAgreesWithTheSystemFormatter' started at 2026-12-23 22:14:35.461
+Test Case 'InstantTextTests.testAgreesWithTheSystemFormatter' passed (0.186 seconds)
+Test Case 'InstantTextTests.testReadsTheFormsPassFilesUse' started at 2026-12-23 22:14:35.647
+Test Case 'InstantTextTests.testReadsTheFormsPassFilesUse' passed (0.0 seconds)
+Test Case 'InstantTextTests.testRefusesWhatDoesNotNameAMoment' started at 2026-12-23 22:14:35.647
+Test Case 'InstantTextTests.testRefusesWhatDoesNotNameAMoment' passed (0.0 seconds)
+Test Case 'InstantTextTests.testTextIsUTCWithThreeFractionDigits' started at 2026-12-23 22:14:35.647
+Test Case 'InstantTextTests.testTextIsUTCWithThreeFractionDigits' passed (0.0 seconds)
+Test Suite 'InstantTextTests' passed at 2026-12-23 22:14:35.647
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.186 (0.186) seconds
+Test Suite 'JSONExchangeTests' started at 2026-12-23 22:14:35.647
+Test Case 'JSONExchangeTests.testBadEntriesAreRejectedOneByOne' started at 2026-12-23 22:14:35.647
+Test Case 'JSONExchangeTests.testBadEntriesAreRejectedOneByOne' passed (0.0 seconds)
+Test Case 'JSONExchangeTests.testFileLevelErrors' started at 2026-12-23 22:14:35.648
+Test Case 'JSONExchangeTests.testFileLevelErrors' passed (0.0 seconds)
+Test Case 'JSONExchangeTests.testPINIsLeftOutByDefault' started at 2026-12-23 22:14:35.648
+Test Case 'JSONExchangeTests.testPINIsLeftOutByDefault' passed (0.001 seconds)
+Test Case 'JSONExchangeTests.testRoundTripWithPIN' started at 2026-12-23 22:14:35.648
+Test Case 'JSONExchangeTests.testRoundTripWithPIN' passed (0.001 seconds)
+Test Case 'JSONExchangeTests.testValuesAreStringsAndDeletedItemsAreSkipped' started at 2026-12-23 22:14:35.650
+Test Case 'JSONExchangeTests.testValuesAreStringsAndDeletedItemsAreSkipped' passed (0.001 seconds)
+Test Suite 'JSONExchangeTests' passed at 2026-12-23 22:14:35.650
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'LocalHeaderTests' started at 2026-12-23 22:14:35.650
+Test Case 'LocalHeaderTests.testADataDescriptorIsAccepted' started at 2026-12-23 22:14:35.650
+Test Case 'LocalHeaderTests.testADataDescriptorIsAccepted' passed (0.0 seconds)
+Test Case 'LocalHeaderTests.testAgreeingHeadersAreRead' started at 2026-12-23 22:14:35.651
+Test Case 'LocalHeaderTests.testAgreeingHeadersAreRead' passed (0.0 seconds)
+Test Case 'LocalHeaderTests.testAnotherChecksumOrSizeInTheLocalHeaderIsRefused' started at 2026-12-23 22:14:35.651
+Test Case 'LocalHeaderTests.testAnotherChecksumOrSizeInTheLocalHeaderIsRefused' passed (0.0 seconds)
+Test Case 'LocalHeaderTests.testAnotherMethodInTheLocalHeaderIsRefused' started at 2026-12-23 22:14:35.651
+Test Case 'LocalHeaderTests.testAnotherMethodInTheLocalHeaderIsRefused' passed (0.0 seconds)
+Test Case 'LocalHeaderTests.testAnotherNameInTheLocalHeaderIsRefused' started at 2026-12-23 22:14:35.651
+Test Case 'LocalHeaderTests.testAnotherNameInTheLocalHeaderIsRefused' passed (0.0 seconds)
+Test Suite 'LocalHeaderTests' passed at 2026-12-23 22:14:35.651
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'PKPassFileTests' started at 2026-12-23 22:14:35.651
+Test Case 'PKPassFileTests.testBoardingPassBecomesAWalletItem' started at 2026-12-23 22:14:35.651
+Test Case 'PKPassFileTests.testBoardingPassBecomesAWalletItem' passed (0.001 seconds)
+Test Case 'PKPassFileTests.testFieldCountIsLimited' started at 2026-12-23 22:14:35.651
+Test Case 'PKPassFileTests.testFieldCountIsLimited' passed (0.0 seconds)
+Test Case 'PKPassFileTests.testFormatNames' started at 2026-12-23 22:14:35.652
+Test Case 'PKPassFileTests.testFormatNames' passed (0.0 seconds)
+Test Case 'PKPassFileTests.testOtherStylesAndLegacyBarcode' started at 2026-12-23 22:14:35.652
+Test Case 'PKPassFileTests.testOtherStylesAndLegacyBarcode' passed (0.0 seconds)
+Test Case 'PKPassFileTests.testParsesABoardingPass' started at 2026-12-23 22:14:35.652
+Test Case 'PKPassFileTests.testParsesABoardingPass' passed (0.0 seconds)
+Test Case 'PKPassFileTests.testRejectsBadInput' started at 2026-12-23 22:14:35.653
+Test Case 'PKPassFileTests.testRejectsBadInput' passed (0.0 seconds)
+Test Suite 'PKPassFileTests' passed at 2026-12-23 22:14:35.653
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'PassEncodingTests' started at 2026-12-23 22:14:35.653
+Test Case 'PassEncodingTests.testASCIIMessagesStayText' started at 2026-12-23 22:14:35.653
+Test Case 'PassEncodingTests.testASCIIMessagesStayText' passed (0.0 seconds)
+Test Case 'PassEncodingTests.testItemCarriesBytesAndTheVoidedMark' started at 2026-12-23 22:14:35.653
+Test Case 'PassEncodingTests.testItemCarriesBytesAndTheVoidedMark' passed (0.001 seconds)
+Test Case 'PassEncodingTests.testNonASCIIMessagesBecomeTheBytesOfTheirEncoding' started at 2026-12-23 22:14:35.654
+Test Case 'PassEncodingTests.testNonASCIIMessagesBecomeTheBytesOfTheirEncoding' passed (0.0 seconds)
+Test Case 'PassEncodingTests.testNothingIsGuessed' started at 2026-12-23 22:14:35.654
+Test Case 'PassEncodingTests.testNothingIsGuessed' passed (0.0 seconds)
+Test Suite 'PassEncodingTests' passed at 2026-12-23 22:14:35.654
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'PassStyleTests' started at 2026-12-23 22:14:35.654
+Test Case 'PassStyleTests.testAPassWithoutAnOrganizationIsNotAnItem' started at 2026-12-23 22:14:35.654
+Test Case 'PassStyleTests.testAPassWithoutAnOrganizationIsNotAnItem' passed (0.0 seconds)
+Test Case 'PassStyleTests.testCouponTitle' started at 2026-12-23 22:14:35.654
+Test Case 'PassStyleTests.testCouponTitle' passed (0.0 seconds)
+Test Case 'PassStyleTests.testNothingIsDerivedFromTheFields' started at 2026-12-23 22:14:35.654
+Test Case 'PassStyleTests.testNothingIsDerivedFromTheFields' passed (0.0 seconds)
+Test Case 'PassStyleTests.testStylesAreOfferedAsTheMatchingKind' started at 2026-12-23 22:14:35.654
+Test Case 'PassStyleTests.testStylesAreOfferedAsTheMatchingKind' passed (0.001 seconds)
+Test Suite 'PassStyleTests' passed at 2026-12-23 22:14:35.655
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'PointsExchangeTests' started at 2026-12-23 22:14:35.655
+Test Case 'PointsExchangeTests.testACardWithoutPointsWritesNoPointsKey' started at 2026-12-23 22:14:35.655
+Test Case 'PointsExchangeTests.testACardWithoutPointsWritesNoPointsKey' passed (0.001 seconds)
+Test Case 'PointsExchangeTests.testPointsBalanceTravelsInJSON' started at 2026-12-23 22:14:35.656
+Test Case 'PointsExchangeTests.testPointsBalanceTravelsInJSON' passed (0.0 seconds)
+Test Suite 'PointsExchangeTests' passed at 2026-12-23 22:14:35.657
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'ReminderExchangeTests' started at 2026-12-23 22:14:35.657
+Test Case 'ReminderExchangeTests.testBadReminderValues' started at 2026-12-23 22:14:35.657
+Test Case 'ReminderExchangeTests.testBadReminderValues' passed (0.0 seconds)
+Test Case 'ReminderExchangeTests.testReminderChoiceTravelsInJSON' started at 2026-12-23 22:14:35.657
+Test Case 'ReminderExchangeTests.testReminderChoiceTravelsInJSON' passed (0.001 seconds)
+Test Suite 'ReminderExchangeTests' passed at 2026-12-23 22:14:35.658
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'SecondReviewImportTests' started at 2026-12-23 22:14:35.658
+Test Case 'SecondReviewImportTests.testDetailsOfTheWrongTypeIsRejectedNotIgnored' started at 2026-12-23 22:14:35.658
+Test Case 'SecondReviewImportTests.testDetailsOfTheWrongTypeIsRejectedNotIgnored' passed (0.0 seconds)
+Test Case 'SecondReviewImportTests.testImportedTimesAreWholeMilliseconds' started at 2026-12-23 22:14:35.658
+Test Case 'SecondReviewImportTests.testImportedTimesAreWholeMilliseconds' passed (0.0 seconds)
+Test Suite 'SecondReviewImportTests' passed at 2026-12-23 22:14:35.658
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'ZIPArchiveTests' started at 2026-12-23 22:14:35.658
+Test Case 'ZIPArchiveTests.testContentsMustMatchTheDeclaredSizeAndChecksum' started at 2026-12-23 22:14:35.658
+Test Case 'ZIPArchiveTests.testContentsMustMatchTheDeclaredSizeAndChecksum' passed (0.0 seconds)
+Test Case 'ZIPArchiveTests.testEveryPrefixAndEverySingleByteChangeIsHandledWithoutCrashing' started at 2026-12-23 22:14:35.658
+Test Case 'ZIPArchiveTests.testEveryPrefixAndEverySingleByteChangeIsHandledWithoutCrashing' passed (0.844 seconds)
+Test Case 'ZIPArchiveTests.testLimits' started at 2026-12-23 22:14:36.503
+Test Case 'ZIPArchiveTests.testLimits' passed (0.0 seconds)
+Test Case 'ZIPArchiveTests.testNameRules' started at 2026-12-23 22:14:36.503
+Test Case 'ZIPArchiveTests.testNameRules' passed (0.0 seconds)
+Test Case 'ZIPArchiveTests.testNotAnArchive' started at 2026-12-23 22:14:36.503
+Test Case 'ZIPArchiveTests.testNotAnArchive' passed (0.0 seconds)
+Test Case 'ZIPArchiveTests.testReadsStoredAndDeflatedEntriesAndSkipsDirectories' started at 2026-12-23 22:14:36.503
+Test Case 'ZIPArchiveTests.testReadsStoredAndDeflatedEntriesAndSkipsDirectories' passed (0.001 seconds)
+Test Case 'ZIPArchiveTests.testUnsafeNamesAreRefused' started at 2026-12-23 22:14:36.504
+Test Case 'ZIPArchiveTests.testUnsafeNamesAreRefused' passed (0.001 seconds)
+Test Case 'ZIPArchiveTests.testUnsupportedFeaturesAreRefused' started at 2026-12-23 22:14:36.505
+Test Case 'ZIPArchiveTests.testUnsupportedFeaturesAreRefused' passed (0.1 seconds)
+Test Suite 'ZIPArchiveTests' passed at 2026-12-23 22:14:36.605
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.947 (0.947) seconds
+Test Suite 'ZIPNameCaseTests' started at 2026-12-23 22:14:36.605
+Test Case 'ZIPNameCaseTests.testNamesThatDifferOnlyInCaseAreOneNameTwice' started at 2026-12-23 22:14:36.605
+Test Case 'ZIPNameCaseTests.testNamesThatDifferOnlyInCaseAreOneNameTwice' passed (0.0 seconds)
+Test Suite 'ZIPNameCaseTests' passed at 2026-12-23 22:14:36.606
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'Debug-linux-x86_64.xctest' passed at 2026-12-23 22:14:36.606
+	 Executed 93 tests, with 0 failures (0 unexpected) in 1.962 (1.962) seconds
+Test Suite 'All tests' passed at 2026-12-23 22:14:36.606
+	 Executed 93 tests, with 0 failures (0 unexpected) in 1.962 (1.962) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.4.3 (ba0861fb203553c)
+↳ Target Platform: x86_64-unknown-linux-gnu
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.

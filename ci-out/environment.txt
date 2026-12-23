@@ -1,0 +1,4 @@
+Ubuntu 26.04.1 LTS
+Swift version 6.4.3 (swift-6.4.3-RELEASE)
+Target: x86_64-unknown-linux-gnu
+commit=047b58bb8ab9e2b867a39bc36402777e2deb4e54

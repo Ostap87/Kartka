@@ -1,0 +1,461 @@
+Building for debugging...
+[Pre-planning 1 / 124]
+[1 / 50]
+[33 / 56] CWDomain
+/home/runner/work/Kartka/Kartka/Packages/CWDomain/Sources/CWDomain/ItemHeader.swift:110:5: [1;33mwarning: [1;39m'public' modifier is redundant for property declared in a public extension[0;0m
+[0;36m108 |[0;0m     /// Round dates with this where they enter the model, so that an item read
+[0;36m109 |[0;0m     /// back from storage is equal to the item that was written.
+[0;36m110 |[0;0m     public var roundedToMilliseconds: Date {
+    [0;36m|[0;0m     `- [1;33mwarning: [1;39m'public' modifier is redundant for property declared in a public extension[0;0m
+[0;36m111 |[0;0m         Date(timeIntervalSince1970: (timeIntervalSince1970 * 1000).rounded() / 1000)
+[0;36m112 |[0;0m     }
+[34 / 56] CWDomain
+/home/runner/work/Kartka/Kartka/Packages/CWDomain/Sources/CWDomain/ItemHeader.swift:110:5: [1;33mwarning: [1;39m'public' modifier is redundant for property declared in a public extension[0;0m
+[0;36m108 |[0;0m     /// Round dates with this where they enter the model, so that an item read
+[0;36m109 |[0;0m     /// back from storage is equal to the item that was written.
+[0;36m110 |[0;0m     public var roundedToMilliseconds: Date {
+    [0;36m|[0;0m     `- [1;33mwarning: [1;39m'public' modifier is redundant for property declared in a public extension[0;0m
+[0;36m111 |[0;0m         Date(timeIntervalSince1970: (timeIntervalSince1970 * 1000).rounded() / 1000)
+[0;36m112 |[0;0m     }
+[39 / 57] CWDomain
+[46 / 63] CWDomainTests-product
+[48 / 63] CWDomainTests-product
+[52 / 63] CWDomainTests-product
+[56 / 64] CWDomainTests-product
+[60 / 67] CWDomainTests-test-runner
+[64 / 67] CWDomainTests-test-runner
+[68 / 68] CWDomainTests-test-runner
+Build complete! (8.58 secs)
+Test Suite 'All tests' started at 2026-12-23 22:14:22.773
+Test Suite 'Debug-linux-x86_64.xctest' started at 2026-12-23 22:14:22.774
+Test Suite 'BoardingPassRecordTests' started at 2026-12-23 22:14:22.774
+Test Case 'BoardingPassRecordTests.testEveryFieldSurvivesTheRecord' started at 2026-12-23 22:14:22.774
+Test Case 'BoardingPassRecordTests.testEveryFieldSurvivesTheRecord' passed (0.028 seconds)
+Test Case 'BoardingPassRecordTests.testLimitsAndTimesAreReported' started at 2026-12-23 22:14:22.801
+Test Case 'BoardingPassRecordTests.testLimitsAndTimesAreReported' passed (0.001 seconds)
+Test Case 'BoardingPassRecordTests.testTheSamePassIsStillFoundAsADuplicate' started at 2026-12-23 22:14:22.802
+Test Case 'BoardingPassRecordTests.testTheSamePassIsStillFoundAsADuplicate' passed (0.0 seconds)
+Test Suite 'BoardingPassRecordTests' passed at 2026-12-23 22:14:22.802
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.028 (0.028) seconds
+Test Suite 'CBORTests' started at 2026-12-23 22:14:22.802
+Test Case 'CBORTests.testAppendixASupportedItemsRoundTrip' started at 2026-12-23 22:14:22.802
+Test Case 'CBORTests.testAppendixASupportedItemsRoundTrip' passed (0.0 seconds)
+Test Case 'CBORTests.testAppendixAUnsupportedItemsAreRefused' started at 2026-12-23 22:14:22.803
+Test Case 'CBORTests.testAppendixAUnsupportedItemsAreRefused' passed (0.0 seconds)
+Test Case 'CBORTests.testDecoderRefusesNonCanonicalInput' started at 2026-12-23 22:14:22.803
+Test Case 'CBORTests.testDecoderRefusesNonCanonicalInput' passed (0.0 seconds)
+Test Case 'CBORTests.testDepthLimit' started at 2026-12-23 22:14:22.803
+Test Case 'CBORTests.testDepthLimit' passed (0.0 seconds)
+Test Case 'CBORTests.testEncoderRefusesDuplicateKeys' started at 2026-12-23 22:14:22.803
+Test Case 'CBORTests.testEncoderRefusesDuplicateKeys' passed (0.0 seconds)
+Test Case 'CBORTests.testEncoderSortsMapKeysBytewise' started at 2026-12-23 22:14:22.803
+Test Case 'CBORTests.testEncoderSortsMapKeysBytewise' passed (0.0 seconds)
+Test Case 'CBORTests.testHugeDeclaredLengthsDoNotAllocate' started at 2026-12-23 22:14:22.803
+Test Case 'CBORTests.testHugeDeclaredLengthsDoNotAllocate' passed (0.0 seconds)
+Test Case 'CBORTests.testInvalidUTF8' started at 2026-12-23 22:14:22.803
+Test Case 'CBORTests.testInvalidUTF8' passed (0.0 seconds)
+Test Case 'CBORTests.testKnownValues' started at 2026-12-23 22:14:22.804
+Test Case 'CBORTests.testKnownValues' passed (0.1 seconds)
+Test Case 'CBORTests.testRoundTripOfARecordLikeMap' started at 2026-12-23 22:14:22.904
+Test Case 'CBORTests.testRoundTripOfARecordLikeMap' passed (0.0 seconds)
+Test Case 'CBORTests.testSizeLimit' started at 2026-12-23 22:14:22.904
+Test Case 'CBORTests.testSizeLimit' passed (0.001 seconds)
+Test Case 'CBORTests.testTruncatedAndTrailing' started at 2026-12-23 22:14:22.905
+Test Case 'CBORTests.testTruncatedAndTrailing' passed (0.0 seconds)
+Test Suite 'CBORTests' passed at 2026-12-23 22:14:22.905
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.103 (0.103) seconds
+Test Suite 'CheckCharacterHintTests' started at 2026-12-23 22:14:22.905
+Test Case 'CheckCharacterHintTests.testCheckCharacterOfABody' started at 2026-12-23 22:14:22.905
+Test Case 'CheckCharacterHintTests.testCheckCharacterOfABody' passed (0.0 seconds)
+Test Case 'CheckCharacterHintTests.testCompletionOfANumberTypedWithoutItsLastDigit' started at 2026-12-23 22:14:22.906
+Test Case 'CheckCharacterHintTests.testCompletionOfANumberTypedWithoutItsLastDigit' passed (0.0 seconds)
+Test Case 'CheckCharacterHintTests.testNoHintForWhatCannotBeChecked' started at 2026-12-23 22:14:22.906
+Test Case 'CheckCharacterHintTests.testNoHintForWhatCannotBeChecked' passed (0.0 seconds)
+Test Case 'CheckCharacterHintTests.testTheHintAgreesWithValidation' started at 2026-12-23 22:14:22.906
+Test Case 'CheckCharacterHintTests.testTheHintAgreesWithValidation' passed (0.0 seconds)
+Test Suite 'CheckCharacterHintTests' passed at 2026-12-23 22:14:22.906
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'CurrencyMinorUnitTests' started at 2026-12-23 22:14:22.906
+Test Case 'CurrencyMinorUnitTests.testMinorUnitsMatchThePublishedTable' started at 2026-12-23 22:14:22.906
+Test Case 'CurrencyMinorUnitTests.testMinorUnitsMatchThePublishedTable' passed (0.1 seconds)
+Test Suite 'CurrencyMinorUnitTests' passed at 2026-12-23 22:14:23.006
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.1 (0.1) seconds
+Test Suite 'DuplicateDetectorTests' started at 2026-12-23 22:14:23.006
+Test Case 'DuplicateDetectorTests.testBoardingPassSourceIdentifier' started at 2026-12-23 22:14:23.006
+Test Case 'DuplicateDetectorTests.testBoardingPassSourceIdentifier' passed (0.0 seconds)
+Test Case 'DuplicateDetectorTests.testDifferentOrganizationOrNumber' started at 2026-12-23 22:14:23.007
+Test Case 'DuplicateDetectorTests.testDifferentOrganizationOrNumber' passed (0.196 seconds)
+Test Case 'DuplicateDetectorTests.testIgnoresItselfAndDeletedButNotArchived' started at 2026-12-23 22:14:23.203
+Test Case 'DuplicateDetectorTests.testIgnoresItselfAndDeletedButNotArchived' passed (0.0 seconds)
+Test Case 'DuplicateDetectorTests.testSameNumberAndOrganization' started at 2026-12-23 22:14:23.203
+Test Case 'DuplicateDetectorTests.testSameNumberAndOrganization' passed (0.0 seconds)
+Test Case 'DuplicateDetectorTests.testSamePayloadDifferentSymbologyIsNotADuplicate' started at 2026-12-23 22:14:23.203
+Test Case 'DuplicateDetectorTests.testSamePayloadDifferentSymbologyIsNotADuplicate' passed (0.1 seconds)
+Test Case 'DuplicateDetectorTests.testTypedNumberMatchesBarcode' started at 2026-12-23 22:14:23.304
+Test Case 'DuplicateDetectorTests.testTypedNumberMatchesBarcode' passed (0.0 seconds)
+Test Suite 'DuplicateDetectorTests' passed at 2026-12-23 22:14:23.304
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.297 (0.297) seconds
+Test Suite 'DuplicateIndexTests' started at 2026-12-23 22:14:23.304
+Test Case 'DuplicateIndexTests.testIndexGivesTheSameAnswersInTheSameOrder' started at 2026-12-23 22:14:23.304
+Test Case 'DuplicateIndexTests.testIndexGivesTheSameAnswersInTheSameOrder' passed (0.0 seconds)
+Test Suite 'DuplicateIndexTests' passed at 2026-12-23 22:14:23.304
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'HeaderCriteriaTests' started at 2026-12-23 22:14:23.304
+Test Case 'HeaderCriteriaTests.testExpirationSortPutsSoonestFirstAndNeverLast' started at 2026-12-23 22:14:23.304
+Test Case 'HeaderCriteriaTests.testExpirationSortPutsSoonestFirstAndNeverLast' passed (0.0 seconds)
+Test Case 'HeaderCriteriaTests.testFiltersCombineWithAnd' started at 2026-12-23 22:14:23.304
+Test Case 'HeaderCriteriaTests.testFiltersCombineWithAnd' passed (0.0 seconds)
+Test Case 'HeaderCriteriaTests.testRecentSection' started at 2026-12-23 22:14:23.305
+Test Case 'HeaderCriteriaTests.testRecentSection' passed (0.0 seconds)
+Test Case 'HeaderCriteriaTests.testUsedTimeTravelsInTheHeader' started at 2026-12-23 22:14:23.305
+Test Case 'HeaderCriteriaTests.testUsedTimeTravelsInTheHeader' passed (0.0 seconds)
+Test Suite 'HeaderCriteriaTests' passed at 2026-12-23 22:14:23.305
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'ItemHeaderTests' started at 2026-12-23 22:14:23.305
+Test Case 'ItemHeaderTests.testFilterAndSortGiveTheSameOrderForHeadersAndItems' started at 2026-12-23 22:14:23.305
+Test Case 'ItemHeaderTests.testFilterAndSortGiveTheSameOrderForHeadersAndItems' passed (0.0 seconds)
+Test Case 'ItemHeaderTests.testHeaderIsDecodedWithoutBodyOrSecrets' started at 2026-12-23 22:14:23.306
+Test Case 'ItemHeaderTests.testHeaderIsDecodedWithoutBodyOrSecrets' passed (0.0 seconds)
+Test Case 'ItemHeaderTests.testHeaderSearch' started at 2026-12-23 22:14:23.306
+Test Case 'ItemHeaderTests.testHeaderSearch' passed (0.001 seconds)
+Test Case 'ItemHeaderTests.testPinLimit' started at 2026-12-23 22:14:23.306
+Test Case 'ItemHeaderTests.testPinLimit' passed (0.0 seconds)
+Test Case 'ItemHeaderTests.testShortNumberHasNoSuffix' started at 2026-12-23 22:14:23.307
+Test Case 'ItemHeaderTests.testShortNumberHasNoSuffix' passed (0.0 seconds)
+Test Suite 'ItemHeaderTests' passed at 2026-12-23 22:14:23.307
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'ItemListingTests' started at 2026-12-23 22:14:23.307
+Test Case 'ItemListingTests.testFilterSeparatesActiveArchivedAndDeleted' started at 2026-12-23 22:14:23.307
+Test Case 'ItemListingTests.testFilterSeparatesActiveArchivedAndDeleted' passed (0.0 seconds)
+Test Case 'ItemListingTests.testPinnedItemsAlwaysComeFirstInPinOrder' started at 2026-12-23 22:14:23.307
+Test Case 'ItemListingTests.testPinnedItemsAlwaysComeFirstInPinOrder' passed (0.001 seconds)
+Test Case 'ItemListingTests.testSearchByNameIgnoresCaseAndNeedsEveryWord' started at 2026-12-23 22:14:23.308
+Test Case 'ItemListingTests.testSearchByNameIgnoresCaseAndNeedsEveryWord' passed (0.0 seconds)
+Test Case 'ItemListingTests.testSearchByNumberIgnoresSeparators' started at 2026-12-23 22:14:23.308
+Test Case 'ItemListingTests.testSearchByNumberIgnoresSeparators' passed (0.0 seconds)
+Test Case 'ItemListingTests.testSearchKeepsTheOrderOfItsInput' started at 2026-12-23 22:14:23.308
+Test Case 'ItemListingTests.testSearchKeepsTheOrderOfItsInput' passed (0.0 seconds)
+Test Case 'ItemListingTests.testSearchReadsNotesOnlyWhenAsked' started at 2026-12-23 22:14:23.309
+Test Case 'ItemListingTests.testSearchReadsNotesOnlyWhenAsked' passed (0.0 seconds)
+Test Case 'ItemListingTests.testSortDoesNotDependOnInputOrder' started at 2026-12-23 22:14:23.309
+Test Case 'ItemListingTests.testSortDoesNotDependOnInputOrder' passed (0.001 seconds)
+Test Case 'ItemListingTests.testSortOrdersWithoutPins' started at 2026-12-23 22:14:23.310
+Test Case 'ItemListingTests.testSortOrdersWithoutPins' passed (0.0 seconds)
+Test Suite 'ItemListingTests' passed at 2026-12-23 22:14:23.310
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'ItemRecordTests' started at 2026-12-23 22:14:23.310
+Test Case 'ItemRecordTests.testDatesBefore1970AreRefused' started at 2026-12-23 22:14:23.310
+Test Case 'ItemRecordTests.testDatesBefore1970AreRefused' passed (0.0 seconds)
+Test Case 'ItemRecordTests.testEmptySecretsIsAnEmptyMap' started at 2026-12-23 22:14:23.310
+Test Case 'ItemRecordTests.testEmptySecretsIsAnEmptyMap' passed (0.0 seconds)
+Test Case 'ItemRecordTests.testEnumerationCodesAreStable' started at 2026-12-23 22:14:23.310
+Test Case 'ItemRecordTests.testEnumerationCodesAreStable' passed (0.0 seconds)
+Test Case 'ItemRecordTests.testMalformedBody' started at 2026-12-23 22:14:23.310
+Test Case 'ItemRecordTests.testMalformedBody' passed (0.0 seconds)
+Test Case 'ItemRecordTests.testMalformedHeader' started at 2026-12-23 22:14:23.311
+Test Case 'ItemRecordTests.testMalformedHeader' passed (0.0 seconds)
+Test Case 'ItemRecordTests.testMalformedMoney' started at 2026-12-23 22:14:23.311
+Test Case 'ItemRecordTests.testMalformedMoney' passed (0.001 seconds)
+Test Case 'ItemRecordTests.testRoundTripEveryKind' started at 2026-12-23 22:14:23.312
+Test Case 'ItemRecordTests.testRoundTripEveryKind' passed (0.001 seconds)
+Test Case 'ItemRecordTests.testSensitiveFieldsStayOutOfTheHeader' started at 2026-12-23 22:14:23.313
+Test Case 'ItemRecordTests.testSensitiveFieldsStayOutOfTheHeader' passed (0.0 seconds)
+Test Case 'ItemRecordTests.testUnknownFieldCannotOverwriteAKnownOne' started at 2026-12-23 22:14:23.314
+Test Case 'ItemRecordTests.testUnknownFieldCannotOverwriteAKnownOne' passed (0.0 seconds)
+Test Case 'ItemRecordTests.testUnknownFieldsArePreserved' started at 2026-12-23 22:14:23.314
+Test Case 'ItemRecordTests.testUnknownFieldsArePreserved' passed (0.0 seconds)
+Test Case 'ItemRecordTests.testValuesAreStoredExactly' started at 2026-12-23 22:14:23.314
+Test Case 'ItemRecordTests.testValuesAreStoredExactly' passed (0.0 seconds)
+Test Suite 'ItemRecordTests' passed at 2026-12-23 22:14:23.315
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.005 (0.005) seconds
+Test Suite 'ItemReminderTests' started at 2026-12-23 22:14:23.315
+Test Case 'ItemReminderTests.testACardCanChooseItsOwnDaysOrTurnTheReminderOff' started at 2026-12-23 22:14:23.315
+Test Case 'ItemReminderTests.testACardCanChooseItsOwnDaysOrTurnTheReminderOff' passed (0.024 seconds)
+Test Case 'ItemReminderTests.testALoyaltyCardWithAnExpirationDateGetsAReminder' started at 2026-12-23 22:14:23.339
+Test Case 'ItemReminderTests.testALoyaltyCardWithAnExpirationDateGetsAReminder' passed (0.1 seconds)
+Test Case 'ItemReminderTests.testOutOfRangeDaysAreReportedAndNotWritten' started at 2026-12-23 22:14:23.439
+Test Case 'ItemReminderTests.testOutOfRangeDaysAreReportedAndNotWritten' passed (0.0 seconds)
+Test Case 'ItemReminderTests.testTheChoiceIsStoredInTheHeader' started at 2026-12-23 22:14:23.439
+Test Case 'ItemReminderTests.testTheChoiceIsStoredInTheHeader' passed (0.001 seconds)
+Test Case 'ItemReminderTests.testVoidedIsNotPartOfWhatMakesTwoPassesTheSame' started at 2026-12-23 22:14:23.440
+Test Case 'ItemReminderTests.testVoidedIsNotPartOfWhatMakesTwoPassesTheSame' passed (0.0 seconds)
+Test Suite 'ItemReminderTests' passed at 2026-12-23 22:14:23.440
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.125 (0.125) seconds
+Test Suite 'ItemValidatorTests' started at 2026-12-23 22:14:23.440
+Test Case 'ItemValidatorTests.testBarcodeRules' started at 2026-12-23 22:14:23.440
+Test Case 'ItemValidatorTests.testBarcodeRules' passed (0.0 seconds)
+Test Case 'ItemValidatorTests.testBoardingPassAndExpiry' started at 2026-12-23 22:14:23.440
+Test Case 'ItemValidatorTests.testBoardingPassAndExpiry' passed (0.0 seconds)
+Test Case 'ItemValidatorTests.testCheckDigitOverride' started at 2026-12-23 22:14:23.440
+Test Case 'ItemValidatorTests.testCheckDigitOverride' passed (0.0 seconds)
+Test Case 'ItemValidatorTests.testCoupon' started at 2026-12-23 22:14:23.441
+Test Case 'ItemValidatorTests.testCoupon' passed (0.0 seconds)
+Test Case 'ItemValidatorTests.testFractionDigits' started at 2026-12-23 22:14:23.441
+Test Case 'ItemValidatorTests.testFractionDigits' passed (0.0 seconds)
+Test Case 'ItemValidatorTests.testGiftCard' started at 2026-12-23 22:14:23.441
+Test Case 'ItemValidatorTests.testGiftCard' passed (0.0 seconds)
+Test Case 'ItemValidatorTests.testOrganizationAndLimits' started at 2026-12-23 22:14:23.441
+Test Case 'ItemValidatorTests.testOrganizationAndLimits' passed (0.0 seconds)
+Test Case 'ItemValidatorTests.testTagsAndTimestamps' started at 2026-12-23 22:14:23.441
+Test Case 'ItemValidatorTests.testTagsAndTimestamps' passed (0.0 seconds)
+Test Case 'ItemValidatorTests.testUPCAHint' started at 2026-12-23 22:14:23.441
+Test Case 'ItemValidatorTests.testUPCAHint' passed (0.0 seconds)
+Test Case 'ItemValidatorTests.testValidLoyaltyCard' started at 2026-12-23 22:14:23.441
+Test Case 'ItemValidatorTests.testValidLoyaltyCard' passed (0.0 seconds)
+Test Suite 'ItemValidatorTests' passed at 2026-12-23 22:14:23.441
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'LocalDateTests' started at 2026-12-23 22:14:23.441
+Test Case 'LocalDateTests.testISOText' started at 2026-12-23 22:14:23.442
+Test Case 'LocalDateTests.testISOText' passed (0.0 seconds)
+Test Case 'LocalDateTests.testOrdering' started at 2026-12-23 22:14:23.442
+Test Case 'LocalDateTests.testOrdering' passed (0.0 seconds)
+Test Case 'LocalDateTests.testValidity' started at 2026-12-23 22:14:23.442
+Test Case 'LocalDateTests.testValidity' passed (0.0 seconds)
+Test Suite 'LocalDateTests' passed at 2026-12-23 22:14:23.442
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'LoyaltyPointsTests' started at 2026-12-23 22:14:23.442
+Test Case 'LoyaltyPointsTests.testACardWithoutPointsIsStillThePlainLoyaltyCard' started at 2026-12-23 22:14:23.442
+Test Case 'LoyaltyPointsTests.testACardWithoutPointsIsStillThePlainLoyaltyCard' passed (0.0 seconds)
+Test Case 'LoyaltyPointsTests.testHistoryIsCapped' started at 2026-12-23 22:14:23.442
+Test Case 'LoyaltyPointsTests.testHistoryIsCapped' passed (0.002 seconds)
+Test Case 'LoyaltyPointsTests.testPointsAndHistoryRoundTrip' started at 2026-12-23 22:14:23.444
+Test Case 'LoyaltyPointsTests.testPointsAndHistoryRoundTrip' passed (0.0 seconds)
+Test Case 'LoyaltyPointsTests.testPointsRules' started at 2026-12-23 22:14:23.444
+Test Case 'LoyaltyPointsTests.testPointsRules' passed (0.0 seconds)
+Test Suite 'LoyaltyPointsTests' passed at 2026-12-23 22:14:23.444
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'NameOrderTests' started at 2026-12-23 22:14:23.444
+Test Case 'NameOrderTests.testEqualNamesStillHaveAStableOrder' started at 2026-12-23 22:14:23.444
+Test Case 'NameOrderTests.testEqualNamesStillHaveAStableOrder' passed (0.0 seconds)
+Test Case 'NameOrderTests.testInjectedComparisonGivesDictionaryOrder' started at 2026-12-23 22:14:23.445
+Test Case 'NameOrderTests.testInjectedComparisonGivesDictionaryOrder' passed (0.0 seconds)
+Test Suite 'NameOrderTests' passed at 2026-12-23 22:14:23.445
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'NormalizationTests' started at 2026-12-23 22:14:23.445
+Test Case 'NormalizationTests.testNumber' started at 2026-12-23 22:14:23.445
+Test Case 'NormalizationTests.testNumber' passed (0.0 seconds)
+Test Case 'NormalizationTests.testOrganization' started at 2026-12-23 22:14:23.445
+Test Case 'NormalizationTests.testOrganization' passed (0.0 seconds)
+Test Suite 'NormalizationTests' passed at 2026-12-23 22:14:23.445
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'QuotedPrintableVCardTests' started at 2026-12-23 22:14:23.445
+Test Case 'QuotedPrintableVCardTests.testAValueThatIsNotValidIsKeptAsItIs' started at 2026-12-23 22:14:23.445
+Test Case 'QuotedPrintableVCardTests.testAValueThatIsNotValidIsKeptAsItIs' passed (0.0 seconds)
+Test Case 'QuotedPrintableVCardTests.testAnEqualsSignWithoutTheEncodingIsOrdinaryText' started at 2026-12-23 22:14:23.446
+Test Case 'QuotedPrintableVCardTests.testAnEqualsSignWithoutTheEncodingIsOrdinaryText' passed (0.0 seconds)
+Test Case 'QuotedPrintableVCardTests.testDecoder' started at 2026-12-23 22:14:23.446
+Test Case 'QuotedPrintableVCardTests.testDecoder' passed (0.0 seconds)
+Test Case 'QuotedPrintableVCardTests.testVCard21WithUkrainianNames' started at 2026-12-23 22:14:23.446
+Test Case 'QuotedPrintableVCardTests.testVCard21WithUkrainianNames' passed (0.0 seconds)
+Test Suite 'QuotedPrintableVCardTests' passed at 2026-12-23 22:14:23.446
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'ReceiptByteLimitTests' started at 2026-12-23 22:14:23.446
+Test Case 'ReceiptByteLimitTests.testTextLimitAlsoCountsBytes' started at 2026-12-23 22:14:23.446
+Test Case 'ReceiptByteLimitTests.testTextLimitAlsoCountsBytes' passed (0.0 seconds)
+Test Suite 'ReceiptByteLimitTests' passed at 2026-12-23 22:14:23.446
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'ReceiptListingTests' started at 2026-12-23 22:14:23.446
+Test Case 'ReceiptListingTests.testFilterSortAndDateRange' started at 2026-12-23 22:14:23.446
+Test Case 'ReceiptListingTests.testFilterSortAndDateRange' passed (0.101 seconds)
+Test Case 'ReceiptListingTests.testSearch' started at 2026-12-23 22:14:23.547
+Test Case 'ReceiptListingTests.testSearch' passed (0.0 seconds)
+Test Suite 'ReceiptListingTests' passed at 2026-12-23 22:14:23.547
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.101 (0.101) seconds
+Test Suite 'ReceiptNumberTests' started at 2026-12-23 22:14:23.547
+Test Case 'ReceiptNumberTests.testDigitWithACombiningMarkIsNotADigit' started at 2026-12-23 22:14:23.547
+Test Case 'ReceiptNumberTests.testDigitWithACombiningMarkIsNotADigit' passed (0.101 seconds)
+Test Case 'ReceiptNumberTests.testManyDigitGroupsDoNotOverflow' started at 2026-12-23 22:14:23.648
+Test Case 'ReceiptNumberTests.testManyDigitGroupsDoNotOverflow' passed (0.001 seconds)
+Test Suite 'ReceiptNumberTests' passed at 2026-12-23 22:14:23.649
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.102 (0.102) seconds
+Test Suite 'ReceiptRecordTests' started at 2026-12-23 22:14:23.649
+Test Case 'ReceiptRecordTests.testEveryFieldSurvivesTheRecord' started at 2026-12-23 22:14:23.649
+Test Case 'ReceiptRecordTests.testEveryFieldSurvivesTheRecord' passed (0.0 seconds)
+Test Case 'ReceiptRecordTests.testFieldNumbersAndAbsentValues' started at 2026-12-23 22:14:23.649
+Test Case 'ReceiptRecordTests.testFieldNumbersAndAbsentValues' passed (0.0 seconds)
+Test Case 'ReceiptRecordTests.testMalformedRecordsAreRefused' started at 2026-12-23 22:14:23.650
+Test Case 'ReceiptRecordTests.testMalformedRecordsAreRefused' passed (0.001 seconds)
+Test Case 'ReceiptRecordTests.testUnknownFieldsAreKept' started at 2026-12-23 22:14:23.650
+Test Case 'ReceiptRecordTests.testUnknownFieldsAreKept' passed (0.0 seconds)
+Test Case 'ReceiptRecordTests.testValuesTheRecordCannotHoldAreNotWritten' started at 2026-12-23 22:14:23.651
+Test Case 'ReceiptRecordTests.testValuesTheRecordCannotHoldAreNotWritten' passed (0.0 seconds)
+Test Suite 'ReceiptRecordTests' passed at 2026-12-23 22:14:23.651
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'ReceiptTextScannerTests' started at 2026-12-23 22:14:23.651
+Test Case 'ReceiptTextScannerTests.testAmountDueWinsOverTotal' started at 2026-12-23 22:14:23.651
+Test Case 'ReceiptTextScannerTests.testAmountDueWinsOverTotal' passed (0.101 seconds)
+Test Case 'ReceiptTextScannerTests.testAmountOnTheNextLine' started at 2026-12-23 22:14:23.751
+Test Case 'ReceiptTextScannerTests.testAmountOnTheNextLine' passed (0.0 seconds)
+Test Case 'ReceiptTextScannerTests.testAmountsOnALine' started at 2026-12-23 22:14:23.752
+Test Case 'ReceiptTextScannerTests.testAmountsOnALine' passed (0.0 seconds)
+Test Case 'ReceiptTextScannerTests.testCurrency' started at 2026-12-23 22:14:23.752
+Test Case 'ReceiptTextScannerTests.testCurrency' passed (0.0 seconds)
+Test Case 'ReceiptTextScannerTests.testDateForms' started at 2026-12-23 22:14:23.752
+Test Case 'ReceiptTextScannerTests.testDateForms' passed (0.0 seconds)
+Test Case 'ReceiptTextScannerTests.testEnglishReceiptWithAnAmbiguousDate' started at 2026-12-23 22:14:23.752
+Test Case 'ReceiptTextScannerTests.testEnglishReceiptWithAnAmbiguousDate' passed (0.0 seconds)
+Test Case 'ReceiptTextScannerTests.testNoBreakSpacesAndVeryLongText' started at 2026-12-23 22:14:23.753
+Test Case 'ReceiptTextScannerTests.testNoBreakSpacesAndVeryLongText' passed (0.014 seconds)
+Test Case 'ReceiptTextScannerTests.testSingleNumbers' started at 2026-12-23 22:14:23.767
+Test Case 'ReceiptTextScannerTests.testSingleNumbers' passed (0.1 seconds)
+Test Case 'ReceiptTextScannerTests.testTheLastTotalWinsAmongEqualLines' started at 2026-12-23 22:14:23.867
+Test Case 'ReceiptTextScannerTests.testTheLastTotalWinsAmongEqualLines' passed (0.0 seconds)
+Test Case 'ReceiptTextScannerTests.testThePurchaseDateIsTheLatestDateThatIsNotInTheFuture' started at 2026-12-23 22:14:23.867
+Test Case 'ReceiptTextScannerTests.testThePurchaseDateIsTheLatestDateThatIsNotInTheFuture' passed (0.0 seconds)
+Test Case 'ReceiptTextScannerTests.testThingsThatAreNotDates' started at 2026-12-23 22:14:23.868
+Test Case 'ReceiptTextScannerTests.testThingsThatAreNotDates' passed (0.0 seconds)
+Test Case 'ReceiptTextScannerTests.testTotalWordsMustBeWholeWords' started at 2026-12-23 22:14:23.868
+Test Case 'ReceiptTextScannerTests.testTotalWordsMustBeWholeWords' passed (0.0 seconds)
+Test Case 'ReceiptTextScannerTests.testUkrainianReceipt' started at 2026-12-23 22:14:23.868
+Test Case 'ReceiptTextScannerTests.testUkrainianReceipt' passed (0.001 seconds)
+Test Suite 'ReceiptTextScannerTests' passed at 2026-12-23 22:14:23.869
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.218 (0.218) seconds
+Test Suite 'ReceiptValidatorTests' started at 2026-12-23 22:14:23.869
+Test Case 'ReceiptValidatorTests.testAReceiptNeedsItsImage' started at 2026-12-23 22:14:23.869
+Test Case 'ReceiptValidatorTests.testAReceiptNeedsItsImage' passed (0.0 seconds)
+Test Case 'ReceiptValidatorTests.testAValidReceiptHasNoIssues' started at 2026-12-23 22:14:23.869
+Test Case 'ReceiptValidatorTests.testAValidReceiptHasNoIssues' passed (0.0 seconds)
+Test Case 'ReceiptValidatorTests.testDates' started at 2026-12-23 22:14:23.869
+Test Case 'ReceiptValidatorTests.testDates' passed (0.0 seconds)
+Test Case 'ReceiptValidatorTests.testReturnAndWarrantyWindows' started at 2026-12-23 22:14:23.869
+Test Case 'ReceiptValidatorTests.testReturnAndWarrantyWindows' passed (0.0 seconds)
+Test Case 'ReceiptValidatorTests.testTextLimitsTagsAndTimestamps' started at 2026-12-23 22:14:23.869
+Test Case 'ReceiptValidatorTests.testTextLimitsTagsAndTimestamps' passed (0.0 seconds)
+Test Case 'ReceiptValidatorTests.testTotalAndCurrency' started at 2026-12-23 22:14:23.870
+Test Case 'ReceiptValidatorTests.testTotalAndCurrency' passed (0.0 seconds)
+Test Suite 'ReceiptValidatorTests' passed at 2026-12-23 22:14:23.870
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'ReminderCandidateTests' started at 2026-12-23 22:14:23.870
+Test Case 'ReminderCandidateTests.testCandidatesFromItemsAndReceipts' started at 2026-12-23 22:14:23.870
+Test Case 'ReminderCandidateTests.testCandidatesFromItemsAndReceipts' passed (0.0 seconds)
+Test Case 'ReminderCandidateTests.testFireDateIsThreeDaysBeforeAtNineLocal' started at 2026-12-23 22:14:23.870
+Test Case 'ReminderCandidateTests.testFireDateIsThreeDaysBeforeAtNineLocal' passed (0.0 seconds)
+Test Suite 'ReminderCandidateTests' passed at 2026-12-23 22:14:23.870
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'ReminderPlannerTests' started at 2026-12-23 22:14:23.870
+Test Case 'ReminderPlannerTests.testEqualTimesHaveAStableOrder' started at 2026-12-23 22:14:23.870
+Test Case 'ReminderPlannerTests.testEqualTimesHaveAStableOrder' passed (0.0 seconds)
+Test Case 'ReminderPlannerTests.testOnlyTheSoonestFutureRemindersAreChosen' started at 2026-12-23 22:14:23.870
+Test Case 'ReminderPlannerTests.testOnlyTheSoonestFutureRemindersAreChosen' passed (0.001 seconds)
+Test Suite 'ReminderPlannerTests' passed at 2026-12-23 22:14:23.871
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'SearchFoldTests' started at 2026-12-23 22:14:23.871
+Test Case 'SearchFoldTests.testApostropheFormsAreTheSame' started at 2026-12-23 22:14:23.871
+Test Case 'SearchFoldTests.testApostropheFormsAreTheSame' passed (0.0 seconds)
+Test Case 'SearchFoldTests.testDuplicateDetectionIgnoresLatinAccents' started at 2026-12-23 22:14:23.871
+Test Case 'SearchFoldTests.testDuplicateDetectionIgnoresLatinAccents' passed (0.0 seconds)
+Test Case 'SearchFoldTests.testLatinAccentsAreIgnored' started at 2026-12-23 22:14:23.871
+Test Case 'SearchFoldTests.testLatinAccentsAreIgnored' passed (0.0 seconds)
+Test Case 'SearchFoldTests.testSearchUsesTheFold' started at 2026-12-23 22:14:23.871
+Test Case 'SearchFoldTests.testSearchUsesTheFold' passed (0.0 seconds)
+Test Case 'SearchFoldTests.testUkrainianLettersAreNeverFolded' started at 2026-12-23 22:14:23.871
+Test Case 'SearchFoldTests.testUkrainianLettersAreNeverFolded' passed (0.0 seconds)
+Test Suite 'SearchFoldTests' passed at 2026-12-23 22:14:23.872
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'SecondReviewTests' started at 2026-12-23 22:14:23.872
+Test Case 'SecondReviewTests.testACompleteUPCAIsNotCompletedAsAnotherNumber' started at 2026-12-23 22:14:23.872
+Test Case 'SecondReviewTests.testACompleteUPCAIsNotCompletedAsAnotherNumber' passed (0.0 seconds)
+Test Case 'SecondReviewTests.testALateAdditionStillGetsAReminder' started at 2026-12-23 22:14:23.872
+Test Case 'SecondReviewTests.testALateAdditionStillGetsAReminder' passed (0.0 seconds)
+Test Case 'SecondReviewTests.testExpirationSortForHeadersAndItemsAgree' started at 2026-12-23 22:14:23.872
+Test Case 'SecondReviewTests.testExpirationSortForHeadersAndItemsAgree' passed (0.003 seconds)
+Test Case 'SecondReviewTests.testLatinLettersWithoutAnAccentToRemove' started at 2026-12-23 22:14:23.874
+Test Case 'SecondReviewTests.testLatinLettersWithoutAnAccentToRemove' passed (0.0 seconds)
+Test Case 'SecondReviewTests.testNumberSuffixFallsBackToTheBarcode' started at 2026-12-23 22:14:23.875
+Test Case 'SecondReviewTests.testNumberSuffixFallsBackToTheBarcode' passed (0.0 seconds)
+Test Case 'SecondReviewTests.testTheCallersComparisonSeesNamesAsStored' started at 2026-12-23 22:14:23.875
+Test Case 'SecondReviewTests.testTheCallersComparisonSeesNamesAsStored' passed (0.0 seconds)
+Test Case 'SecondReviewTests.testValidatorReportsATimeTheRecordCannotHold' started at 2026-12-23 22:14:23.875
+Test Case 'SecondReviewTests.testValidatorReportsATimeTheRecordCannotHold' passed (0.1 seconds)
+Test Suite 'SecondReviewTests' passed at 2026-12-23 22:14:23.975
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.104 (0.104) seconds
+Test Suite 'SocialProfileTests' started at 2026-12-23 22:14:23.975
+Test Case 'SocialProfileTests.testFullURLIsKeptAsTyped' started at 2026-12-23 22:14:23.975
+Test Case 'SocialProfileTests.testFullURLIsKeptAsTyped' passed (0.1 seconds)
+Test Case 'SocialProfileTests.testHandleBecomesURL' started at 2026-12-23 22:14:24.076
+Test Case 'SocialProfileTests.testHandleBecomesURL' passed (0.0 seconds)
+Test Case 'SocialProfileTests.testRejectedInput' started at 2026-12-23 22:14:24.076
+Test Case 'SocialProfileTests.testRejectedInput' passed (0.0 seconds)
+Test Suite 'SocialProfileTests' passed at 2026-12-23 22:14:24.076
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.101 (0.101) seconds
+Test Suite 'SymbologyTests' started at 2026-12-23 22:14:24.076
+Test Case 'SymbologyTests.testCode39' started at 2026-12-23 22:14:24.076
+Test Case 'SymbologyTests.testCode39' passed (0.0 seconds)
+Test Case 'SymbologyTests.testCommonRules' started at 2026-12-23 22:14:24.076
+Test Case 'SymbologyTests.testCommonRules' passed (0.0 seconds)
+Test Case 'SymbologyTests.testGS1Symbologies' started at 2026-12-23 22:14:24.076
+Test Case 'SymbologyTests.testGS1Symbologies' passed (0.0 seconds)
+Test Case 'SymbologyTests.testOtherSymbologies' started at 2026-12-23 22:14:24.077
+Test Case 'SymbologyTests.testOtherSymbologies' passed (0.0 seconds)
+Test Suite 'SymbologyTests' passed at 2026-12-23 22:14:24.077
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'VCardLineBreakTests' started at 2026-12-23 22:14:24.077
+Test Case 'VCardLineBreakTests.testEscapedSeparatorsInLinksAreUndone' started at 2026-12-23 22:14:24.077
+Test Case 'VCardLineBreakTests.testEscapedSeparatorsInLinksAreUndone' passed (0.1 seconds)
+Test Case 'VCardLineBreakTests.testOnlyCRAndLFEndALine' started at 2026-12-23 22:14:24.177
+Test Case 'VCardLineBreakTests.testOnlyCRAndLFEndALine' passed (0.0 seconds)
+Test Case 'VCardLineBreakTests.testUnicodeLineBreakInANoteCannotAddAProperty' started at 2026-12-23 22:14:24.177
+Test Case 'VCardLineBreakTests.testUnicodeLineBreakInANoteCannotAddAProperty' passed (0.0 seconds)
+Test Suite 'VCardLineBreakTests' passed at 2026-12-23 22:14:24.177
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.101 (0.101) seconds
+Test Suite 'VCardTests' started at 2026-12-23 22:14:24.177
+Test Case 'VCardTests.testDecodesOtherAppsVariations' started at 2026-12-23 22:14:24.177
+Test Case 'VCardTests.testDecodesOtherAppsVariations' passed (0.0 seconds)
+Test Case 'VCardTests.testEncodedTextIsAVCard3' started at 2026-12-23 22:14:24.178
+Test Case 'VCardTests.testEncodedTextIsAVCard3' passed (0.101 seconds)
+Test Case 'VCardTests.testEscapeHelpers' started at 2026-12-23 22:14:24.278
+Test Case 'VCardTests.testEscapeHelpers' passed (0.0 seconds)
+Test Case 'VCardTests.testFormattedNameOnly' started at 2026-12-23 22:14:24.278
+Test Case 'VCardTests.testFormattedNameOnly' passed (0.1 seconds)
+Test Case 'VCardTests.testLineBreakCannotInjectAProperty' started at 2026-12-23 22:14:24.379
+Test Case 'VCardTests.testLineBreakCannotInjectAProperty' passed (0.0 seconds)
+Test Case 'VCardTests.testNotShareableWithoutAName' started at 2026-12-23 22:14:24.379
+Test Case 'VCardTests.testNotShareableWithoutAName' passed (0.0 seconds)
+Test Case 'VCardTests.testOnlyChosenFieldsAreEncoded' started at 2026-12-23 22:14:24.379
+Test Case 'VCardTests.testOnlyChosenFieldsAreEncoded' passed (0.1 seconds)
+Test Case 'VCardTests.testRejectsNonVCardsAndTruncatedCards' started at 2026-12-23 22:14:24.479
+Test Case 'VCardTests.testRejectsNonVCardsAndTruncatedCards' passed (0.0 seconds)
+Test Case 'VCardTests.testRoundTrip' started at 2026-12-23 22:14:24.480
+Test Case 'VCardTests.testRoundTrip' passed (0.101 seconds)
+Test Case 'VCardTests.testRoundTripMinimalAndOrganizationOnly' started at 2026-12-23 22:14:24.580
+Test Case 'VCardTests.testRoundTripMinimalAndOrganizationOnly' passed (0.201 seconds)
+Test Case 'VCardTests.testSizeLimits' started at 2026-12-23 22:14:24.781
+Test Case 'VCardTests.testSizeLimits' passed (0.001 seconds)
+Test Suite 'VCardTests' passed at 2026-12-23 22:14:24.782
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.604 (0.604) seconds
+Test Suite 'ValidationRuleTests' started at 2026-12-23 22:14:24.782
+Test Case 'ValidationRuleTests.testBarcodeHoldsTextOrBytesNotBoth' started at 2026-12-23 22:14:24.782
+Test Case 'ValidationRuleTests.testBarcodeHoldsTextOrBytesNotBoth' passed (0.0 seconds)
+Test Case 'ValidationRuleTests.testCodabarStartAndStopCharacters' started at 2026-12-23 22:14:24.782
+Test Case 'ValidationRuleTests.testCodabarStartAndStopCharacters' passed (0.0 seconds)
+Test Case 'ValidationRuleTests.testCode128Length' started at 2026-12-23 22:14:24.782
+Test Case 'ValidationRuleTests.testCode128Length' passed (0.0 seconds)
+Test Case 'ValidationRuleTests.testInitialValuePrecision' started at 2026-12-23 22:14:24.782
+Test Case 'ValidationRuleTests.testInitialValuePrecision' passed (0.0 seconds)
+Test Case 'ValidationRuleTests.testLookAlikeCharactersAreNotAccepted' started at 2026-12-23 22:14:24.782
+Test Case 'ValidationRuleTests.testLookAlikeCharactersAreNotAccepted' passed (0.0 seconds)
+Test Case 'ValidationRuleTests.testValidFromMustNotBeAfterExpiry' started at 2026-12-23 22:14:24.782
+Test Case 'ValidationRuleTests.testValidFromMustNotBeAfterExpiry' passed (0.0 seconds)
+Test Suite 'ValidationRuleTests' passed at 2026-12-23 22:14:24.783
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'WriteReadSafetyTests' started at 2026-12-23 22:14:24.783
+Test Case 'WriteReadSafetyTests.testAmountsThatCouldNotBeReadAreNotWritten' started at 2026-12-23 22:14:24.783
+Test Case 'WriteReadSafetyTests.testAmountsThatCouldNotBeReadAreNotWritten' passed (0.0 seconds)
+Test Case 'WriteReadSafetyTests.testDatesAreStoredAsWholeMilliseconds' started at 2026-12-23 22:14:24.783
+Test Case 'WriteReadSafetyTests.testDatesAreStoredAsWholeMilliseconds' passed (0.0 seconds)
+Test Case 'WriteReadSafetyTests.testDecimalTextDigitLimit' started at 2026-12-23 22:14:24.783
+Test Case 'WriteReadSafetyTests.testDecimalTextDigitLimit' passed (0.0 seconds)
+Test Case 'WriteReadSafetyTests.testEncoderRefusesWhatTheDecoderWouldRefuse' started at 2026-12-23 22:14:24.783
+Test Case 'WriteReadSafetyTests.testEncoderRefusesWhatTheDecoderWouldRefuse' passed (0.002 seconds)
+Test Case 'WriteReadSafetyTests.testTextLimitsAlsoCountBytes' started at 2026-12-23 22:14:24.785
+Test Case 'WriteReadSafetyTests.testTextLimitsAlsoCountBytes' passed (0.102 seconds)
+Test Suite 'WriteReadSafetyTests' passed at 2026-12-23 22:14:24.887
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.104 (0.104) seconds
+Test Suite 'Debug-linux-x86_64.xctest' passed at 2026-12-23 22:14:24.887
+	 Executed 162 tests, with 0 failures (0 unexpected) in 2.111 (2.111) seconds
+Test Suite 'All tests' passed at 2026-12-23 22:14:24.887
+	 Executed 162 tests, with 0 failures (0 unexpected) in 2.111 (2.111) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.4.3 (ba0861fb203553c)
+↳ Target Platform: x86_64-unknown-linux-gnu
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.

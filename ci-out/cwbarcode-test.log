@@ -1,0 +1,124 @@
+Building for debugging...
+[Planning]
+[Provisioning 2 / 6]
+[Pre-planning 1 / 153]
+[Planning deferred tasks]
+[Constructing 1 / 310]
+[Starting]
+[37 / 64] CWBarcode
+[47 / 71] CWBarcode
+[49 / 72] CWBarcodeTests-product
+[50 / 72] CWBarcode
+[58 / 72] CWBarcode-product
+[58 / 72] cwbarcode-dump-product
+[62 / 73] CWBarcodeTests-product
+[66 / 74] cwbarcode-dump-product
+[66 / 74] CWBarcodeTests-product
+[67 / 74] CWBarcodeTests-test-runner
+[70 / 77] CWBarcodeTests-test-runner
+[74 / 77] CWBarcodeTests-test-runner
+[78 / 78] CWBarcodeTests-test-runner
+Build complete! (16.66 secs)
+Test Suite 'All tests' started at 2026-12-23 22:14:12.770
+Test Suite 'Debug-linux-x86_64.xctest' started at 2026-12-23 22:14:12.834
+Test Suite 'CodabarTests' started at 2026-12-23 22:14:12.834
+Test Case 'CodabarTests.testEncodeLength' started at 2026-12-23 22:14:12.834
+Test Case 'CodabarTests.testEncodeLength' passed (0.005 seconds)
+Test Case 'CodabarTests.testRejections' started at 2026-12-23 22:14:12.839
+Test Case 'CodabarTests.testRejections' passed (0.101 seconds)
+Test Case 'CodabarTests.testTable' started at 2026-12-23 22:14:12.940
+Test Case 'CodabarTests.testTable' passed (0.0 seconds)
+Test Suite 'CodabarTests' passed at 2026-12-23 22:14:12.940
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.106 (0.106) seconds
+Test Suite 'Code128Tests' started at 2026-12-23 22:14:12.940
+Test Case 'Code128Tests.testCheckCharacterAndLength' started at 2026-12-23 22:14:12.940
+Test Case 'Code128Tests.testCheckCharacterAndLength' passed (0.0 seconds)
+Test Case 'Code128Tests.testCodeSetChoice' started at 2026-12-23 22:14:12.940
+Test Case 'Code128Tests.testCodeSetChoice' passed (0.0 seconds)
+Test Case 'Code128Tests.testEveryASCIICharacterIsEncodable' started at 2026-12-23 22:14:12.941
+Test Case 'Code128Tests.testEveryASCIICharacterIsEncodable' passed (0.001 seconds)
+Test Case 'Code128Tests.testGS1' started at 2026-12-23 22:14:12.941
+Test Case 'Code128Tests.testGS1' passed (0.0 seconds)
+Test Case 'Code128Tests.testRejections' started at 2026-12-23 22:14:12.942
+Test Case 'Code128Tests.testRejections' passed (0.0 seconds)
+Test Case 'Code128Tests.testTableStructure' started at 2026-12-23 22:14:12.942
+Test Case 'Code128Tests.testTableStructure' passed (0.0 seconds)
+Test Suite 'Code128Tests' passed at 2026-12-23 22:14:12.942
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'Code39ExactnessTests' started at 2026-12-23 22:14:12.942
+Test Case 'Code39ExactnessTests.testLookAlikeCodePointIsNotEncodedAsALetter' started at 2026-12-23 22:14:12.942
+Test Case 'Code39ExactnessTests.testLookAlikeCodePointIsNotEncodedAsALetter' passed (0.0 seconds)
+Test Suite 'Code39ExactnessTests' passed at 2026-12-23 22:14:12.942
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'Code39ExtendedTests' started at 2026-12-23 22:14:12.942
+Test Case 'Code39ExtendedTests.testEveryCharacterHasItsOwnDrawablePair' started at 2026-12-23 22:14:12.942
+Test Case 'Code39ExtendedTests.testEveryCharacterHasItsOwnDrawablePair' passed (0.0 seconds)
+Test Case 'Code39ExtendedTests.testFullASCIIRejections' started at 2026-12-23 22:14:12.942
+Test Case 'Code39ExtendedTests.testFullASCIIRejections' passed (0.0 seconds)
+Test Case 'Code39ExtendedTests.testMod43' started at 2026-12-23 22:14:12.942
+Test Case 'Code39ExtendedTests.testMod43' passed (0.0 seconds)
+Test Case 'Code39ExtendedTests.testPairs' started at 2026-12-23 22:14:12.942
+Test Case 'Code39ExtendedTests.testPairs' passed (0.0 seconds)
+Test Suite 'Code39ExtendedTests' passed at 2026-12-23 22:14:12.943
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'Code39Tests' started at 2026-12-23 22:14:12.943
+Test Case 'Code39Tests.testEncodeLength' started at 2026-12-23 22:14:12.943
+Test Case 'Code39Tests.testEncodeLength' passed (0.0 seconds)
+Test Case 'Code39Tests.testTable' started at 2026-12-23 22:14:12.943
+Test Case 'Code39Tests.testTable' passed (0.0 seconds)
+Test Case 'Code39Tests.testValueIsNotChanged' started at 2026-12-23 22:14:12.943
+Test Case 'Code39Tests.testValueIsNotChanged' passed (0.0 seconds)
+Test Suite 'Code39Tests' passed at 2026-12-23 22:14:12.943
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'EANTests' started at 2026-12-23 22:14:12.943
+Test Case 'EANTests.testEAN13Rejections' started at 2026-12-23 22:14:12.943
+Test Case 'EANTests.testEAN13Rejections' passed (0.0 seconds)
+Test Case 'EANTests.testEAN13Structure' started at 2026-12-23 22:14:12.943
+Test Case 'EANTests.testEAN13Structure' passed (0.0 seconds)
+Test Case 'EANTests.testEAN8' started at 2026-12-23 22:14:12.943
+Test Case 'EANTests.testEAN8' passed (0.0 seconds)
+Test Case 'EANTests.testLeadingZerosArePreserved' started at 2026-12-23 22:14:12.943
+Test Case 'EANTests.testLeadingZerosArePreserved' passed (0.0 seconds)
+Test Case 'EANTests.testTablesAreConsistent' started at 2026-12-23 22:14:12.943
+Test Case 'EANTests.testTablesAreConsistent' passed (0.0 seconds)
+Test Case 'EANTests.testUPCAIsEAN13WithLeadingZero' started at 2026-12-23 22:14:12.944
+Test Case 'EANTests.testUPCAIsEAN13WithLeadingZero' passed (0.002 seconds)
+Test Suite 'EANTests' passed at 2026-12-23 22:14:12.946
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'GS1Tests' started at 2026-12-23 22:14:12.946
+Test Case 'GS1Tests.testCheckDigits' started at 2026-12-23 22:14:12.946
+Test Case 'GS1Tests.testCheckDigits' passed (0.0 seconds)
+Test Case 'GS1Tests.testNonASCIIDigitsAreRejected' started at 2026-12-23 22:14:12.946
+Test Case 'GS1Tests.testNonASCIIDigitsAreRejected' passed (0.001 seconds)
+Test Case 'GS1Tests.testValidation' started at 2026-12-23 22:14:12.947
+Test Case 'GS1Tests.testValidation' passed (0.0 seconds)
+Test Suite 'GS1Tests' passed at 2026-12-23 22:14:12.947
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'ITFTests' started at 2026-12-23 22:14:12.947
+Test Case 'ITFTests.testEncodeLength' started at 2026-12-23 22:14:12.947
+Test Case 'ITFTests.testEncodeLength' passed (0.0 seconds)
+Test Case 'ITFTests.testRejections' started at 2026-12-23 22:14:12.947
+Test Case 'ITFTests.testRejections' passed (0.0 seconds)
+Test Case 'ITFTests.testTable' started at 2026-12-23 22:14:12.947
+Test Case 'ITFTests.testTable' passed (0.0 seconds)
+Test Suite 'ITFTests' passed at 2026-12-23 22:14:12.947
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'UPCETests' started at 2026-12-23 22:14:12.947
+Test Case 'UPCETests.testExpansionToUPCA' started at 2026-12-23 22:14:12.947
+Test Case 'UPCETests.testExpansionToUPCA' passed (0.0 seconds)
+Test Case 'UPCETests.testParityTableIsTheEAN13TableExchanged' started at 2026-12-23 22:14:12.947
+Test Case 'UPCETests.testParityTableIsTheEAN13TableExchanged' passed (0.0 seconds)
+Test Case 'UPCETests.testRejections' started at 2026-12-23 22:14:12.948
+Test Case 'UPCETests.testRejections' passed (0.0 seconds)
+Test Case 'UPCETests.testStructure' started at 2026-12-23 22:14:12.948
+Test Case 'UPCETests.testStructure' passed (0.0 seconds)
+Test Suite 'UPCETests' passed at 2026-12-23 22:14:12.948
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'Debug-linux-x86_64.xctest' passed at 2026-12-23 22:14:12.948
+	 Executed 33 tests, with 0 failures (0 unexpected) in 0.113 (0.113) seconds
+Test Suite 'All tests' passed at 2026-12-23 22:14:12.948
+	 Executed 33 tests, with 0 failures (0 unexpected) in 0.113 (0.113) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.4.3 (ba0861fb203553c)
+↳ Target Platform: x86_64-unknown-linux-gnu
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.

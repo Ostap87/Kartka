@@ -1,0 +1,1 @@
+zbar decode: pass=66 fail=0
