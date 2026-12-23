@@ -68,7 +68,7 @@ Available now: one iPhone 13 Pro Max (personal device). With it and a Mac or Tes
 | O-04 | **Decided 2026-12-23:** keep the pure-Swift DEFLATE decoder as the only code path (it is what CI tests); Apple `Compression` is not used |
 | O-05 | **Decided 2026-12-23:** receipts in their own section; receipt QR stored as text and opened on request; RR-11 accepted |
 | O-06 | **Decided 2026-12-23:** one `records` table with `record_type`; attachments belong to any record (DATA_MODEL §8) |
-| O-07 | **Decided 2026-12-23:** macOS job added (`.github/workflows/packages-macos.yml`), started by hand and once a week, not on every push, to limit paid macOS minutes |
+| O-07 | **Decided 2026-12-23:** macOS job added (`.github/workflows/packages-macos.yml`), started by hand and once a week, not on every push, to limit paid macOS minutes. **It has not run yet:** the first manual run (2026-12-23) was cancelled by GitHub after 15 minutes in the queue ("The job was not acquired by Runner of type hosted", macOS runner capacity). So nothing has been tested on an Apple platform; read the result of the next weekly or manual run |
 | O-08 | **Decided 2026-12-23:** the readings in `TestVectors/crypto-v1.json` are confirmed; SECURITY §4.2 (`WrappedKey`) made exact and covered by a vector. The vectors show that implementations agree, not that the scheme is sound: that is the external review (OQ-23) |
 | O-09 | OQ-25, still the owner's actions: say whether a legal entity exists (if not: Individual account, decided 2026-12-23), choose the permanent bundle ID, declare EU trader status |
 
