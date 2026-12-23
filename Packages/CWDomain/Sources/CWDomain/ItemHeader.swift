@@ -27,12 +27,16 @@ public struct ItemHeader: Equatable, Sendable, Identifiable {
     /// Last 4 characters of the normalized primary number, when it has at least 8.
     public var numberSuffix: String?
     public var thumbnailAttachmentID: UUID?
+    /// When a coupon was marked as used; nil for an unused coupon and for
+    /// every other kind. Copied from the coupon details on every write so the
+    /// "used / unused" filter (FR-006) works without opening bodies.
+    public var usedAt: Date?
 
     public init(id: UUID, kind: ItemKind, organization: String, displayName: String? = nil, colorRGBA: UInt32? = nil,
                 categoryID: UUID? = nil, tagIDs: [UUID] = [], isFavorite: Bool = false, pinnedRank: UInt16? = nil,
                 customRank: String? = nil, expiresOn: LocalDate? = nil, createdAt: Date, updatedAt: Date,
                 lastUsedAt: Date? = nil, archivedAt: Date? = nil, deletedAt: Date? = nil,
-                numberSuffix: String? = nil, thumbnailAttachmentID: UUID? = nil) {
+                numberSuffix: String? = nil, thumbnailAttachmentID: UUID? = nil, usedAt: Date? = nil) {
         self.id = id
         self.kind = kind
         self.organization = organization
@@ -51,6 +55,13 @@ public struct ItemHeader: Equatable, Sendable, Identifiable {
         self.deletedAt = deletedAt
         self.numberSuffix = numberSuffix
         self.thumbnailAttachmentID = thumbnailAttachmentID
+        self.usedAt = usedAt
+    }
+
+    /// The "used" time a header carries for an item: only coupons have one.
+    public static func usedAt(of item: WalletItem) -> Date? {
+        if case .coupon(let details) = item.details { return details.usedAt }
+        return nil
     }
 
     /// The header of a whole item, with the suffix derived the same way the
@@ -62,7 +73,7 @@ public struct ItemHeader: Equatable, Sendable, Identifiable {
                   expiresOn: item.expiresOn, createdAt: item.createdAt, updatedAt: item.updatedAt,
                   lastUsedAt: item.lastUsedAt, archivedAt: item.archivedAt, deletedAt: item.deletedAt,
                   numberSuffix: Normalization.numberSuffix(of: item),
-                  thumbnailAttachmentID: item.thumbnailAttachmentID)
+                  thumbnailAttachmentID: item.thumbnailAttachmentID, usedAt: ItemHeader.usedAt(of: item))
     }
 }
 
@@ -74,6 +85,7 @@ public protocol ListableItem {
     var displayName: String? { get }
     var pinnedRank: UInt16? { get }
     var customRank: String? { get }
+    var expiresOn: LocalDate? { get }
     var createdAt: Date { get }
     var lastUsedAt: Date? { get }
     var archivedAt: Date? { get }

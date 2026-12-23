@@ -67,6 +67,7 @@ Field numbers (`#`) are the CBOR map keys; they are **never reused**. Removing a
 | 16 | `numberSuffix` | Text = 4 | yes | H | **S1 (deliberate)** | last 4 characters of the normalized primary number, only when that number has at least 8 characters; enables search without body decryption. Documented leakage into header |
 | 17 | `searchTokens` | — | — | — | — | **not stored**; computed in memory |
 | 18 | `thumbnailAttachmentID` | UUID | yes | H | S1 | |
+| 19 | `usedAt` | Instant | yes | H | S1 | **derived**, like #16: a copy of the coupon's `usedAt`, written on every save so the used/unused filter (FR-006) needs no body. Absent for other kinds. On a whole-item read the value in the coupon details wins |
 | 30 | `cardNumber` | Text ≤ 128 | yes | B | S2 | stored exactly as entered/decoded |
 | 31 | `barcodes` | [Barcode] ≤ 5 | no (may be empty) | B | S2 | exactly one `isPrimary` if non-empty |
 | 32 | `notes` | Text ≤ 4,000 | yes | B | S2 | |

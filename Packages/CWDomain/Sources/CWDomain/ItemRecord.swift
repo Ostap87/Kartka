@@ -81,6 +81,8 @@ public enum ItemRecordCodec {
         // #16 is derived from the number on every write; it is never read back into the item.
         header.put(16, Normalization.numberSuffix(of: item).map(CBORValue.text))
         header.put(18, item.thumbnailAttachmentID.map(uuidValue))
+        // #19 is derived from the coupon details on every write, like #16.
+        header.put(19, try ItemHeader.usedAt(of: item).map { try instant($0, .header, 19) })
 
         var body = Writer(part: .body)
         body.put(30, item.cardNumber.map(CBORValue.text))
@@ -254,13 +256,15 @@ public enum ItemRecordCodec {
         // header read alone has nothing else to go by, so it is kept there.
         let numberSuffix = try header.text(16)
         let thumbnailAttachmentID = try header.uuid(18)
+        // #19 is derived data too: a whole item reads the value from its details.
+        let usedAt = try header.instant(19)
 
         return ItemHeader(
             id: id, kind: kind, organization: organization, displayName: displayName, colorRGBA: colorRGBA,
             categoryID: categoryID, tagIDs: tagIDs, isFavorite: isFavorite, pinnedRank: pinnedRank,
             customRank: customRank, expiresOn: expiresOn, createdAt: createdAt, updatedAt: updatedAt,
             lastUsedAt: lastUsedAt, archivedAt: archivedAt, deletedAt: deletedAt,
-            numberSuffix: numberSuffix, thumbnailAttachmentID: thumbnailAttachmentID)
+            numberSuffix: numberSuffix, thumbnailAttachmentID: thumbnailAttachmentID, usedAt: usedAt)
     }
 
     private static func decodeBarcode(_ value: CBORValue) throws -> Barcode {

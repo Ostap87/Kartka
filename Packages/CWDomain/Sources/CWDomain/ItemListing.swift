@@ -24,6 +24,27 @@ public enum ItemSort: Sendable {
     case created
     /// The user's own order (`customRank`); items without a rank come last by name.
     case custom
+    /// Soonest expiration first; items that never expire come last by name (FR-005).
+    case expiration
+}
+
+/// What the home screen may narrow the list by (SPEC FR-006). Every set
+/// condition must hold; a nil condition is not applied.
+public struct ItemCriteria: Equatable, Sendable {
+    public var kinds: Set<ItemKind>?
+    public var categoryID: UUID?
+    /// true = only expired items; false = only items that are not expired.
+    public var expired: Bool?
+    /// true = only used coupons; false = only unused coupons. Either value
+    /// leaves out every item that is not a coupon.
+    public var used: Bool?
+
+    public init(kinds: Set<ItemKind>? = nil, categoryID: UUID? = nil, expired: Bool? = nil, used: Bool? = nil) {
+        self.kinds = kinds
+        self.categoryID = categoryID
+        self.expired = expired
+        self.used = used
+    }
 }
 
 public enum ItemListing {
@@ -38,6 +59,33 @@ public enum ItemListing {
             case .deleted: return item.deletedAt != nil
             }
         }
+    }
+
+    /// Headers that meet every set condition, in their original order.
+    public static func filter(_ headers: [ItemHeader], matching criteria: ItemCriteria, today: LocalDate) -> [ItemHeader] {
+        headers.filter { header in
+            if let kinds = criteria.kinds, !kinds.contains(header.kind) { return false }
+            if let categoryID = criteria.categoryID, header.categoryID != categoryID { return false }
+            if let expired = criteria.expired {
+                let isExpired = header.expiresOn.map { $0 < today } ?? false
+                if isExpired != expired { return false }
+            }
+            if let used = criteria.used {
+                guard header.kind == .coupon, (header.usedAt != nil) == used else { return false }
+            }
+            return true
+        }
+    }
+
+    /// The "Recent" section (FR-003): active items that were used, most
+    /// recently used first.
+    public static func recent<Item: ListableItem>(_ items: [Item], limit: Int = 6) -> [Item] {
+        let used = items.filter { $0.lastUsedAt != nil && $0.deletedAt == nil && $0.archivedAt == nil }
+        let ordered = used.sorted { a, b in
+            if a.lastUsedAt != b.lastUsedAt { return (a.lastUsedAt ?? .distantPast) > (b.lastUsedAt ?? .distantPast) }
+            return a.id.uuidString < b.id.uuidString
+        }
+        return Array(ordered.prefix(max(0, limit)))
     }
 
     /// True when one more item may be pinned. Deleted items do not count.
@@ -88,6 +136,13 @@ public enum ItemListing {
                 if a.item.createdAt != b.item.createdAt { return a.item.createdAt > b.item.createdAt }
             case .custom:
                 switch (a.item.customRank, b.item.customRank) {
+                case (let x?, let y?): if x != y { return x < y }
+                case (_?, nil): return true
+                case (nil, _?): return false
+                case (nil, nil): break
+                }
+            case .expiration:
+                switch (a.item.expiresOn, b.item.expiresOn) {
                 case (let x?, let y?): if x != y { return x < y }
                 case (_?, nil): return true
                 case (nil, _?): return false

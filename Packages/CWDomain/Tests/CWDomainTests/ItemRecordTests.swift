@@ -91,11 +91,11 @@ final class ItemRecordTests: XCTestCase {
     }
 
     func testUnknownFieldsArePreserved() throws {
-        // A newer version added header #19 and #99, body #38 and secrets #51.
+        // A newer version added header #98 and #99, body #38 and secrets #51.
         let item = fullGiftCard()
         let record = ItemRecord(
             item: item,
-            unknownHeader: [CBORPair(.unsigned(19), .unsigned(0xFF8800FF)), CBORPair(.unsigned(99), .text("future"))],
+            unknownHeader: [CBORPair(.unsigned(98), .unsigned(0xFF8800FF)), CBORPair(.unsigned(99), .text("future"))],
             unknownBody: [CBORPair(.unsigned(38), .array([]))],
             unknownSecrets: [CBORPair(.unsigned(51), .bytes(Data([1, 2])))])
         let encoded = try ItemRecordCodec.encode(record)

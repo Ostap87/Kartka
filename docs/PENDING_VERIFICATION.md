@@ -4,7 +4,7 @@ Everything that has been built or decided but **not yet verified**, grouped by w
 
 Last updated: 2026-12-23.
 
-> **CI is not running (2026-12-23).** GitHub refused the "Packages test" run for commit `cfdd92c` with: "The job was not started because recent account payments have failed or your spending limit needs to be increased." Only the account owner can fix this (GitHub → Settings → Billing & plans). Until a run succeeds, **the code-review fixes C-01…C-13 (commit `cfdd92c`) are not compiled and not tested**; the last verified commit is `852d9b7`.
+> **GitHub CI is not running (2026-12-23).** GitHub refused the "Packages test" run with: "The job was not started because recent account payments have failed or your spending limit needs to be increased." Only the account owner can fix this (GitHub → Settings → Billing & plans). **The packages were compiled and tested locally instead** (local run on the owner's PC, 2026-12-23: official Docker image `swift:6.4.2` (Linux x86_64), `swift test` in each package): CWBarcode 16, CWDomain 126, CWImportExport 54 tests, 0 failures, no compile errors. That run is not recorded on `ci-logs-packages` and did not include the zbar scan check, which only the workflow runs; the last zbar result (24 of 24) is from commit `852d9b7`, before `Code39.swift` was changed.
 
 ## 1. Needs a Mac with Xcode (or a paid developer account with TestFlight) and iPhones
 

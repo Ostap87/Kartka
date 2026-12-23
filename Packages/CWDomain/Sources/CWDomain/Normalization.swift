@@ -26,10 +26,37 @@ public enum Normalization {
         return normalized.count >= 8 ? String(normalized.suffix(4)) : nil
     }
 
-    /// Unicode NFKC, case-insensitive, surrounding whitespace removed and inner
-    /// whitespace runs collapsed to one space.
+    /// Apostrophe forms that people and keyboards use for the same sign
+    /// ("Комп'ютер", "Комп’ютер", "Компʼютер").
+    static let apostrophes: Set<Character> = ["\u{2019}", "\u{2018}", "\u{02BC}", "`"]
+
+    /// The comparison form of a name, used for search, sorting and duplicate
+    /// detection (SPEC FR-007): Unicode NFKC, case-insensitive, accents removed
+    /// from LATIN letters only, apostrophe forms unified, surrounding
+    /// whitespace removed and inner whitespace runs collapsed to one space.
     public static func organization(_ value: String) -> String {
-        let folded = value.precomposedStringWithCompatibilityMapping.lowercased()
-        return folded.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
+        let folded = foldLatinDiacritics(value.precomposedStringWithCompatibilityMapping.lowercased())
+        let unified = String(folded.map { apostrophes.contains($0) ? "'" : $0 })
+        return unified.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
+    }
+
+    /// Removes combining marks that follow a basic Latin letter ("é" → "e").
+    ///
+    /// Marks on any other letter are kept. This matters for Ukrainian: Unicode
+    /// describes "й" as "и" plus a breve and "ї" as "і" plus a diaeresis, so a
+    /// general accent-removing fold would make them equal to "и" and "і",
+    /// which are different letters.
+    static func foldLatinDiacritics(_ value: String) -> String {
+        var scalars = String.UnicodeScalarView()
+        var baseIsLatin = false
+        for scalar in value.decomposedStringWithCanonicalMapping.unicodeScalars {
+            if scalar.properties.generalCategory == .nonspacingMark {
+                if baseIsLatin { continue }
+            } else {
+                baseIsLatin = (scalar.value >= 0x61 && scalar.value <= 0x7A) || (scalar.value >= 0x41 && scalar.value <= 0x5A)
+            }
+            scalars.append(scalar)
+        }
+        return String(scalars).precomposedStringWithCanonicalMapping
     }
 }
