@@ -345,3 +345,52 @@ final class CodabarTests: XCTestCase {
         XCTAssertNoThrow(try Codabar.encode("AB"))
     }
 }
+
+final class Code39ExtendedTests: XCTestCase {
+    func testPairs() throws {
+        // Spot values from the ISO/IEC 16388 Full ASCII table.
+        XCTAssertEqual(try Code39.fullASCIIExpansion("a"), "+A")
+        XCTAssertEqual(try Code39.fullASCIIExpansion("z"), "+Z")
+        XCTAssertEqual(try Code39.fullASCIIExpansion("\u{00}"), "%U")
+        XCTAssertEqual(try Code39.fullASCIIExpansion("\u{01}\u{1A}"), "$A$Z")
+        XCTAssertEqual(try Code39.fullASCIIExpansion("\u{1B}\u{1F}"), "%A%E")
+        XCTAssertEqual(try Code39.fullASCIIExpansion("!,"), "/A/L")
+        XCTAssertEqual(try Code39.fullASCIIExpansion("/:"), "/O/Z")
+        XCTAssertEqual(try Code39.fullASCIIExpansion(";?@"), "%F%J%V")
+        XCTAssertEqual(try Code39.fullASCIIExpansion("[_`"), "%K%O%W")
+        XCTAssertEqual(try Code39.fullASCIIExpansion("{~\u{7F}"), "%P%S%T")
+        XCTAssertEqual(try Code39.fullASCIIExpansion("$%+"), "/D/E/K")           // literal $ % + need pairs
+        XCTAssertEqual(try Code39.fullASCIIExpansion("AB-12. Z"), "AB-12. Z")   // plain Code 39 is unchanged
+        XCTAssertEqual(try Code39.fullASCIIExpansion("Card-0012"), "C+A+R+D-0012")
+    }
+
+    func testEveryCharacterHasItsOwnDrawablePair() throws {
+        var seen = Set<String>()
+        for code in UInt8(0)...127 {
+            let pair = Code39.fullASCIIPair(for: code)
+            XCTAssertTrue(seen.insert(pair).inserted, "pair \(pair) is used twice")
+            XCTAssertTrue(Code39.canEncode(pair), "\(code)")
+            XCTAssertTrue(pair.count == 1 || "$%/+".contains(pair.first!), "\(code)")
+            // A one-character pair is the character itself and is never one of $ % / +.
+            if pair.count == 1 { XCTAssertEqual(pair.unicodeScalars.first?.value, UInt32(code)) }
+        }
+        XCTAssertEqual(try Code39.encodeFullASCII("a").modules, try Code39.encode("+A").modules)
+    }
+
+    func testFullASCIIRejections() {
+        XCTAssertThrowsError(try Code39.encodeFullASCII(""))
+        XCTAssertThrowsError(try Code39.encodeFullASCII("é")) { XCTAssertEqual($0 as? BarcodeError, .invalidCharacter("é")) }
+    }
+
+    func testMod43() throws {
+        // C=12 O=24 D=13 E=14 3=3 9=9 → 75; 75 mod 43 = 32 → "W".
+        XCTAssertEqual(try Code39.mod43CheckCharacter(forBody: "CODE39"), "W")
+        // 1+2+3+4+5 = 15 → "F".
+        XCTAssertEqual(try Code39.mod43CheckCharacter(forBody: "12345"), "F")
+        XCTAssertEqual(try Code39.mod43CheckCharacter(forBody: "0"), "0")
+        XCTAssertEqual(Code39.alphabet.count, 43)
+        XCTAssertEqual(Set(Code39.alphabet), Set(Code39.patterns.keys))
+        XCTAssertThrowsError(try Code39.mod43CheckCharacter(forBody: "abc"))
+        XCTAssertThrowsError(try Code39.mod43CheckCharacter(forBody: ""))
+    }
+}

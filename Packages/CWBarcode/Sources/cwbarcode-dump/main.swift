@@ -16,6 +16,8 @@ struct Sample {
     /// Exactly what `zbarimg -q` must print for this image.
     let expected: String
     let pattern: LinearPattern
+    /// What ZXingReader must report, when it differs from the usual rule.
+    var zxing: String? = nil
 }
 
 func pbm(_ pattern: LinearPattern, scale: Int = 3, height: Int = 90) -> String {
@@ -90,6 +92,21 @@ func samples() throws -> [Sample] {
     for (index, value) in code39.enumerated() {
         out.append(Sample(file: "code39-\(index).pbm", expected: "CODE-39:\(value)", pattern: try Code39.encode(value)))
     }
+    // Code 39 Full ASCII: every ASCII character except NUL, tab, LF and CR,
+    // which the line-based manifest and the shell comparison cannot carry
+    // (their pairs are covered by the unit tests). zbar reports the plain
+    // Code 39 text that was drawn; ZXing reads the pairs back as characters.
+    let full = (1...127).filter { ![9, 10, 13].contains($0) }.map { UInt8($0) }
+    var block = 0
+    for start in stride(from: 0, to: full.count, by: 16) {
+        let value = String(String.UnicodeScalarView(full[start..<min(start + 16, full.count)].map { Unicode.Scalar($0) }))
+        out.append(Sample(file: "code39full-\(block).pbm", expected: "CODE-39:\(try Code39.fullASCIIExpansion(value))",
+                          pattern: try Code39.encodeFullASCII(value), zxing: "Code39:\(value)"))
+        block += 1
+    }
+    // Mod 43: the check character is part of the value. "CODE39" + "W" is the
+    // example worked by hand in the unit tests.
+    out.append(Sample(file: "code39mod43.pbm", expected: "CODE-39:CODE39W", pattern: try Code39.encode("CODE39W")))
     // ITF: all ten digits in both the bar and the space position.
     for value in ["10012345678902", "01234567899876543210", "0000000000", "9988776655"] {
         out.append(Sample(file: "itf-\(value).pbm", expected: "I2/5:\(value)", pattern: try ITF.encode(value)))
@@ -150,7 +167,7 @@ do {
     for sample in try samples() {
         try pbm(sample.pattern).write(to: directory.appendingPathComponent(sample.file), atomically: true, encoding: .ascii)
         let zbar = sample.file.hasPrefix("upce-1") ? "skip" : "zbar"
-        manifest += "\(sample.file)\t\(sample.expected)\t\(zxingExpectation(sample.expected))\t\(zbar)\n"
+        manifest += "\(sample.file)\t\(sample.expected)\t\(sample.zxing ?? zxingExpectation(sample.expected))\t\(zbar)\n"
     }
     try manifest.write(to: directory.appendingPathComponent("manifest.tsv"), atomically: true, encoding: .utf8)
     print("wrote \(try samples().count) samples to \(directory.path)")
