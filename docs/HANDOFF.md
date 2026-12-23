@@ -356,17 +356,10 @@ Small and optional; pure logic only, tested in Linux CI:
 
 | # | Decision |
 |---|---|
-| O-01 | Accept residual risk RR-10 (a shown contact QR can be photographed) |
-| O-02 | Acceptance review of spike revision 3.2 |
-| O-03 | P1 questions for Stage 1: OQ-06, OQ-19, OQ-20 (and OQ-09, OQ-13, OQ-15, OQ-16, OQ-22, OQ-24). OQ-21 decided 2026-12-23 (ADR-009) |
-| O-04 | Keep the pure-Swift DEFLATE decoder, or use Apple `Compression` on device and keep the Swift one for tests |
-| O-05 | Receipt archive (OQ-30, Stage 2 decided): own section or mixed with cards, receipt QR handling, residual risk RR-11 |
-| O-06 | One `records` table and attachments not tied to `items` (REVIEW A-03), before `CWPersistence` |
-| O-07 | macOS CI job for the packages (paid minutes) |
-| O-08 | Confirm the readings of SECURITY.md listed in `TestVectors/crypto-v1.json` |
-| — | (done 2026-12-23) GitHub Actions restored |
-| OQ-25 | Organization or Individual developer account; bundle ID; EU trader status |
-| OQ-22 | License (until chosen, all rights reserved) |
+| O-01, O-03…O-08 | **All decided 2026-12-23** — see PENDING_VERIFICATION §4 and OPEN_QUESTIONS. In short: RR-10 and RR-11 accepted; no strict biometrics, no wipe, wallet included in device backups, no logos, no widgets in 1.0; pure-Swift DEFLATE kept; receipts in their own section; one `records` table; macOS CI job by hand and weekly; crypto vector readings confirmed |
+| O-02 | Acceptance review of spike revision 3.2: together with the first device run, as one new revision that also adds the V-18 case |
+| OQ-25 (O-09) | Decided 2026-12-23: Individual account if no legal entity exists. Still needed from the owner: whether an entity exists, the bundle ID, EU trader status; then joining the Apple Developer Program, which unblocks every device check |
+| OQ-22 | Decided 2026-12-23: closed until 1.0, then MPL-2.0 after the external security review |
 
 ### 10.3 When a Mac or a Developer account is available (in this order)
 

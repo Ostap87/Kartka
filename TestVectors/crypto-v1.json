@@ -4,7 +4,7 @@
   "specification": "docs/SECURITY.md §3.1, §4.1, §4.3, §5.3, §6.2, §7.1",
   "generator": "TestVectors/generate-crypto-v1.js (Node.js built-in crypto / OpenSSL)",
   "warning": "Every key, nonce and phrase in this file is a fixed public test value. Never use any of them for real data.",
-  "status": "Produced by an implementation that is independent of the Swift code. NOT yet compared with any Swift implementation, and not reviewed by a cryptographer.",
+  "status": "Produced by an implementation that is independent of the Swift code. NOT yet compared with any Swift implementation, and not reviewed by a cryptographer. The readings under \"interpretations\" were confirmed by the owner on 2026-12-23.",
   "wordlistSHA256": "2f5eed53a4727b4bf8880d8f3f199efc90e58503646d9ff8eff3a2ed3b24dbda",
   "selfTests": [
     {
@@ -52,7 +52,7 @@
     "CWS1 attachment context used here: \"cw/v1/att\" ‖ walletID ‖ attachmentID. SECURITY.md names the attachment METADATA context (\"cw/v1/att-meta\") but not this one: it must be fixed in the specification before implementation.",
     "CWS1 test vectors use segment_size = 16 so that short inputs span several segments; the product value is 64 KiB.",
     "Backup header field 9 is a map with text keys; canonical order is by encoded key bytes: \"kdf\", \"info\", \"salt\".",
-    "The WrappedKey CBOR structure of §4.2 is NOT covered: the keys of its kdf_params map are not specified precisely enough. Only its envelope (field 8) is covered, under \"wrappedDEK\"."
+    "WrappedKey (§4.2) of a wrapped DEK: kdf_id \"none\" and no field 4; the map has keys 1, 2, 3, 5, 6, 7, 8. Other kdf_id values are not covered."
   ],
   "recovery": {
     "walletID": "a0a1a2a3a4a5a6a7a8a9aaabacadaeaf",
@@ -319,7 +319,8 @@
         "envelope": "4357450101c7e1d0303dcbcc14bd4ea5a5352c3027909192939495969798999a9bc325f75defb6db01f185965ba82af1bc356007fb347a2e2b11c0f246be3d31eeabe855986d55f16b77cc4295e5741ffa",
         "mustFail": true
       }
-    ]
+    ],
+    "wrappedKeyCBOR": "a7010102674132353647434d03646e6f6e650550d0d1d2d3d4d5d6d7d8d9dadbdcdddedf060207010858514357450101c7e1d0303dcbcc14bd4ea5a5352c3027909192939495969798999a9bc325f75defb6db01f185965ba82af1bc356007fb347a2e2b11c0f246be3d31eeabe855986d55f16b77cc4295e5741ffa"
   },
   "cws1": {
     "seal": [

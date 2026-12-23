@@ -1,0 +1,59 @@
+# Unit tests of the pure-Swift product packages on an Apple platform.
+#
+# The Linux workflow (packages-test.yml) runs on every push. This one exists
+# because Foundation on Linux is a different implementation from Foundation on
+# Apple platforms (Decimal, dates, string comparison), and the app will ship
+# on the Apple one.
+#
+# macOS minutes cost much more than Linux minutes on a private repository, so
+# this job does NOT run on push: it is started by hand, and once a week.
+# (Owner decision O-07, 2026-12-23.)
+
+name: Packages test (macOS)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 5 * * 1'   # Mondays 05:00 UTC
+
+permissions:
+  contents: read
+
+concurrency:
+  group: packages-macos
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Environment
+        run: |
+          sw_vers
+          xcodebuild -version
+          swift --version
+          echo "commit=$GITHUB_SHA"
+
+      - name: Test CWBarcode
+        if: always()
+        run: |
+          set -o pipefail
+          cd Packages/CWBarcode
+          swift test 2>&1 | tail -n 60
+
+      - name: Test CWDomain
+        if: always()
+        run: |
+          set -o pipefail
+          cd Packages/CWDomain
+          swift test 2>&1 | tail -n 60
+
+      - name: Test CWImportExport
+        if: always()
+        run: |
+          set -o pipefail
+          cd Packages/CWImportExport
+          swift test 2>&1 | tail -n 60

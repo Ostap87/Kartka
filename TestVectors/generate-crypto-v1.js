@@ -351,6 +351,16 @@ function build() {
     wrk: hex(wrk), walletID: hex(walletID), kekDek: hex(keys.kekDek), rootID: hex(keys.rootID), rootGeneration: generation,
     dek: hex(dek), dekKeyID: hex(dekID), purpose: purposeItems, keyVersion, nonce: hex(wrapNonce),
     context: hex(wrapContext), envelope: hex(wrapped), failures: wrapFailures,
+    // SECURITY §4.2: kdf_id "none", so field 4 is absent.
+    wrappedKeyCBOR: hex(cbor.map([
+      [cbor.uint(1), cbor.uint(1)],
+      [cbor.uint(2), cbor.text('A256GCM')],
+      [cbor.uint(3), cbor.text('none')],
+      [cbor.uint(5), cbor.bytes(dekID)],
+      [cbor.uint(6), cbor.uint(purposeItems)],
+      [cbor.uint(7), cbor.uint(keyVersion)],
+      [cbor.uint(8), cbor.bytes(wrapped)],
+    ])),
   };
 
   // --- CWS1 (SECURITY §4.3) ---
@@ -435,7 +445,7 @@ function build() {
     specification: 'docs/SECURITY.md §3.1, §4.1, §4.3, §5.3, §6.2, §7.1',
     generator: 'TestVectors/generate-crypto-v1.js (Node.js built-in crypto / OpenSSL)',
     warning: 'Every key, nonce and phrase in this file is a fixed public test value. Never use any of them for real data.',
-    status: 'Produced by an implementation that is independent of the Swift code. NOT yet compared with any Swift implementation, and not reviewed by a cryptographer.',
+    status: 'Produced by an implementation that is independent of the Swift code. NOT yet compared with any Swift implementation, and not reviewed by a cryptographer. The readings under "interpretations" were confirmed by the owner on 2026-12-23.',
     wordlistSHA256: crypto.createHash('sha256').update(wordlistBytes).digest('hex'),
     selfTests: selfTestResults,
     interpretations: [
@@ -447,7 +457,7 @@ function build() {
       'CWS1 attachment context used here: "cw/v1/att" ‖ walletID ‖ attachmentID. SECURITY.md names the attachment METADATA context ("cw/v1/att-meta") but not this one: it must be fixed in the specification before implementation.',
       'CWS1 test vectors use segment_size = 16 so that short inputs span several segments; the product value is 64 KiB.',
       'Backup header field 9 is a map with text keys; canonical order is by encoded key bytes: "kdf", "info", "salt".',
-      'The WrappedKey CBOR structure of §4.2 is NOT covered: the keys of its kdf_params map are not specified precisely enough. Only its envelope (field 8) is covered, under "wrappedDEK".',
+      'WrappedKey (§4.2) of a wrapped DEK: kdf_id "none" and no field 4; the map has keys 1, 2, 3, 5, 6, 7, 8. Other kdf_id values are not covered.',
     ],
     recovery, cwe1: { seal: cwe1, failures: cwe1Failures }, wrappedDEK, cws1: { seal: cws1, failures: cws1Failures }, backupHeader,
   };

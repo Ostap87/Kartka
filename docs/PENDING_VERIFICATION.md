@@ -62,14 +62,15 @@ Available now: one iPhone 13 Pro Max (personal device). With it and a Mac or Tes
 
 | # | Decision |
 |---|---|
-| O-01 | Accept residual risk RR-10 (a displayed contact QR can be photographed) |
-| O-02 | Acceptance review of spike revision 3.2 (revision 3.1 was the last one formally accepted) |
-| O-03 | P1 open questions for Stage 1 in `docs/OPEN_QUESTIONS.md` (for example OQ-06, OQ-19, OQ-20). OQ-21 was decided on 2026-12-23 |
-| O-04 | DEFLATE for `.pkpass` is decoded by in-house pure-Swift code (`Inflate.swift`, about 200 lines, compared with zlib output in CI). ADR-007 named the reader as in-house and noted that Apple `Compression` can decode raw DEFLATE. Decide: keep the pure-Swift decoder (runs in Linux CI, one code path), or switch to `Compression` on device and keep the Swift decoder for tests only |
-| O-05 | Receipt archive (OQ-30; stage decided: Stage 2): own section or mixed with cards, handling of the receipt QR code, residual risk RR-11 |
-| O-06 | Database layout before `CWPersistence` is written: one `records` table for items, receipts and contact cards, and attachments that are not tied to `items` by a foreign key (REVIEW A-03) |
-| O-07 | Add a macOS job that runs the package tests on an Apple platform (REVIEW A-09). It uses paid macOS minutes on a private repository |
-| O-08 | Confirm or correct the readings of SECURITY.md listed under `interpretations` in `TestVectors/crypto-v1.json` |
+| O-01 | **Decided 2026-12-23:** residual risk RR-10 accepted |
+| O-02 | Acceptance review of spike revision 3.2. **Decided 2026-12-23:** it is done together with the first device run, as one new revision that also adds the case for the device-lock-only mode (V-18). Still open until then |
+| O-03 | **Decided 2026-12-23:** OQ-06 include in device backups; OQ-09 no logos; OQ-13 no widgets or Watch in 1.0; OQ-19 no strict biometrics; OQ-20 no wipe; OQ-21 opt-in lock mode (ADR-009); OQ-22 closed until 1.0, then MPL-2.0 after the external review |
+| O-04 | **Decided 2026-12-23:** keep the pure-Swift DEFLATE decoder as the only code path (it is what CI tests); Apple `Compression` is not used |
+| O-05 | **Decided 2026-12-23:** receipts in their own section; receipt QR stored as text and opened on request; RR-11 accepted |
+| O-06 | **Decided 2026-12-23:** one `records` table with `record_type`; attachments belong to any record (DATA_MODEL §8) |
+| O-07 | **Decided 2026-12-23:** macOS job added (`.github/workflows/packages-macos.yml`), started by hand and once a week, not on every push, to limit paid macOS minutes |
+| O-08 | **Decided 2026-12-23:** the readings in `TestVectors/crypto-v1.json` are confirmed; SECURITY §4.2 (`WrappedKey`) made exact and covered by a vector. The vectors show that implementations agree, not that the scheme is sound: that is the external review (OQ-23) |
+| O-09 | OQ-25, still the owner's actions: say whether a legal entity exists (if not: Individual account, decided 2026-12-23), choose the permanent bundle ID, declare EU trader status |
 
 ## 5. Verified so far (with evidence)
 

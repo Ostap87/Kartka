@@ -248,26 +248,31 @@ CREATE TABLE key_registry (
   wrapped_key BLOB NOT NULL              -- WrappedKey CBOR (SECURITY §4.2)
 ) WITHOUT ROWID;
 
-CREATE TABLE items (
-  item_id     BLOB PRIMARY KEY CHECK (length(item_id) = 16),
+-- One table for every encrypted user record (owner decision O-06, 2026-12-23).
+-- Before this decision the table was "items" and attachments pointed at it.
+CREATE TABLE records (
+  record_id   BLOB PRIMARY KEY CHECK (length(record_id) = 16),
+  record_type INTEGER NOT NULL,          -- 1 wallet item, 2 receipt, 3 contact card. Reveals the type and the
+                                         -- count per type: S0, accepted (as for aux_records)
   schema_v    INTEGER NOT NULL,
   key_id      BLOB NOT NULL REFERENCES key_registry(key_id),
   rev         INTEGER NOT NULL,          -- local monotonic revision
-  header_ct   BLOB NOT NULL,
+  header_ct   BLOB NOT NULL,             -- what lists and search need
   body_ct     BLOB NOT NULL,
   secrets_ct  BLOB,                      -- NULL when no secrets
   quarantined INTEGER NOT NULL DEFAULT 0 -- set when AEAD open fails
 ) WITHOUT ROWID;
-CREATE INDEX items_rev ON items(rev);
+CREATE INDEX records_rev ON records(rev);
+CREATE INDEX records_type ON records(record_type);
 
 CREATE TABLE attachments (
   attachment_id BLOB PRIMARY KEY CHECK (length(attachment_id) = 16),
-  item_id       BLOB NOT NULL REFERENCES items(item_id) ON DELETE CASCADE,
+  owner_id      BLOB NOT NULL REFERENCES records(record_id) ON DELETE CASCADE,  -- any record type
   key_id        BLOB NOT NULL REFERENCES key_registry(key_id),
   byte_len      INTEGER NOT NULL,        -- ciphertext length (bucketed)
   metadata_ct   BLOB NOT NULL
 ) WITHOUT ROWID;
-CREATE INDEX attachments_item ON attachments(item_id);
+CREATE INDEX attachments_owner ON attachments(owner_id);
 
 CREATE TABLE aux_records (                -- categories, tags, settings, device info, backup log
   record_id  BLOB PRIMARY KEY CHECK (length(record_id) = 16),
@@ -284,6 +289,8 @@ CREATE TABLE aux_records (                -- categories, tags, settings, device 
 ```
 
 No column contains S1–S3 plaintext. `rev` is local and never exported.
+
+`record_type` is not trusted: each type is sealed under its own context label (SECURITY §4.1), so a row whose type column was changed fails authentication instead of being read as another type. Where another document still says "the `items` table", it means `records` with `record_type = 1`; this section wins.
 
 ## 9. Import / export formats
 

@@ -106,6 +106,7 @@ offset size  field
 | Object | context (binary concatenation) |
 |---|---|
 | Item part | `"cw/v1/item"` ‖ walletID(16) ‖ itemID(16) ‖ part(1: 0x01 header, 0x02 body, 0x03 secrets) ‖ schema_v(u16 BE) |
+| Receipt part, contact card part (added 2026-12-23 with the single `records` table, DATA_MODEL §8) | `"cw/v1/receipt"` or `"cw/v1/contact"` ‖ walletID(16) ‖ recordID(16) ‖ part(1) ‖ schema_v(u16 BE) — same layout as an item part, different label |
 | Category / tag | `"cw/v1/cat"` or `"cw/v1/tag"` ‖ walletID ‖ id ‖ schema_v |
 | Wrapped DEK (sealed with `KEK_dek`) | `"cw/v1/dek"` ‖ walletID ‖ key_id(of wrapped DEK) ‖ purpose(1) ‖ key_version(u32 BE) ‖ root_id(16) ‖ root_generation(u32 BE) |
 | Attachment metadata | `"cw/v1/att-meta"` ‖ walletID ‖ attachmentID |
@@ -121,13 +122,27 @@ Effect: moving a ciphertext to another row, item, part, wallet, or presenting it
 { 1: 1,                       ; struct version
   2: "A256GCM",               ; wrap alg
   3: kdf_id,                  ; "none" | "hkdf-sha256" | "pbkdf2-sha256"
-  4: kdf_params,              ; {salt: bstr, iter?: uint, info: tstr}
+  4: kdf_params,              ; map with unsigned keys, see below; absent when kdf_id is "none"
   5: wrapped_key_id (bstr16),
   6: key_purpose (uint),      ; 2 items, 3 attachments, 4 aux, 5 export, 16 group(F); value 1 is reserved (the root is never stored as a WrappedKey, §6.2)
   7: key_version (uint),
   8: envelope (bstr)          ; CWE1 envelope of the 32 raw key bytes
 }
 ```
+
+Made exact on 2026-12-23 (owner decision O-08); before that the keys of `kdf_params` were not defined.
+
+- `kdf_params` is a canonical CBOR map with **unsigned integer keys**, like every other structure here: `1` salt (bstr), `2` iterations (uint), `3` info (tstr).
+- Which keys are present depends on `kdf_id`:
+
+| `kdf_id` | Field 4 | Used for |
+|---|---|---|
+| `"none"` | **absent** (not an empty map) | Wrapped DEKs: the wrapping key `KEK_dek` is derived as §6.2 says, nothing is stored about it |
+| `"hkdf-sha256"` | `{1: salt, 3: info}` | Reserved; not written by 1.0 |
+| `"pbkdf2-sha256"` | `{1: salt (16 bytes), 2: iterations}` | Password-protected export (deferred to R3, SPEC FR-096) |
+
+- All eight fields other than 4 are required. A reader rejects: a `struct version` other than 1, an unknown `alg` or `kdf_id`, a key that is not listed, a missing required field, a field 4 that does not match the table, a `wrapped_key_id` that is not 16 bytes, and non-canonical encoding. Unlike item records, unknown fields are **not** preserved here: a key structure the app does not fully understand must not be used.
+- `TestVectors/crypto-v1.json` has the encoded structure of a wrapped DEK under `wrappedDEK.wrappedKeyCBOR`.
 
 ### 4.3 Streaming envelope `CWS1` (attachments, backups, exports)
 
@@ -152,7 +167,7 @@ K_f = HKDF-SHA256(ikm = DEK or backup key, salt = salt, info = "cw/v1/file-key")
 
 ### 4.5 Test vectors
 
-**Status 2026-12-23:** `TestVectors/crypto-v1.json` exists. It is written by `TestVectors/generate-crypto-v1.js`, an implementation of §3.1, §4.1, §4.3, §5.3, §6.2 and §7.1 in Node.js built-in `crypto`, independent of any Swift code (owner authorization of 2026-12-23). The generator first checks itself against RFC 5869 A.1, GCM test case 14, RFC 4231 case 2 and three BIP-39 reference vectors, and refuses to write if one fails. The file lists the reading of the specification it had to choose where the text was not exact (`interpretations`); those must be confirmed or corrected before `CWCrypto` is written. Not covered: the `WrappedKey` CBOR structure of §4.2 (its `kdf_params` keys are not specified precisely enough) and the full backup payload. No Swift code has been compared with the file yet.
+**Status 2026-12-23:** `TestVectors/crypto-v1.json` exists. It is written by `TestVectors/generate-crypto-v1.js`, an implementation of §3.1, §4.1, §4.3, §5.3, §6.2 and §7.1 in Node.js built-in `crypto`, independent of any Swift code (owner authorization of 2026-12-23). The generator first checks itself against RFC 5869 A.1, GCM test case 14, RFC 4231 case 2 and three BIP-39 reference vectors, and refuses to write if one fails. The file lists the reading of the specification it had to choose where the text was not exact (`interpretations`); those must be confirmed or corrected before `CWCrypto` is written. Not covered: the full backup payload. On 2026-12-23 the owner confirmed the readings listed in the file (padding always adds `0x80`; the attachment content context) and §4.2 was made exact, so the `WrappedKey` structure is covered too. No Swift code has been compared with the file yet.
 
 Stage 1 delivers `TestVectors/crypto-v1.json`: for each format (CWE1, CWS1, wrapped DEK under `KEK_dek`, recovery: WRK ↔ 24 words → `root_id`, `KEK_dek`, backup header + MAC, wrong-phrase and wrong-generation cases), inputs (keys, nonces via injected RNG, plaintext, context) and expected bytes. The Swift test suite and (Stage 6) the TypeScript suite must both pass the same file. Plus RFC 5869 HKDF vectors, NIST GCM vectors (CAVP), and BIP-39 reference vectors (entropy ↔ mnemonic only).
 
