@@ -16,6 +16,12 @@ public struct ReceiptDateCandidate: Equatable, Sendable {
     public var isAmbiguous: Bool
     /// Index of the text line the date was found on.
     public var line: Int
+
+    public init(date: LocalDate, isAmbiguous: Bool, line: Int) {
+        self.date = date
+        self.isAmbiguous = isAmbiguous
+        self.line = line
+    }
 }
 
 public struct ReceiptAmountCandidate: Equatable, Sendable {
@@ -23,6 +29,12 @@ public struct ReceiptAmountCandidate: Equatable, Sendable {
     /// 2 for an "amount due" line, 1 for a "total" line.
     public var rank: Int
     public var line: Int
+
+    public init(amount: Decimal, rank: Int, line: Int) {
+        self.amount = amount
+        self.rank = rank
+        self.line = line
+    }
 }
 
 public struct ReceiptSuggestion: Equatable, Sendable {
@@ -30,6 +42,13 @@ public struct ReceiptSuggestion: Equatable, Sendable {
     public var dateIsAmbiguous: Bool
     public var total: Decimal?
     public var currency: String?
+
+    public init(purchasedOn: LocalDate? = nil, dateIsAmbiguous: Bool, total: Decimal? = nil, currency: String? = nil) {
+        self.purchasedOn = purchasedOn
+        self.dateIsAmbiguous = dateIsAmbiguous
+        self.total = total
+        self.currency = currency
+    }
 }
 
 public enum ReceiptTextScanner {
@@ -148,7 +167,8 @@ public enum ReceiptTextScanner {
             let separatorCount = last.filter { !$0.isASCIIDigit }.count
             if leadingDigits == 3, separatorCount <= 1 {
                 var multiplier = Decimal(1000)
-                for group in chunks.dropLast().reversed() {
+                // At most four leading groups (up to 10^15): more is not a price.
+                for group in chunks.dropLast().reversed().prefix(4) {
                     guard (1...3).contains(group.count), group.allSatisfy({ $0.isASCIIDigit }),
                           let number = Int(group) else { break }
                     value += Decimal(number) * multiplier
@@ -232,5 +252,10 @@ public enum ReceiptTextScanner {
 }
 
 private extension Character {
-    var isASCIIDigit: Bool { ("0"..."9").contains(self) }
+    /// Exactly one ASCII digit. A range test on `Character` would also accept
+    /// a digit followed by a combining mark.
+    var isASCIIDigit: Bool {
+        guard let value = asciiValue else { return false }
+        return value >= 48 && value <= 57
+    }
 }

@@ -88,12 +88,16 @@ public enum VCard {
                 let organization = splitUnescaped(value, separator: ";").map(unescape).first ?? ""
                 card.organization = organization.isEmpty ? nil : organization
             case "TEL":
-                if !value.isEmpty { card.phones.append(value) }
+                let phone = unescapeSeparators(value)
+                if !phone.isEmpty { card.phones.append(phone) }
             case "EMAIL":
-                if !value.isEmpty { card.emails.append(value) }
+                let email = unescapeSeparators(value)
+                if !email.isEmpty { card.emails.append(email) }
             case "URL":
-                if !value.isEmpty { plainURLs.append(value) }
+                let link = unescapeSeparators(value)
+                if !link.isEmpty { plainURLs.append(link) }
             case "X-SOCIALPROFILE":
+                let value = unescapeSeparators(value)
                 guard !value.isEmpty else { break }
                 card.socialProfiles.append(SocialProfile(service: serviceName(from: parts), url: value))
                 socialURLs.insert(value)
@@ -129,7 +133,11 @@ public enum VCard {
             case ";": out += "\\;"
             case ",": out += "\\,"
             case "\n", "\r\n", "\r": out += "\\n"
-            default: out.append(character)
+            // Other Unicode line breaks (U+2028, U+0085 …) are written as a line
+            // break too: some readers end a line at them, which would let text
+            // after one be read as a new property.
+            default:
+                if character.isNewline { out += "\\n" } else { out.append(character) }
             }
         }
         return out
@@ -152,6 +160,27 @@ public enum VCard {
             }
         }
         if escaped { out.append("\\") }
+        return out
+    }
+
+    /// Phone, email and link values: some writers escape `:`, `,` and `;`
+    /// with a backslash ("http\\://…"). Only those three escapes are undone;
+    /// every other character, including any other backslash, is kept.
+    static func unescapeSeparators(_ value: String) -> String {
+        var out = ""
+        var pending = false
+        for character in value {
+            if pending {
+                if character != ":" && character != "," && character != ";" { out.append("\\") }
+                pending = false
+                if character == "\\" { pending = true } else { out.append(character) }
+            } else if character == "\\" {
+                pending = true
+            } else {
+                out.append(character)
+            }
+        }
+        if pending { out.append("\\") }
         return out
     }
 
@@ -193,7 +222,9 @@ public enum VCard {
     /// Splits into lines and joins continuation lines (a line that starts with space or tab).
     static func unfold(_ text: String) -> [String] {
         var lines: [String] = []
-        for raw in text.split(whereSeparator: { $0.isNewline }) {
+        // A vCard line ends with CR, LF or CRLF only. Other Unicode line breaks
+        // are ordinary text inside a value and must not start a new property.
+        for raw in text.split(whereSeparator: { $0 == "\n" || $0 == "\r" || $0 == "\r\n" }) {
             if let first = raw.first, first == " " || first == "\t", !lines.isEmpty {
                 lines[lines.count - 1] += raw.dropFirst()
             } else {

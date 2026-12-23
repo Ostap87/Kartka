@@ -1,5 +1,9 @@
 // Kartka — CWDomain. Which items are shown, in what order, and search.
-// Pure functions over decrypted items; no storage and no UI.
+// Pure functions; no storage and no UI.
+//
+// Filtering and sorting work on anything listable: whole items or headers.
+// The app lists and searches headers only (ARCHITECTURE §5.3), so bodies and
+// secrets stay closed until an item is opened.
 
 import Foundation
 
@@ -23,7 +27,10 @@ public enum ItemSort: Sendable {
 }
 
 public enum ItemListing {
-    public static func filter(_ items: [WalletItem], _ filter: ItemFilter) -> [WalletItem] {
+    /// At most this many items may be pinned (SPEC FR-002).
+    public static let maximumPinned = 8
+
+    public static func filter<Item: ListableItem>(_ items: [Item], _ filter: ItemFilter) -> [Item] {
         items.filter { item in
             switch filter {
             case .active: return item.deletedAt == nil && item.archivedAt == nil
@@ -33,11 +40,35 @@ public enum ItemListing {
         }
     }
 
+    /// True when one more item may be pinned. Deleted items do not count.
+    public static func canPinAnother<Item: ListableItem>(in items: [Item]) -> Bool {
+        items.filter { $0.pinnedRank != nil && $0.deletedAt == nil }.count < maximumPinned
+    }
+
     /// Pinned items always come first, in pin order. The rest follow in the
     /// chosen order. The result is fully deterministic: ties end on the item ID.
-    public static func sorted(_ items: [WalletItem], by sort: ItemSort) -> [WalletItem] {
-        items.sorted { a, b in
-            switch (a.pinnedRank, b.pinnedRank) {
+    ///
+    /// - Parameter compareNames: how two names are ordered. The app passes a
+    ///   comparison for the user's language (so that Ukrainian і, ї, є, ґ sort
+    ///   where a reader expects them). Without it, names are ordered by their
+    ///   Unicode code points, which is stable but not a dictionary order.
+    ///   Names are given to it already case-folded.
+    public static func sorted<Item: ListableItem>(_ items: [Item], by sort: ItemSort,
+                                                  compareNames: ((String, String) -> ComparisonResult)? = nil) -> [Item] {
+        // Name keys are computed once per item, not once per comparison.
+        let keyed = items.map { item in
+            (item: item,
+             organization: Normalization.organization(item.organization),
+             name: Normalization.organization(item.displayName ?? ""),
+             id: item.id.uuidString)
+        }
+        func order(_ x: String, _ y: String) -> ComparisonResult {
+            if let compareNames { return compareNames(x, y) }
+            if x == y { return .orderedSame }
+            return x < y ? .orderedAscending : .orderedDescending
+        }
+        let result = keyed.sorted { a, b in
+            switch (a.item.pinnedRank, b.item.pinnedRank) {
             case (let x?, let y?): if x != y { return x < y }
             case (_?, nil): return true
             case (nil, _?): return false
@@ -45,38 +76,41 @@ public enum ItemListing {
             }
             switch sort {
             case .recentlyUsed:
-                switch (a.lastUsedAt, b.lastUsedAt) {
+                switch (a.item.lastUsedAt, b.item.lastUsedAt) {
                 case (let x?, let y?): if x != y { return x > y }
                 case (_?, nil): return true
                 case (nil, _?): return false
-                case (nil, nil): if a.createdAt != b.createdAt { return a.createdAt > b.createdAt }
+                case (nil, nil): if a.item.createdAt != b.item.createdAt { return a.item.createdAt > b.item.createdAt }
                 }
             case .name:
                 break
             case .created:
-                if a.createdAt != b.createdAt { return a.createdAt > b.createdAt }
+                if a.item.createdAt != b.item.createdAt { return a.item.createdAt > b.item.createdAt }
             case .custom:
-                switch (a.customRank, b.customRank) {
+                switch (a.item.customRank, b.item.customRank) {
                 case (let x?, let y?): if x != y { return x < y }
                 case (_?, nil): return true
                 case (nil, _?): return false
                 case (nil, nil): break
                 }
             }
-            return nameKey(a).lexicographicallyPrecedes(nameKey(b))
+            let byOrganization = order(a.organization, b.organization)
+            if byOrganization != .orderedSame { return byOrganization == .orderedAscending }
+            let byName = order(a.name, b.name)
+            if byName != .orderedSame { return byName == .orderedAscending }
+            return a.id < b.id
         }
+        return result.map { $0.item }
     }
 
-    static func nameKey(_ item: WalletItem) -> [String] {
-        [Normalization.organization(item.organization), Normalization.organization(item.displayName ?? ""), item.id.uuidString]
-    }
-
-    /// Items that match every word of the query, in their original order.
+    /// Whole items that match every word of the query, in their original order.
     ///
     /// A word matches if it is part of the organization or display name
     /// (ignoring case), or, when `includeNotes` is on, the notes; or if its
     /// normalized form is part of the card number or a barcode's text, so
     /// "1234 56" finds "0012-3456". An empty query matches everything.
+    ///
+    /// This needs opened bodies. The home screen uses the header search below.
     public static func search(_ items: [WalletItem], query: String, includeNotes: Bool = false) -> [WalletItem] {
         let words = Normalization.organization(query).split(separator: " ").map(String.init)
         guard !words.isEmpty else { return items }
@@ -94,6 +128,39 @@ public enum ItemListing {
                 let numberWord = Normalization.number(word)
                 return !numberWord.isEmpty && numbers.contains(where: { $0.contains(numberWord) })
             }
+        }
+    }
+
+    /// Headers that match every word of the query, in their original order
+    /// (SPEC FR-007). Nothing but headers is read.
+    ///
+    /// A word matches if it is part of the organization, the display name, the
+    /// category name or a tag name (ignoring case); or if it is at least 4
+    /// characters of a number that ends with the item's stored suffix, so
+    /// "3456" and "0012-3456" both find a card whose number ends in 3456.
+    /// The suffix is all a header knows about the number, so a longer query
+    /// is checked against its last 4 characters only.
+    public static func search(_ headers: [ItemHeader], query: String,
+                              categoryNames: [UUID: String] = [:], tagNames: [UUID: String] = [:]) -> [ItemHeader] {
+        let words = Normalization.organization(query).split(separator: " ").map(String.init)
+        guard !words.isEmpty else { return headers }
+        let numberWords = words.map(Normalization.number)
+        return headers.filter { header in
+            var texts = [Normalization.organization(header.organization)]
+            if let name = header.displayName { texts.append(Normalization.organization(name)) }
+            if let category = header.categoryID.flatMap({ categoryNames[$0] }) {
+                texts.append(Normalization.organization(category))
+            }
+            for tag in header.tagIDs {
+                if let name = tagNames[tag] { texts.append(Normalization.organization(name)) }
+            }
+            for (index, word) in words.enumerated() {
+                if texts.contains(where: { $0.contains(word) }) { continue }
+                let numberWord = numberWords[index]
+                if let suffix = header.numberSuffix, numberWord.count >= 4, numberWord.hasSuffix(suffix) { continue }
+                return false
+            }
+            return true
         }
     }
 }

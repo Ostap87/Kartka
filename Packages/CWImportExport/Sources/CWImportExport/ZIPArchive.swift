@@ -143,6 +143,11 @@ public struct ZIPArchive: Sendable {
             total += uncompressedSize
             guard total <= limits.maximumTotalBytes else { throw ZIPError.totalTooLarge(limit: limits.maximumTotalBytes) }
             if method == 0, compressedSize != uncompressedSize { throw ZIPError.sizeMismatch(name: name) }
+            // Real DEFLATE output is never much larger than its input. A large
+            // stream that claims to hold little is only work for the decoder.
+            if method == 8, compressedSize > 2 * uncompressedSize + 64 {
+                throw ZIPError.malformed("compressed size far above uncompressed size")
+            }
             if uncompressedSize > 64 * 1024, uncompressedSize / max(compressedSize, 1) > limits.maximumRatio {
                 throw ZIPError.suspiciousCompressionRatio(name: name)
             }

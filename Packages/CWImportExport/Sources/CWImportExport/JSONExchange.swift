@@ -38,13 +38,25 @@ public struct JSONImportResult: Equatable, Sendable {
     public struct RejectedEntry: Equatable, Sendable {
         public var index: Int
         public var reason: String
+
+        public init(index: Int, reason: String) {
+            self.index = index
+            self.reason = reason
+        }
+    }
+
+    public init(items: [ImportedItem], rejected: [RejectedEntry]) {
+        self.items = items
+        self.rejected = rejected
     }
 }
 
 public enum JSONExchange {
     public static let formatName = "kartka-export"
     public static let formatVersion = 1
-    public static let maximumBytes = 20 * 1024 * 1024
+    /// The whole file is parsed into memory before any other check, so the
+    /// limit is kept well below the general 50 MB import limit (FR-098).
+    public static let maximumBytes = 10 * 1024 * 1024
     public static let maximumItems = 10_000
 
     // MARK: Export
@@ -128,7 +140,9 @@ public enum JSONExchange {
 
     // MARK: Import
 
-    /// Reads a "kartka-export" file. Every item gets the source `importFile`.
+    /// Reads a "kartka-export" file. Every item gets the source `importFile`
+    /// and a NEW ID; the ID in the file is kept as `originalID`. An entry that
+    /// repeats the ID of an earlier entry in the same file is rejected.
     /// Items are returned for review; nothing is saved, merged or overwritten here.
     /// - Parameters:
     ///   - now: used for missing timestamps.
@@ -146,13 +160,19 @@ public enum JSONExchange {
         guard entries.count <= maximumItems else { throw JSONExchangeError.tooManyItems(limit: maximumItems) }
 
         var result = JSONImportResult(items: [], rejected: [])
+        var seenIDs = Set<UUID>()
         for (index, entry) in entries.enumerated() {
             guard let object = entry as? [String: Any] else {
                 result.rejected.append(.init(index: index, reason: "not an object"))
                 continue
             }
             do {
-                result.items.append(try item(from: object, now: now, today: today, makeID: makeID))
+                let imported = try item(from: object, now: now, today: today, makeID: makeID)
+                if let original = imported.originalID, !seenIDs.insert(original).inserted {
+                    result.rejected.append(.init(index: index, reason: "id repeats an earlier entry"))
+                    continue
+                }
+                result.items.append(imported)
             } catch let problem as FieldProblem {
                 result.rejected.append(.init(index: index, reason: problem.reason))
             } catch {
@@ -265,7 +285,8 @@ public enum JSONExchange {
             tagNames = names
         }
 
-        let id = (try string(object, "id")).flatMap { UUID(uuidString: $0) } ?? makeID()
+        let originalID = (try string(object, "id")).flatMap { UUID(uuidString: $0) }
+        let id = makeID()
         let createdAt = try instant(object, "createdAt") ?? now
         let item = WalletItem(
             id: id, organization: organization, displayName: try string(object, "displayName"),
@@ -275,6 +296,6 @@ public enum JSONExchange {
             createdAt: createdAt, updatedAt: try instant(object, "updatedAt") ?? createdAt,
             lastUsedAt: try instant(object, "lastUsedAt"), archivedAt: try instant(object, "archivedAt"))
         return ImportedItem(item: item, categoryName: try string(object, "category"), tagNames: tagNames,
-                            issues: ItemValidator.issues(in: item, today: today))
+                            issues: ItemValidator.issues(in: item, today: today), originalID: originalID)
     }
 }

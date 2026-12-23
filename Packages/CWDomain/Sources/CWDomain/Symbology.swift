@@ -31,8 +31,22 @@ public enum PayloadIssue: Equatable, Sendable {
 extension Symbology {
     public static let maximumPayloadLength = 4096
 
+    /// Code 128 payloads longer than this do not fit a phone screen (DATA_MODEL §10).
+    public static let maximumCode128Length = 80
+
     static let code39Alphabet = Array("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-. $/+%")
     static let codabarAlphabet = Set("0123456789-$:/.+ABCD")
+    static let codabarStartStop = Set("ABCD")
+
+    /// True only for a character that is exactly one ASCII code point and is
+    /// in the set. Swift compares characters by canonical equivalence, so
+    /// without the ASCII test U+212A KELVIN SIGN would count as the letter K
+    /// and be drawn as K: a silent change of the stored value.
+    static func isExactly(_ character: Character, in alphabet: Set<Character>) -> Bool {
+        character.asciiValue != nil && alphabet.contains(character)
+    }
+
+    static let code39Set = Set(code39Alphabet)
 
     /// Nil if `payload` can be encoded exactly as given.
     public func validate(_ payload: String) -> PayloadIssue? {
@@ -53,10 +67,10 @@ extension Symbology {
             if let bad = Symbology.firstNonDigit(payload) { return .invalidCharacter(bad) }
             return payload.count % 2 == 0 ? nil : .invalidLength(actual: payload.count)
         case .code39:
-            if let bad = payload.first(where: { !Symbology.code39Alphabet.contains($0) }) { return .invalidCharacter(bad) }
+            if let bad = payload.first(where: { !Symbology.isExactly($0, in: Symbology.code39Set) }) { return .invalidCharacter(bad) }
             return nil
         case .code39Mod43:
-            if let bad = payload.first(where: { !Symbology.code39Alphabet.contains($0) }) { return .invalidCharacter(bad) }
+            if let bad = payload.first(where: { !Symbology.isExactly($0, in: Symbology.code39Set) }) { return .invalidCharacter(bad) }
             guard payload.count >= 2 else { return .invalidLength(actual: payload.count) }
             let characters = Array(payload)
             var sum = 0
@@ -65,11 +79,25 @@ extension Symbology {
             }
             let expected = Symbology.code39Alphabet[sum % 43]
             return characters[characters.count - 1] == expected ? nil : .wrongCheckCharacter(expected: expected)
-        case .code128, .code39FullASCII:
-            if let bad = payload.first(where: { !$0.isASCII }) { return .invalidCharacter(bad) }
+        case .code128:
+            if let bad = payload.first(where: { $0.asciiValue == nil }) { return .invalidCharacter(bad) }
+            return payload.count <= Symbology.maximumCode128Length ? nil : .tooLong(limit: Symbology.maximumCode128Length)
+        case .code39FullASCII:
+            if let bad = payload.first(where: { $0.asciiValue == nil }) { return .invalidCharacter(bad) }
             return nil
         case .codabar:
-            if let bad = payload.first(where: { !Symbology.codabarAlphabet.contains($0) }) { return .invalidCharacter(bad) }
+            if let bad = payload.first(where: { !Symbology.isExactly($0, in: Symbology.codabarAlphabet) }) { return .invalidCharacter(bad) }
+            // A–D are start and stop characters: they may only be the first and
+            // the last character, and only as a pair.
+            let characters = Array(payload)
+            for (index, character) in characters.enumerated() where Symbology.codabarStartStop.contains(character) {
+                if index != 0 && index != characters.count - 1 { return .invalidCharacter(character) }
+            }
+            let startsWithLetter = Symbology.codabarStartStop.contains(characters[0])
+            let endsWithLetter = Symbology.codabarStartStop.contains(characters[characters.count - 1])
+            if startsWithLetter != endsWithLetter || (startsWithLetter && characters.count < 2) {
+                return .invalidLength(actual: characters.count)
+            }
             return nil
         case .qr, .microQR, .pdf417, .microPDF417, .aztec, .dataMatrix, .gs1DataBar:
             return nil

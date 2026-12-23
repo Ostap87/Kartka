@@ -71,6 +71,8 @@ public enum CBOR {
     public static func encode(_ value: CBORValue) throws -> Data {
         var out: [UInt8] = []
         try append(value, to: &out, depth: 0)
+        // The reader refuses anything larger, so it must never be written.
+        guard out.count <= maximumInputBytes else { throw CBORError.tooLarge }
         return Data(out)
     }
 
@@ -225,14 +227,14 @@ public enum CBOR {
                 // Every item needs at least one byte, so the count cannot exceed what is left.
                 let count = try readLength(info)
                 var items: [CBORValue] = []
-                items.reserveCapacity(count)
+                items.reserveCapacity(min(count, 1024))
                 for _ in 0..<count { items.append(try readValue(depth: depth + 1)) }
                 return .array(items)
             case 5:
                 let argument = try readArgument(info)
                 guard argument <= UInt64(remaining / 2) else { throw CBORError.truncated }
                 var pairs: [CBORPair] = []
-                pairs.reserveCapacity(Int(argument))
+                pairs.reserveCapacity(min(Int(argument), 1024))
                 var previousKey: ArraySlice<UInt8>?
                 for _ in 0..<Int(argument) {
                     let keyStart = offset

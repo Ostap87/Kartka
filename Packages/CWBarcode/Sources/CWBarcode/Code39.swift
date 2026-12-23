@@ -24,7 +24,9 @@ public enum Code39 {
 
     /// The 43 characters Code 39 can encode: 0–9, A–Z (uppercase only), and - . space $ / + %
     public static func canEncode(_ value: String) -> Bool {
-        !value.isEmpty && value.allSatisfy { patterns[$0] != nil }
+        // Code points, not characters: Swift treats U+212A KELVIN SIGN as equal
+        // to "K", and it would be drawn as K. Only exact ASCII is accepted.
+        !value.isEmpty && value.unicodeScalars.allSatisfy { $0.isASCII && patterns[Character($0)] != nil }
     }
 
     /// Encodes the value exactly as given. Lowercase letters are an error;
@@ -40,8 +42,10 @@ public enum Code39 {
             }
         }
         appendCharacter(startStop)
-        for character in value {
-            guard let pattern = patterns[character] else { throw BarcodeError.invalidCharacter(character) }
+        for scalar in value.unicodeScalars {
+            guard scalar.isASCII, let pattern = patterns[Character(scalar)] else {
+                throw BarcodeError.invalidCharacter(Character(scalar))
+            }
             modules.append(bar: false, count: 1)
             appendCharacter(pattern)
         }

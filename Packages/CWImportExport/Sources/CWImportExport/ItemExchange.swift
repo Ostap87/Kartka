@@ -23,6 +23,19 @@ public struct ImportedItem: Equatable, Sendable {
     public var tagNames: [String]
     /// Validation findings for the user to review before saving (FR-080).
     public var issues: [ValidationIssue]
+    /// The `id` the file gave this entry, if any. `item.id` is always new:
+    /// an imported item must never take the place of an existing one, and the
+    /// duplicate check ignores an item with the candidate's own ID.
+    public var originalID: UUID?
+
+    public init(item: WalletItem, categoryName: String? = nil, tagNames: [String], issues: [ValidationIssue],
+                originalID: UUID? = nil) {
+        self.item = item
+        self.categoryName = categoryName
+        self.tagNames = tagNames
+        self.issues = issues
+        self.originalID = originalID
+    }
 }
 
 enum ExchangeNames {
@@ -116,6 +129,8 @@ enum ExchangeNames {
 
     static func color(from text: String) -> UInt32? {
         guard text.count == 9, text.hasPrefix("#") else { return nil }
+        // Hex digits only: the integer parser alone would also accept a sign.
+        guard text.dropFirst().allSatisfy({ $0.isASCII && $0.isHexDigit }) else { return nil }
         return UInt32(text.dropFirst(), radix: 16)
     }
 

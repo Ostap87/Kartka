@@ -10,6 +10,8 @@ public enum ValidationIssue: Equatable, Sendable {
     /// A non-empty barcode list must have exactly one primary barcode.
     case primaryBarcodeCount(actual: Int)
     case barcodePayloadMissing(index: Int)
+    /// A barcode holds either text or bytes, never both.
+    case barcodePayloadAmbiguous(index: Int)
     case barcodeBytesTooLong(index: Int, limit: Int)
     case barcodePayload(index: Int, issue: PayloadIssue)
     /// The UPC-A display hint is only valid for an EAN-13 payload that starts with "0".
@@ -18,6 +20,10 @@ public enum ValidationIssue: Equatable, Sendable {
     case duplicateTags
     case updatedBeforeCreated
     case expiresBeforePurchase
+    /// `validFrom` is after `expiresOn` (DATA_MODEL §10).
+    case expiresBeforeValidFrom
+    /// An amount is not a number.
+    case amountInvalid
     case purchaseInFuture
     case balanceNegative
     case balanceTooLarge
@@ -48,6 +54,8 @@ public enum ItemValidator {
         public static let balanceNote = 200
         public static let customRank = 64
         public static let maximumBalance = Decimal(1_000_000_000)
+        /// UTF-8 bytes allowed per character of a text limit.
+        public static let bytesPerCharacter = 4
     }
 
     /// ISO 4217 currencies whose minor unit is not 2 decimal places.
@@ -65,8 +73,13 @@ public enum ItemValidator {
     public static func issues(in item: WalletItem, today: LocalDate) -> [ValidationIssue] {
         var issues: [ValidationIssue] = []
 
+        // A limit counts characters as a person sees them, and also bytes: one
+        // visible character can carry any number of combining marks, and a
+        // record that grows past the codec's size limit could not be read back.
         func limit(_ value: String?, _ field: String, _ maximum: Int) {
-            if let value, value.count > maximum { issues.append(.textTooLong(field: field, limit: maximum)) }
+            if let value, value.count > maximum || value.utf8.count > maximum * Limits.bytesPerCharacter {
+                issues.append(.textTooLong(field: field, limit: maximum))
+            }
         }
 
         if item.organization.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -87,6 +100,9 @@ public enum ItemValidator {
         for (index, barcode) in item.barcodes.enumerated() {
             if barcode.payloadString == nil && barcode.payloadBytes == nil {
                 issues.append(.barcodePayloadMissing(index: index))
+            }
+            if barcode.payloadString != nil && barcode.payloadBytes != nil {
+                issues.append(.barcodePayloadAmbiguous(index: index))
             }
             if let bytes = barcode.payloadBytes, bytes.count > Limits.barcodeBytes {
                 issues.append(.barcodeBytesTooLong(index: index, limit: Limits.barcodeBytes))
@@ -118,6 +134,9 @@ public enum ItemValidator {
             limit(details.membershipID, "membershipID", 128)
             limit(details.level, "level", 60)
             limit(details.issuingOrganization, "issuingOrganization", 120)
+            if let validFrom = details.validFrom, let expiresOn = item.expiresOn, expiresOn < validFrom {
+                issues.append(.expiresBeforeValidFrom)
+            }
         case .giftCard(let details):
             if let purchasedOn = details.purchasedOn {
                 if purchasedOn > today { issues.append(.purchaseInFuture) }
@@ -130,11 +149,23 @@ public enum ItemValidator {
             for (index, entry) in details.balanceHistory.enumerated() {
                 limit(entry.note, "balanceHistory[\(index)].note", Limits.balanceNote)
             }
-            for amount in [details.balance, details.initialValue].compactMap({ $0 }) {
+            let historyAmounts = details.balanceHistory.flatMap { entry -> [Decimal] in
+                if let previous = entry.previous { return [previous, entry.new] }
+                return [entry.new]
+            }
+            if ([details.balance, details.initialValue].compactMap({ $0 }) + historyAmounts).contains(where: { $0.isNaN }) {
+                issues.append(.amountInvalid)
+            }
+            for amount in [details.balance, details.initialValue].compactMap({ $0 }) where !amount.isNaN {
                 if amount < 0 { issues.append(.balanceNegative) }
                 if amount > Limits.maximumBalance { issues.append(.balanceTooLarge) }
             }
-            if let balance = details.balance {
+            if let initialValue = details.initialValue, !initialValue.isNaN,
+               let currency = details.currency, isCurrencyCode(currency),
+               fractionDigitCount(initialValue) > fractionDigits(for: currency) {
+                issues.append(.balanceTooPrecise(maximumFractionDigits: fractionDigits(for: currency)))
+            }
+            if let balance = details.balance, !balance.isNaN {
                 if let currency = details.currency {
                     let allowed = fractionDigits(for: currency)
                     if isCurrencyCode(currency), fractionDigitCount(balance) > allowed {
@@ -153,6 +184,9 @@ public enum ItemValidator {
             let hasPromo = !(details.promoCode ?? "").isEmpty
             let hasDescription = !(details.descriptionText ?? "").isEmpty
             if !hasPromo && !hasDescription && item.barcodes.isEmpty { issues.append(.couponHasNoContent) }
+            if let validFrom = details.validFrom, let expiresOn = item.expiresOn, expiresOn < validFrom {
+                issues.append(.expiresBeforeValidFrom)
+            }
         case .boardingPass(let identity):
             if identity.passTypeIdentifier.isEmpty || identity.serialNumber.isEmpty {
                 issues.append(.boardingPassIdentityMissing)

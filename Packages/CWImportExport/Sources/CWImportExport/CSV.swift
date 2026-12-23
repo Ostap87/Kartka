@@ -144,7 +144,8 @@ public enum CSV {
     // MARK: Write
 
     /// Characters that make a spreadsheet treat a cell as a formula.
-    static let formulaStarts: Set<Character> = ["=", "+", "-", "@", "\t", "\r"]
+    /// Compared by code point, so "=" followed by a combining mark is caught too.
+    static let formulaStarts: Set<Unicode.Scalar> = ["=", "+", "-", "@", "\t", "\r"]
 
     /// Writes rows as CSV with CRLF line ends.
     ///
@@ -167,7 +168,7 @@ public enum CSV {
                 if !first { out.append(delimiter) }
                 first = false
                 var field = original.text
-                if original.neutralizeFormulas, let start = field.first, formulaStarts.contains(start) {
+                if original.neutralizeFormulas, let start = field.unicodeScalars.first, formulaStarts.contains(start) {
                     field = "'" + field
                 }
                 let needsQuotes = original.alwaysQuote || field.contains(where: { character in

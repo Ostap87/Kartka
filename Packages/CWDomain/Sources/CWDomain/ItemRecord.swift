@@ -125,10 +125,10 @@ public enum ItemRecordCodec {
             writer.put(4, value.issuingOrganization.map(CBORValue.text))
             writer.put(5, value.validFrom.map { .text($0.description) })
         case .giftCard(let value):
-            writer.put(1, value.balance.map { .text(decimalText($0)) })
+            writer.put(1, try value.balance.map { try decimalValue($0, .details, 1) })
             writer.put(2, value.currency.map(CBORValue.text))
             writer.put(3, value.purchasedOn.map { .text($0.description) })
-            writer.put(4, value.initialValue.map { .text(decimalText($0)) })
+            writer.put(4, try value.initialValue.map { try decimalValue($0, .details, 4) })
             if !value.balanceHistory.isEmpty {
                 writer.put(5, .array(try value.balanceHistory.map(encodeBalanceEntry)))
             }
@@ -151,8 +151,8 @@ public enum ItemRecordCodec {
         var writer = Writer(part: .balanceEntry)
         writer.put(1, uuidValue(entry.id))
         writer.put(2, try instant(entry.at, .balanceEntry, 2))
-        writer.put(3, entry.previous.map { .text(decimalText($0)) })
-        writer.put(4, .text(decimalText(entry.new)))
+        writer.put(3, try entry.previous.map { try decimalValue($0, .balanceEntry, 3) })
+        writer.put(4, try decimalValue(entry.new, .balanceEntry, 4))
         writer.put(5, entry.note.map(CBORValue.text))
         return .map(writer.pairs)
     }
@@ -174,6 +174,52 @@ public enum ItemRecordCodec {
         var body = try Reader(try CBOR.decode(encoded.body), part: .body)
         var secrets = try Reader(try CBOR.decode(encoded.secrets), part: .secrets)
 
+        let listing = try readHeader(id: id, &header)
+
+        let cardNumber = try body.text(30)
+        var barcodes: [Barcode] = []
+        if let list = body.take(31) {
+            guard case .array(let values) = list else { throw RecordError.wrongType(.body, field: 31) }
+            barcodes = try values.map(decodeBarcode)
+        }
+        let notes = try body.text(32)
+        var attachmentIDs: [UUID] = []
+        if let list = body.take(33) {
+            guard case .array(let values) = list else { throw RecordError.wrongType(.body, field: 33) }
+            attachmentIDs = try values.map { try uuid(from: $0, .body, 33) }
+        }
+        guard let detailsValue = body.take(34) else { throw RecordError.missing(.body, field: 34) }
+        let details = try decodeDetails(detailsValue, kind: listing.kind)
+        let source = try sourceValue(try body.requiredUnsigned(35))
+        let validationOverride = try body.bool(36) ?? false
+
+        let pin = try secrets.text(50)
+
+        let item = WalletItem(
+            id: id, organization: listing.organization, displayName: listing.displayName, cardNumber: cardNumber,
+            barcodes: barcodes, notes: notes, expiresOn: listing.expiresOn, details: details, source: source,
+            validationOverride: validationOverride, pin: pin, categoryID: listing.categoryID, tagIDs: listing.tagIDs,
+            isFavorite: listing.isFavorite, colorRGBA: listing.colorRGBA, pinnedRank: listing.pinnedRank,
+            customRank: listing.customRank, thumbnailAttachmentID: listing.thumbnailAttachmentID,
+            attachmentIDs: attachmentIDs, createdAt: listing.createdAt, updatedAt: listing.updatedAt,
+            lastUsedAt: listing.lastUsedAt, archivedAt: listing.archivedAt, deletedAt: listing.deletedAt)
+        return ItemRecord(item: item, unknownHeader: header.rest, unknownBody: body.rest, unknownSecrets: secrets.rest)
+    }
+
+    /// Reads the header part alone. This is what listing and search use, so a
+    /// body or a secret is never opened just to show the wallet.
+    public static func decodeHeader(id: UUID, _ header: Data) throws -> ItemHeader {
+        var reader = try Reader(try CBOR.decode(header), part: .header)
+        return try readHeader(id: id, &reader)
+    }
+
+    /// Reads the PIN from the secrets part alone (explicit reveal, FR-035).
+    public static func decodePIN(_ secrets: Data) throws -> String? {
+        var reader = try Reader(try CBOR.decode(secrets), part: .secrets)
+        return try reader.text(50)
+    }
+
+    private static func readHeader(id: UUID, _ header: inout Reader) throws -> ItemHeader {
         let kindCode = try header.requiredUnsigned(1)
         guard kindCode <= UInt64(Int.max), let kind = ItemKind(rawValue: Int(kindCode)) else {
             throw RecordError.invalidValue(.header, field: 1)
@@ -204,38 +250,17 @@ public enum ItemRecordCodec {
         let lastUsedAt = try header.instant(13)
         let archivedAt = try header.instant(14)
         let deletedAt = try header.instant(15)
-        // #16 is derived data: check its type, then drop it.
-        _ = try header.text(16)
+        // #16 is derived data. A whole item recomputes it from the number; a
+        // header read alone has nothing else to go by, so it is kept there.
+        let numberSuffix = try header.text(16)
         let thumbnailAttachmentID = try header.uuid(18)
 
-        let cardNumber = try body.text(30)
-        var barcodes: [Barcode] = []
-        if let list = body.take(31) {
-            guard case .array(let values) = list else { throw RecordError.wrongType(.body, field: 31) }
-            barcodes = try values.map(decodeBarcode)
-        }
-        let notes = try body.text(32)
-        var attachmentIDs: [UUID] = []
-        if let list = body.take(33) {
-            guard case .array(let values) = list else { throw RecordError.wrongType(.body, field: 33) }
-            attachmentIDs = try values.map { try uuid(from: $0, .body, 33) }
-        }
-        guard let detailsValue = body.take(34) else { throw RecordError.missing(.body, field: 34) }
-        let details = try decodeDetails(detailsValue, kind: kind)
-        let source = try sourceValue(try body.requiredUnsigned(35))
-        let validationOverride = try body.bool(36) ?? false
-
-        let pin = try secrets.text(50)
-
-        let item = WalletItem(
-            id: id, organization: organization, displayName: displayName, cardNumber: cardNumber,
-            barcodes: barcodes, notes: notes, expiresOn: expiresOn, details: details, source: source,
-            validationOverride: validationOverride, pin: pin, categoryID: categoryID, tagIDs: tagIDs,
-            isFavorite: isFavorite, colorRGBA: colorRGBA, pinnedRank: pinnedRank, customRank: customRank,
-            thumbnailAttachmentID: thumbnailAttachmentID, attachmentIDs: attachmentIDs,
-            createdAt: createdAt, updatedAt: updatedAt, lastUsedAt: lastUsedAt,
-            archivedAt: archivedAt, deletedAt: deletedAt)
-        return ItemRecord(item: item, unknownHeader: header.rest, unknownBody: body.rest, unknownSecrets: secrets.rest)
+        return ItemHeader(
+            id: id, kind: kind, organization: organization, displayName: displayName, colorRGBA: colorRGBA,
+            categoryID: categoryID, tagIDs: tagIDs, isFavorite: isFavorite, pinnedRank: pinnedRank,
+            customRank: customRank, expiresOn: expiresOn, createdAt: createdAt, updatedAt: updatedAt,
+            lastUsedAt: lastUsedAt, archivedAt: archivedAt, deletedAt: deletedAt,
+            numberSuffix: numberSuffix, thumbnailAttachmentID: thumbnailAttachmentID)
     }
 
     private static func decodeBarcode(_ value: CBORValue) throws -> Barcode {
@@ -384,12 +409,26 @@ public enum ItemRecordCodec {
         return text
     }
 
+    /// A decimal as record text. Throws for a value the reader would refuse
+    /// (not a number, or more digits than a `Decimal` holds), so nothing is
+    /// ever written that cannot be read back.
+    static func decimalValue(_ value: Decimal, _ part: RecordPart, _ field: UInt64) throws -> CBORValue {
+        let text = decimalText(value)
+        guard decimal(from: text) != nil else { throw RecordError.invalidValue(part, field: field) }
+        return .text(text)
+    }
+
+    /// Most digits a `Decimal` keeps exactly.
+    static let maximumDecimalDigits = 38
+
     /// Plain decimal text only: optional minus, digits, optional fraction.
+    /// More than 38 digits are refused rather than silently rounded.
     static func decimal(from text: String) -> Decimal? {
         var characters = Substring(text)
         if characters.first == "-" { characters = characters.dropFirst() }
         let pieces = characters.split(separator: ".", omittingEmptySubsequences: false)
         guard pieces.count == 1 || pieces.count == 2, text.count <= 40 else { return nil }
+        guard pieces.reduce(0, { $0 + $1.count }) <= maximumDecimalDigits else { return nil }
         for piece in pieces {
             guard !piece.isEmpty, piece.allSatisfy({ ($0.asciiValue ?? 0) >= 48 && ($0.asciiValue ?? 0) <= 57 }) else { return nil }
         }

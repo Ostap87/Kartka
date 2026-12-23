@@ -16,12 +16,17 @@ public enum DuplicateReason: Equatable, Sendable {
 public struct DuplicateMatch: Equatable, Sendable {
     public let itemID: UUID
     public let reason: DuplicateReason
+
+    public init(itemID: UUID, reason: DuplicateReason) {
+        self.itemID = itemID
+        self.reason = reason
+    }
 }
 
 public enum DuplicateDetector {
     /// A number an item can be recognized by: its card number (no symbology) or
     /// the text of one of its barcodes.
-    struct NumberEntry: Hashable {
+    struct NumberEntry: Hashable, Sendable {
         let number: String
         let symbology: Symbology?
 
@@ -49,25 +54,68 @@ public enum DuplicateDetector {
     }
 
     /// Possible duplicates of `candidate` among `existing`, in the order given.
-    /// The candidate itself and items in Recently Deleted are ignored; archived
-    /// items are still compared.
+    /// The candidate itself (same ID) and items in Recently Deleted are
+    /// ignored; archived items are still compared.
+    ///
+    /// For many candidates against the same wallet (an import), build one
+    /// `DuplicateIndex` and reuse it.
     public static func duplicates(of candidate: WalletItem, in existing: [WalletItem]) -> [DuplicateMatch] {
-        let organization = Normalization.organization(candidate.organization)
-        let candidateEntries = entries(of: candidate)
-        var matches: [DuplicateMatch] = []
+        DuplicateIndex(existing).duplicates(of: candidate)
+    }
+}
 
-        for item in existing where item.id != candidate.id && item.deletedAt == nil {
-            if case .boardingPass(let mine) = candidate.details, case .boardingPass(let theirs) = item.details,
-               mine == theirs, !mine.passTypeIdentifier.isEmpty, !mine.serialNumber.isEmpty {
-                matches.append(DuplicateMatch(itemID: item.id, reason: .sameSourceIdentifier))
-                continue
+/// The comparison forms of a set of items, computed once.
+public struct DuplicateIndex: Sendable {
+    struct NumberedItem: Sendable {
+        let position: Int
+        let id: UUID
+        let numbers: [DuplicateDetector.NumberEntry]
+    }
+
+    struct PassItem: Sendable {
+        let position: Int
+        let id: UUID
+    }
+
+    private var byOrganization: [String: [NumberedItem]] = [:]
+    private var byPass: [BoardingPassIdentity: [PassItem]] = [:]
+
+    /// Items in Recently Deleted are left out.
+    public init(_ existing: [WalletItem]) {
+        for (position, item) in existing.enumerated() where item.deletedAt == nil {
+            if case .boardingPass(let identity) = item.details,
+               !identity.passTypeIdentifier.isEmpty, !identity.serialNumber.isEmpty {
+                byPass[identity, default: []].append(PassItem(position: position, id: item.id))
             }
-            guard !candidateEntries.isEmpty, Normalization.organization(item.organization) == organization else { continue }
-            let itemEntries = entries(of: item)
-            if candidateEntries.contains(where: { entry in itemEntries.contains(where: { entry.matches($0) }) }) {
-                matches.append(DuplicateMatch(itemID: item.id, reason: .sameNumberAndOrganization))
+            let numbers = DuplicateDetector.entries(of: item)
+            if !numbers.isEmpty {
+                byOrganization[Normalization.organization(item.organization), default: []]
+                    .append(NumberedItem(position: position, id: item.id, numbers: numbers))
             }
         }
-        return matches
+    }
+
+    /// Possible duplicates of `candidate`, in the order the items were given.
+    public func duplicates(of candidate: WalletItem) -> [DuplicateMatch] {
+        var found: [(position: Int, match: DuplicateMatch)] = []
+        var samePass = Set<UUID>()
+
+        if case .boardingPass(let identity) = candidate.details {
+            for entry in byPass[identity] ?? [] where entry.id != candidate.id {
+                found.append((entry.position, DuplicateMatch(itemID: entry.id, reason: .sameSourceIdentifier)))
+                samePass.insert(entry.id)
+            }
+        }
+
+        let numbers = DuplicateDetector.entries(of: candidate)
+        if !numbers.isEmpty {
+            let sameOrganization = byOrganization[Normalization.organization(candidate.organization)] ?? []
+            for entry in sameOrganization where entry.id != candidate.id && !samePass.contains(entry.id) {
+                if numbers.contains(where: { number in entry.numbers.contains(where: { number.matches($0) }) }) {
+                    found.append((entry.position, DuplicateMatch(itemID: entry.id, reason: .sameNumberAndOrganization)))
+                }
+            }
+        }
+        return found.sorted { $0.position < $1.position }.map { $0.match }
     }
 }

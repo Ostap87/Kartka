@@ -11,6 +11,7 @@ import Foundation
 
 public enum PKPassError: Error, Equatable, Sendable {
     case noPassJSON
+    case passJSONTooLarge(limit: Int)
     case invalidPassJSON
     case missingIdentifier
 }
@@ -23,6 +24,14 @@ public struct PassBarcode: Equatable, Sendable {
     public var message: String
     public var messageEncoding: String?
     public var altText: String?
+
+    public init(symbology: Symbology?, formatName: String, message: String, messageEncoding: String? = nil, altText: String? = nil) {
+        self.symbology = symbology
+        self.formatName = formatName
+        self.message = message
+        self.messageEncoding = messageEncoding
+        self.altText = altText
+    }
 }
 
 public struct PassField: Equatable, Sendable {
@@ -31,6 +40,13 @@ public struct PassField: Equatable, Sendable {
     public var key: String
     public var label: String?
     public var value: String
+
+    public init(section: String, key: String, label: String? = nil, value: String) {
+        self.section = section
+        self.key = key
+        self.label = label
+        self.value = value
+    }
 }
 
 public struct ParsedPass: Equatable, Sendable {
@@ -49,10 +65,28 @@ public struct ParsedPass: Equatable, Sendable {
     public var expirationDate: String?
     public var relevantDate: String?
     public var voided: Bool
+
+    public init(passTypeIdentifier: String, serialNumber: String, organizationName: String, passDescription: String? = nil,
+                style: Style? = nil, barcodes: [PassBarcode], fields: [PassField], expirationDate: String? = nil,
+                relevantDate: String? = nil, voided: Bool) {
+        self.passTypeIdentifier = passTypeIdentifier
+        self.serialNumber = serialNumber
+        self.organizationName = organizationName
+        self.passDescription = passDescription
+        self.style = style
+        self.barcodes = barcodes
+        self.fields = fields
+        self.expirationDate = expirationDate
+        self.relevantDate = relevantDate
+        self.voided = voided
+    }
 }
 
 public enum PKPassFile {
     public static let maximumFields = 100
+    /// A real pass.json is a few kilobytes. It is parsed into memory whole, so
+    /// it is limited far below the archive's entry limit.
+    public static let maximumPassJSONBytes = 1024 * 1024
 
     /// Opens the archive in memory and reads `pass.json`.
     public static func parse(_ data: Data, limits: ZIPLimits = ZIPLimits()) throws -> ParsedPass {
@@ -62,6 +96,9 @@ public enum PKPassFile {
     }
 
     public static func parse(passJSON: Data) throws -> ParsedPass {
+        guard passJSON.count <= maximumPassJSONBytes else {
+            throw PKPassError.passJSONTooLarge(limit: maximumPassJSONBytes)
+        }
         guard let root = (try? JSONSerialization.jsonObject(with: passJSON)) as? [String: Any] else {
             throw PKPassError.invalidPassJSON
         }

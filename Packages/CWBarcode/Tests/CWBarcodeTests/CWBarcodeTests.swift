@@ -168,3 +168,16 @@ final class ITFTests: XCTestCase {
         XCTAssertThrowsError(try ITF.encodeITF14("1234"))
     }
 }
+
+final class Code39ExactnessTests: XCTestCase {
+    func testLookAlikeCodePointIsNotEncodedAsALetter() {
+        // U+212A KELVIN SIGN compares equal to "K" in Swift, but it is another code point.
+        let kelvin = "\u{212A}"
+        XCTAssertTrue(Code39.canEncode("K"))
+        XCTAssertFalse(Code39.canEncode(kelvin))
+        XCTAssertFalse(Code39.canEncode("A" + kelvin))
+        XCTAssertThrowsError(try Code39.encode(kelvin))
+        XCTAssertThrowsError(try Code39.encode("1\u{301}"))
+        XCTAssertNoThrow(try Code39.encode("K-1"))
+    }
+}

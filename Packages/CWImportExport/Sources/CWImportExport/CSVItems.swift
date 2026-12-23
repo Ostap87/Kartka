@@ -36,6 +36,12 @@ public struct CSVImportRow: Equatable, Sendable {
     public var item: ImportedItem?
     /// Plain-language notes for the review screen (unknown format, bad date …).
     public var problems: [String]
+
+    public init(rowNumber: Int, item: ImportedItem? = nil, problems: [String]) {
+        self.rowNumber = rowNumber
+        self.item = item
+        self.problems = problems
+    }
 }
 
 public enum CSVItemsError: Error, Equatable, Sendable {
@@ -53,8 +59,11 @@ public enum CSVItems {
     /// byte-order mark so spreadsheets read it as UTF-8.
     ///
     /// Text columns are protected against spreadsheet formula injection (T-15).
-    /// `card_number` and `barcode_value` are written exactly as stored and
-    /// always quoted, because changing them would corrupt the card.
+    /// `card_number`, `barcode_value`, `pin`, `promo_code` and `membership_id`
+    /// are codes, not prose: they are written exactly as stored and always
+    /// quoted, because changing one character would make the code useless.
+    /// A spreadsheet may therefore read such a value as a formula if it starts
+    /// with `=`, `+`, `-` or `@`; the export screen must say so.
     public static func export(items: [WalletItem], labels: ItemLabels, includePIN: Bool = false) -> String {
         var rows: [[CSVField]] = [CSVColumn.allCases.map { CSVField($0.rawValue) }]
         for item in items where item.deletedAt == nil {
@@ -75,17 +84,17 @@ public enum CSVItems {
             set(.favorite, item.isFavorite ? "true" : "false")
             set(.notes, item.notes)
             set(.expiresOn, item.expiresOn?.description)
-            if includePIN { set(.pin, item.pin) }
+            if includePIN, let pin = item.pin { cells[.pin] = .exact(pin) }
             switch item.details {
             case .giftCard(let details):
                 set(.balance, details.balance.map(DecimalText.format))
                 set(.currency, details.currency)
             case .coupon(let details):
                 set(.couponTitle, details.title)
-                set(.promoCode, details.promoCode)
+                if let promoCode = details.promoCode { cells[.promoCode] = .exact(promoCode) }
             case .membership(let details):
                 set(.memberName, details.memberName)
-                set(.membershipID, details.membershipID)
+                if let membershipID = details.membershipID { cells[.membershipID] = .exact(membershipID) }
             case .loyalty, .boardingPass:
                 break
             }
@@ -122,7 +131,10 @@ public enum CSVItems {
             // A completely empty line is not a card.
             if row.allSatisfy({ $0.isEmpty }) { continue }
             var values: [CSVColumn: String] = [:]
-            for (index, column) in mapping where index < row.count && !row[index].isEmpty {
+            // In index order, so the result does not depend on dictionary order;
+            // if two indices name the same column, the leftmost filled one wins.
+            for (index, column) in mapping.sorted(by: { $0.key < $1.key })
+            where index >= 0 && index < row.count && !row[index].isEmpty && values[column] == nil {
                 values[column] = row[index]
             }
             out.append(importRow(values, rowNumber: rowNumber, now: now, today: today, makeID: makeID))

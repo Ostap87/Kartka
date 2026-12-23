@@ -23,12 +23,13 @@ private func giftCard() -> WalletItem {
 }
 
 private func sameContent(_ a: WalletItem, _ b: WalletItem) -> Bool {
-    // An imported item gets new barcode IDs, the source "importFile", and carries
+    // An imported item gets a new ID, new barcode IDs, the source "importFile", and carries
     // category and tags as names. Everything else must be identical.
     var x = a, y = b
     for index in x.barcodes.indices { x.barcodes[index].id = UUID(uuidString: "00000000-0000-0000-0000-000000000000")! }
     for index in y.barcodes.indices { y.barcodes[index].id = UUID(uuidString: "00000000-0000-0000-0000-000000000000")! }
     x.source = .importFile; y.source = .importFile
+    x.id = y.id
     x.categoryID = nil; y.categoryID = nil
     x.tagIDs = []; y.tagIDs = []
     return x == y
@@ -54,7 +55,9 @@ final class JSONExchangeTests: XCTestCase {
         XCTAssertEqual(result.items.count, 4)
         for (imported, original) in zip(result.items, items) {
             XCTAssertTrue(sameContent(imported.item, original), "\(original.organization)")
-            XCTAssertEqual(imported.item.id, original.id)
+            // An imported item always gets a new ID; the one in the file is kept beside it.
+            XCTAssertNotEqual(imported.item.id, original.id)
+            XCTAssertEqual(imported.originalID, original.id)
         }
         XCTAssertEqual(result.items[0].categoryName, "Продукти")
         XCTAssertEqual(result.items[0].tagNames, ["родина"])

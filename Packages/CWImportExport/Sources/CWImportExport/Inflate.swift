@@ -28,6 +28,18 @@ public enum Inflate {
                                         7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13]
     private static let codeLengthOrder = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]
 
+    // The fixed tables are built once. Building them for every block would let
+    // a stream of millions of empty fixed blocks cost far more than its size.
+    private static let fixedLiteral: Huffman? = {
+        var lengths = [Int](repeating: 8, count: 288)
+        for symbol in 144..<256 { lengths[symbol] = 9 }
+        for symbol in 256..<280 { lengths[symbol] = 7 }
+        return try? Huffman(lengths: lengths, allowIncomplete: false)
+    }()
+    // 32 five-bit codes make the fixed distance code complete; 30 and 31 are
+    // never valid and are rejected when decoded.
+    private static let fixedDistance: Huffman? = try? Huffman(lengths: [Int](repeating: 5, count: 32), allowIncomplete: false)
+
     /// Decompresses a raw DEFLATE stream (no zlib or gzip wrapper).
     public static func inflate(_ input: [UInt8], maximumOutput: Int) throws -> [UInt8] {
         var reader = BitReader(bytes: input)
@@ -39,13 +51,9 @@ public enum Inflate {
             case 0:
                 try stored(&reader, &output, maximumOutput)
             case 1:
-                var lengths = [Int](repeating: 8, count: 288)
-                for symbol in 144..<256 { lengths[symbol] = 9 }
-                for symbol in 256..<280 { lengths[symbol] = 7 }
-                let literal = try Huffman(lengths: lengths, allowIncomplete: false)
-                // 32 five-bit codes make the fixed distance code complete; 30 and 31 are
-                // never valid and are rejected when decoded.
-                let distance = try Huffman(lengths: [Int](repeating: 5, count: 32), allowIncomplete: false)
+                guard let literal = fixedLiteral, let distance = fixedDistance else {
+                    throw InflateError.invalidHuffmanTable
+                }
                 try codes(&reader, &output, literal, distance, maximumOutput)
             case 2:
                 let tables = try dynamicTables(&reader)
